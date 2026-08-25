@@ -1,0 +1,31 @@
+export interface BoardMember {
+  id: string;
+  name: string;
+  role: string;
+  semester: number;
+  email: string;
+  bio: string;
+  avatar?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  isExecutive?: boolean;
+}
+
+export interface Committee {
+  id: string;
+  name: string;
+  leader: string;
+  description: string;
+  responsibilities: string[];
+  iconName: string;
+}
+
+export interface CouncilDocument {
+  id: string;
+  title: string;
+  category: 'Estatutos' | 'Reglamentos' | 'Actas' | 'Guías';
+  date: string;
+  fileSize: string;
+  downloadUrl: string;
+  description: string;
+}

@@ -1,0 +1,28 @@
+import React from 'react';
+import { cn } from '@/lib/utils';
+
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  glass?: boolean;
+}
+
+export const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, glass = false, children, ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          'rounded-3xl p-6 sm:p-8 transition-all duration-300',
+          glass
+            ? 'bg-white/90 backdrop-blur-xl border border-white/40 shadow-2xl shadow-slate-900/10'
+            : 'bg-white border border-slate-200/80 shadow-sm hover:shadow-md',
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+);
+
+Card.displayName = 'Card';
