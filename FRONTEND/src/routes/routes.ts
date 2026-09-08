@@ -6,6 +6,8 @@ export const ROUTES = {
   events: '/eventos',
   eventDetail: '/eventos/:id',
   curriculum: '/pensum',
+  seedbeds: '/semilleros',
+  seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',
   contact: '/contacto',
 
@@ -15,15 +17,25 @@ export const ROUTES = {
   forgotPassword: '/recuperar-clave',
   resetPassword: '/restablecer-clave',
 
-  // Estudiante
-  studentDashboard: '/estudiante',
-  studentRequests: '/estudiante/solicitudes',
-  studentNewRequest: '/estudiante/solicitudes/nueva',
-  studentEvents: '/estudiante/eventos',
-
-  // Admin CEIS
+  // Panel administrativo
   adminDashboard: '/admin',
-  adminNews: '/admin/noticias',
-  adminEvents: '/admin/eventos',
-  adminRequests: '/admin/solicitudes',
+  adminSeedbeds: '/admin/semilleros',
+  adminSeedbedNew: '/admin/semilleros/nuevo',
+  adminSeedbedEdit: '/admin/semilleros/:id/editar',
+  adminApplications: '/admin/semilleros/postulaciones',
+  adminDocuments: '/admin/documentos',
+  adminUsers: '/admin/seguridad/usuarios',
+  adminRoles: '/admin/seguridad/roles',
+  adminSettings: '/admin/configuracion',
+
+  // Errores
+  forbidden: '/403',
 } as const;
+
+/** Reemplaza los parámetros de una ruta: buildPath(ROUTES.seedbedDetail, { slug: 'sidca' }) */
+export function buildPath(pattern: string, params: Record<string, string | number>): string {
+  return Object.entries(params).reduce<string>(
+    (path, [key, value]) => path.replace(`:${key}`, String(value)),
+    pattern
+  );
+}

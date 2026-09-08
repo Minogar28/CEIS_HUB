@@ -37,10 +37,10 @@ export const AuthLayout: React.FC = () => {
                 <GraduationCap className="w-7 h-7" />
               </div>
               <div className="text-left">
-                <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-[#0f4c81] to-[#1c8793] bg-clip-text text-transparent leading-none">
+                <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-[#0f4c81] to-[#1c8793] dark:from-[#32c5af] dark:to-[#4677ea] bg-clip-text text-transparent leading-none">
                   CEIS HUB
                 </h1>
-                <p className="text-[10px] font-medium text-slate-500 tracking-wider uppercase mt-0.5">
+                <p className="text-[10px] font-medium text-fg-muted tracking-wider uppercase mt-0.5">
                   Ingeniería de Sistemas · UdeC
                 </p>
               </div>
@@ -53,7 +53,7 @@ export const AuthLayout: React.FC = () => {
           <Outlet />
 
           {/* Sello de Seguridad */}
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-slate-400 text-xs">
+          <div className="mt-6 pt-4 border-t border-border flex items-center justify-center gap-1.5 text-fg-subtle text-xs">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
             <span>Acceso seguro y protegido para la comunidad UdeC</span>
           </div>

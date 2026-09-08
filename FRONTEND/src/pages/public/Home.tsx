@@ -126,10 +126,10 @@ export const Home: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-fg tracking-tight">
               Accesos Directos Universitarios
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               Herramientas esenciales del día a día para el estudiante UdeC
             </p>
           </div>
@@ -142,7 +142,7 @@ export const Home: React.FC = () => {
               href={link.url}
               target="_blank"
               rel="noreferrer"
-              className="group block p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-[#1c8793]/40 transition-all duration-300 transform hover:-translate-y-1"
+              className="group block p-6 rounded-2xl bg-surface border border-border/80 shadow-xs hover:shadow-xl hover:border-[#1c8793]/40 transition-all duration-300 transform hover:-translate-y-1"
             >
               <div className="flex items-center justify-between mb-3">
                 <div
@@ -150,12 +150,12 @@ export const Home: React.FC = () => {
                 >
                   <GraduationCap className="w-5 h-5" />
                 </div>
-                <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#1c8793] transition-colors" />
+                <ExternalLink className="w-4 h-4 text-fg-subtle group-hover:text-[#1c8793] transition-colors" />
               </div>
-              <h3 className="font-bold text-slate-800 text-base group-hover:text-[#1c8793] transition-colors">
+              <h3 className="font-bold text-fg text-base group-hover:text-[#1c8793] transition-colors">
                 {link.title}
               </h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{link.description}</p>
+              <p className="text-xs text-fg-muted mt-1 leading-relaxed">{link.description}</p>
             </a>
           ))}
         </div>
@@ -169,7 +169,7 @@ export const Home: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-[#1c8793]" />
-                <h2 className="text-xl font-bold text-slate-800">Próximos Eventos</h2>
+                <h2 className="text-xl font-bold text-fg">Próximos Eventos</h2>
               </div>
               <Link
                 to={ROUTES.events}
@@ -187,9 +187,9 @@ export const Home: React.FC = () => {
                       <Badge variant="primary" className="mb-2">
                         {evt.category}
                       </Badge>
-                      <h3 className="font-bold text-slate-800 text-sm sm:text-base">{evt.title}</h3>
-                      <p className="text-xs text-slate-500 mt-1">{evt.description}</p>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 mt-3 font-medium">
+                      <h3 className="font-bold text-fg text-sm sm:text-base">{evt.title}</h3>
+                      <p className="text-xs text-fg-muted mt-1">{evt.description}</p>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-fg-subtle mt-3 font-medium">
                         <span>📅 {evt.date}</span>
                         <span>📍 {evt.location}</span>
                       </div>
@@ -205,7 +205,7 @@ export const Home: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Newspaper className="w-5 h-5 text-[#1c8793]" />
-                <h2 className="text-xl font-bold text-slate-800">Comunicados y Noticias</h2>
+                <h2 className="text-xl font-bold text-fg">Comunicados y Noticias</h2>
               </div>
               <Link
                 to={ROUTES.news}
@@ -221,9 +221,9 @@ export const Home: React.FC = () => {
                   <Badge variant="warning" className="mb-2">
                     {news.tag}
                   </Badge>
-                  <h3 className="font-bold text-slate-800 text-sm sm:text-base">{news.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1">{news.excerpt}</p>
-                  <div className="text-[11px] text-slate-400 mt-3 font-medium">
+                  <h3 className="font-bold text-fg text-sm sm:text-base">{news.title}</h3>
+                  <p className="text-xs text-fg-muted mt-1">{news.excerpt}</p>
+                  <div className="text-[11px] text-fg-subtle mt-3 font-medium">
                     <span>Publicado el {news.date}</span>
                   </div>
                 </Card>
@@ -242,7 +242,7 @@ export const Home: React.FC = () => {
               <span>Representación y Acompañamiento Estudiantil</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold">¿Tienes dudas, peticiones o propuestas?</h2>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
+            <p className="text-xs sm:text-sm text-fg-subtle max-w-xl">
               El CEIS es tu voz ante el comité curricular y el consejo de facultad. Contáctanos o
               radica tu solicitud para brindarte apoyo académico y administrativo.
             </p>

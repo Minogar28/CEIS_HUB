@@ -71,25 +71,25 @@ export const Events: React.FC = () => {
           <CalendarIcon className="w-3.5 h-3.5" />
           <span>Agenda Académica & Cultural</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">
           Eventos, Talleres y Hackathons
         </h1>
-        <p className="text-slate-600 text-sm sm:text-base max-w-2xl">
+        <p className="text-fg-muted text-sm sm:text-base max-w-2xl">
           Participa en las actividades formativas, torneos de programación, congresos y asambleas
           organizadas por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).
         </p>
       </div>
 
       {/* Tabs & Type Filters */}
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-b border-slate-200 pb-4">
+      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-b border-border pb-4">
         {/* Próximos vs Pasados */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl">
+        <div className="flex items-center gap-2 bg-surface-3 p-1 rounded-2xl">
           <button
             onClick={() => setActiveTab('upcoming')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'upcoming'
-                ? 'bg-white text-[#1c8793] shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface text-[#1c8793] shadow-sm'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             Próximos Eventos ({MOCK_EVENTS.filter((e) => e.status === 'open').length})
@@ -98,8 +98,8 @@ export const Events: React.FC = () => {
             onClick={() => setActiveTab('past')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'past'
-                ? 'bg-white text-[#1c8793] shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface text-[#1c8793] shadow-sm'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             Eventos Pasados ({MOCK_EVENTS.filter((e) => e.status !== 'open').length})
@@ -117,7 +117,7 @@ export const Events: React.FC = () => {
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                   isSelected
                     ? 'bg-[#0f4c81] text-white'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                    : 'bg-surface text-fg-muted border border-border hover:bg-surface-2'
                 }`}
               >
                 {type}
@@ -148,11 +148,11 @@ export const Events: React.FC = () => {
                       {evt.type}
                     </Badge>
                     {evt.isVirtual ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-md">
                         <Video className="w-3 h-3" /> Virtual
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md">
                         <MapPin className="w-3 h-3" /> Presencial
                       </span>
                     )}
@@ -160,16 +160,16 @@ export const Events: React.FC = () => {
 
                   {/* Title & Description */}
                   <div>
-                    <h3 className="font-bold text-slate-800 text-base leading-snug">
+                    <h3 className="font-bold text-fg text-base leading-snug">
                       {evt.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-3">
+                    <p className="text-xs text-fg-muted mt-1.5 leading-relaxed line-clamp-3">
                       {evt.description}
                     </p>
                   </div>
 
                   {/* Date, Time & Location */}
-                  <div className="space-y-1.5 pt-2 border-t border-slate-100 text-xs text-slate-600 font-medium">
+                  <div className="space-y-1.5 pt-2 border-t border-border text-xs text-fg-muted font-medium">
                     <div className="flex items-center gap-2">
                       <CalendarIcon className="w-3.5 h-3.5 text-[#1c8793]" />
                       <span>{evt.date}</span>
@@ -187,13 +187,13 @@ export const Events: React.FC = () => {
                   {/* Capacity Bar if exists */}
                   {evt.capacity && (
                     <div className="space-y-1 pt-1">
-                      <div className="flex justify-between text-[11px] text-slate-500">
+                      <div className="flex justify-between text-[11px] text-fg-muted">
                         <span>Cupos ocupados</span>
                         <span className="font-bold">
                           {evt.registeredCount} / {evt.capacity} ({percentFilled}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-full bg-surface-3 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
                             percentFilled && percentFilled > 80 ? 'bg-amber-500' : 'bg-[#1c8793]'
@@ -206,7 +206,7 @@ export const Events: React.FC = () => {
                 </div>
 
                 {/* Card Actions */}
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-2">
+                <div className="pt-4 mt-4 border-t border-border flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
@@ -236,10 +236,10 @@ export const Events: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
-          <CalendarIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="font-bold text-slate-700 text-base">No hay eventos en esta categoría</h3>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
+          <CalendarIcon className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
+          <h3 className="font-bold text-fg text-base">No hay eventos en esta categoría</h3>
+          <p className="text-xs text-fg-muted mt-1">
             Pronto anunciaremos nuevas fechas y actividades académicas.
           </p>
         </div>
@@ -248,21 +248,21 @@ export const Events: React.FC = () => {
       {/* Modal de Detalle de Evento */}
       {viewingDetailEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-slate-100 flex items-start justify-between">
+          <div className="bg-surface w-full max-w-xl rounded-3xl shadow-2xl border border-border overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b border-border flex items-start justify-between">
               <div>
                 <Badge variant="primary" className="mb-2">{viewingDetailEvent.type}</Badge>
-                <h2 className="text-xl font-bold text-slate-900">{viewingDetailEvent.title}</h2>
+                <h2 className="text-xl font-bold text-fg">{viewingDetailEvent.title}</h2>
               </div>
               <button
                 onClick={() => setViewingDetailEvent(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-full"
+                className="p-1 text-fg-subtle hover:text-fg rounded-full"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 whitespace-pre-line leading-relaxed">
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1 text-xs">
+            <div className="p-6 overflow-y-auto space-y-4 text-sm text-fg whitespace-pre-line leading-relaxed">
+              <div className="bg-surface-2 p-4 rounded-2xl border border-border space-y-1 text-xs">
                 <p><strong>📅 Fecha:</strong> {viewingDetailEvent.date}</p>
                 <p><strong>⏰ Horario:</strong> {viewingDetailEvent.time}</p>
                 <p><strong>📍 Lugar:</strong> {viewingDetailEvent.location}</p>
@@ -276,10 +276,10 @@ export const Events: React.FC = () => {
               <div>{viewingDetailEvent.fullDescription}</div>
               {viewingDetailEvent.requirements && (
                 <div className="pt-2">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-fg-muted mb-2">
                     Requisitos para Asistir:
                   </h4>
-                  <ul className="list-disc list-inside space-y-1 text-xs text-slate-600">
+                  <ul className="list-disc list-inside space-y-1 text-xs text-fg-muted">
                     {viewingDetailEvent.requirements.map((req, i) => (
                       <li key={i}>{req}</li>
                     ))}
@@ -287,7 +287,7 @@ export const Events: React.FC = () => {
                 </div>
               )}
             </div>
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+            <div className="p-4 bg-surface-2 border-t border-border flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setViewingDetailEvent(null)}>
                 Cerrar
               </Button>
@@ -312,17 +312,17 @@ export const Events: React.FC = () => {
       {/* Modal de Registro a Evento */}
       {registeringEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-border p-6 sm:p-8 space-y-5">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-xs font-bold text-[#1c8793] uppercase tracking-wider">
                   Inscripción Gratuita
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1">{registeringEvent.title}</h3>
+                <h3 className="text-lg font-bold text-fg mt-1">{registeringEvent.title}</h3>
               </div>
               <button
                 onClick={() => setRegisteringEvent(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-full"
+                className="p-1 text-fg-subtle hover:text-fg rounded-full"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -359,13 +359,13 @@ export const Events: React.FC = () => {
                   required
                 />
                 <div className="space-y-1.5 text-left">
-                  <label className="block text-xs font-semibold text-slate-700">Semestre</label>
+                  <label className="block text-xs font-semibold text-fg">Semestre</label>
                   <select
                     value={registrationForm.semester}
                     onChange={(e) =>
                       setRegistrationForm({ ...registrationForm, semester: e.target.value })
                     }
-                    className="w-full rounded-xl bg-slate-100 border border-transparent px-3 py-2.5 text-sm text-slate-800 focus:bg-white focus:ring-4 focus:ring-[#1c8793]/15"
+                    className="w-full rounded-xl bg-surface-3 border border-transparent px-3 py-2.5 text-sm text-fg focus:bg-surface focus:ring-4 focus:ring-[#1c8793]/15"
                   >
                     {Array.from({ length: 10 }, (_, i) => i + 1).map((s) => (
                       <option key={s} value={s}>

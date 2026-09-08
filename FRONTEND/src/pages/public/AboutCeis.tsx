@@ -67,43 +67,43 @@ export const AboutCeis: React.FC = () => {
       {/* Pilares / Misión & Visión */}
       <section className="space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
             Nuestros Pilares Fundamentales
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-fg-muted">
             Principios que orientan cada acción, proyecto y representación del CEIS
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="p-6 space-y-3 hover:border-[#1c8793]/40">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 flex items-center justify-center">
               <Shield className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-base text-slate-800">Representación Genuina</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <h3 className="font-bold text-base text-fg">Representación Genuina</h3>
+            <p className="text-xs text-fg-muted leading-relaxed">
               Llevamos tu voz y peticiones ante el Comité Curricular, el Consejo de Facultad y la
               Decanatura para asegurar un trato justo y procesos transparentes.
             </p>
           </Card>
 
           <Card className="p-6 space-y-3 hover:border-[#1c8793]/40">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
               <Code2 className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-base text-slate-800">Impulso Tecnológico</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <h3 className="font-bold text-base text-fg">Impulso Tecnológico</h3>
+            <p className="text-xs text-fg-muted leading-relaxed">
               Organizamos talleres de vanguardia, hackathons y creamos plataformas como CEIS HUB para
               potenciar las habilidades técnicas y de desarrollo de la comunidad.
             </p>
           </Card>
 
           <Card className="p-6 space-y-3 hover:border-[#1c8793]/40">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-base text-slate-800">Comunidad y Bienestar</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <h3 className="font-bold text-base text-fg">Comunidad y Bienestar</h3>
+            <p className="text-xs text-fg-muted leading-relaxed">
               Fomentamos la integración mediante la Semana de Sistemas, torneos recreativos, monitorías
               entre pares y asesorías personalizadas.
             </p>
@@ -113,12 +113,12 @@ export const AboutCeis: React.FC = () => {
 
       {/* Directorio de la Mesa Directiva */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
               Mesa Directiva (Periodo 2025 - 2026)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-fg-muted mt-0.5">
               Representantes elegidos democráticamente por la asamblea de estudiantes
             </p>
           </div>
@@ -140,21 +140,21 @@ export const AboutCeis: React.FC = () => {
                     <span className="text-[11px] font-bold text-[#1c8793] uppercase tracking-wider block">
                       {member.role}
                     </span>
-                    <h3 className="font-bold text-base text-slate-800 mt-0.5">{member.name}</h3>
+                    <h3 className="font-bold text-base text-fg mt-0.5">{member.name}</h3>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
+                  <span className="text-[10px] font-bold text-fg-muted bg-surface-3 px-2 py-1 rounded-md">
                     Semestre {member.semester}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-500 leading-relaxed">{member.bio}</p>
+                <p className="text-xs text-fg-muted leading-relaxed">{member.bio}</p>
               </div>
 
               {/* Footer Card con contacto */}
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
                 <a
                   href={`mailto:${member.email}`}
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#1c8793] font-medium"
+                  className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-[#1c8793] font-medium"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span className="truncate max-w-[150px]">{member.email}</span>
@@ -166,7 +166,7 @@ export const AboutCeis: React.FC = () => {
                       href={member.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-slate-400 hover:text-slate-900 p-1 flex items-center gap-1 text-xs"
+                      className="text-fg-subtle hover:text-fg p-1 flex items-center gap-1 text-xs"
                       title="GitHub"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -177,7 +177,7 @@ export const AboutCeis: React.FC = () => {
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-slate-400 hover:text-blue-600 p-1 flex items-center gap-1 text-xs"
+                      className="text-fg-subtle hover:text-blue-600 dark:hover:text-blue-300 p-1 flex items-center gap-1 text-xs"
                       title="LinkedIn"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -193,10 +193,10 @@ export const AboutCeis: React.FC = () => {
       {/* Comités de Trabajo */}
       <section className="space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
             Comités de Trabajo Especializados
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-fg-muted">
             Equipos de estudiantes voluntarios enfocados en áreas estratégicas del programa
           </p>
         </div>
@@ -208,15 +208,15 @@ export const AboutCeis: React.FC = () => {
                 <Badge variant="primary" className="mb-1">
                   Líder: {com.leader}
                 </Badge>
-                <h3 className="font-bold text-base text-slate-800">{com.name}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{com.description}</p>
+                <h3 className="font-bold text-base text-fg">{com.name}</h3>
+                <p className="text-xs text-fg-muted leading-relaxed">{com.description}</p>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+              <div className="space-y-2 pt-2 border-t border-border">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle block">
                   Responsabilidades Clave:
                 </span>
-                <ul className="space-y-1.5 text-xs text-slate-600">
+                <ul className="space-y-1.5 text-xs text-fg-muted">
                   {com.responsibilities.map((resp, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#1c8793] shrink-0 mt-0.5" />
@@ -232,11 +232,11 @@ export const AboutCeis: React.FC = () => {
 
       {/* Estatutos y Documentos Descargables */}
       <section className="space-y-6">
-        <div className="border-b border-slate-200 pb-4">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+        <div className="border-b border-border pb-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
             Estatutos y Normatividad
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-fg-muted mt-0.5">
             Documentos oficiales y reglamentarios de consulta pública para la comunidad
           </p>
         </div>
@@ -247,13 +247,13 @@ export const AboutCeis: React.FC = () => {
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <Badge variant="secondary">{doc.category}</Badge>
-                  <span className="text-[11px] text-slate-400 font-medium">{doc.fileSize}</span>
+                  <span className="text-[11px] text-fg-subtle font-medium">{doc.fileSize}</span>
                 </div>
-                <h3 className="font-bold text-sm text-slate-800 leading-snug">{doc.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{doc.description}</p>
+                <h3 className="font-bold text-sm text-fg leading-snug">{doc.title}</h3>
+                <p className="text-xs text-fg-muted leading-relaxed">{doc.description}</p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-100">
+              <div className="pt-4 mt-4 border-t border-border">
                 <Button
                   variant="outline"
                   size="sm"
@@ -280,7 +280,7 @@ export const AboutCeis: React.FC = () => {
                 <span>Atención Presencial & Virtual</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold">Oficina del CEIS en Campus</h2>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-fg-subtle leading-relaxed">
                 Visítanos en la oficina estudiantil de la Facultad de Ingeniería o escríbenos directamente
                 a través de este formulario para cualquier inquietud o propuesta académica.
               </p>
@@ -291,7 +291,7 @@ export const AboutCeis: React.FC = () => {
                 <MapPin className="w-5 h-5 text-[#32c5af] shrink-0 mt-0.5" />
                 <div>
                   <strong className="block text-white">Campus Piedra de Bolívar</strong>
-                  <span className="text-slate-400">
+                  <span className="text-fg-subtle">
                     Av. del Consulado, Calle 30 #48-152, Bloque de Ingeniería · Cartagena, Colombia
                   </span>
                 </div>
@@ -301,14 +301,14 @@ export const AboutCeis: React.FC = () => {
                 <Mail className="w-5 h-5 text-[#32c5af] shrink-0" />
                 <div>
                   <strong className="block text-white">Correo Oficial</strong>
-                  <span className="text-slate-400">ceis@unicartagena.edu.co</span>
+                  <span className="text-fg-subtle">ceis@unicartagena.edu.co</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Formulario de Mensaje */}
-          <Card className="bg-slate-800/90 border-slate-700 p-6 sm:p-8 rounded-3xl shadow-xl text-slate-800">
+          <Card className="bg-slate-800/90 border-slate-700 p-6 sm:p-8 rounded-3xl shadow-xl text-fg">
             <h3 className="font-bold text-base text-white mb-4">Envía un Mensaje a la Mesa Directiva</h3>
             <form onSubmit={handleContactSubmit} className="space-y-3.5">
               <Input
@@ -335,7 +335,7 @@ export const AboutCeis: React.FC = () => {
                 rows={3}
                 value={contactForm.message}
                 onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                className="w-full rounded-xl bg-slate-100 border border-transparent p-3 text-sm text-slate-800 focus:bg-white focus:ring-4 focus:ring-[#1c8793]/15 focus:outline-none"
+                className="w-full rounded-xl bg-surface-3 border border-transparent p-3 text-sm text-fg focus:bg-surface focus:ring-4 focus:ring-[#1c8793]/15 focus:outline-none"
                 required
               />
               <Button

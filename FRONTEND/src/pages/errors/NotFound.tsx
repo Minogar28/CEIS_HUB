@@ -17,15 +17,15 @@ export const NotFound: React.FC = () => {
     >
       <div className="w-full max-w-lg relative z-10 text-center">
         <Card glass className="border-white/50 shadow-2xl rounded-3xl p-8 sm:p-10">
-          <div className="w-20 h-20 bg-rose-50 text-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
+          <div className="w-20 h-20 bg-rose-50 dark:bg-rose-500/10 text-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
             <FileQuestion className="w-10 h-10" />
           </div>
 
           <h1 className="text-6xl font-extrabold bg-gradient-to-r from-[#0f4c81] to-[#1c8793] bg-clip-text text-transparent mb-2">
             404
           </h1>
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Página no encontrada</h2>
-          <p className="text-sm text-slate-600 mb-8 max-w-sm mx-auto">
+          <h2 className="text-xl font-bold text-fg mb-2">Página no encontrada</h2>
+          <p className="text-sm text-fg-muted mb-8 max-w-sm mx-auto">
             La ruta o recurso que intentas consultar no existe, ha sido movido o no está disponible
             temporalmente.
           </p>
