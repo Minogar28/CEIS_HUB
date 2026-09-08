@@ -32,6 +32,12 @@ export interface UserAccount {
   status: UserStatus;
   roles: Role[];
   isSuperadmin: boolean;
+  /**
+   * Semillero del que esta cuenta es tutora, si tiene el rol de Docente Tutor.
+   * Un profesor tutora a lo sumo un semillero (ver docs/API_CONTRACT.md §9,
+   * columna users.tutored_seedbed_id). null/undefined = no tutora ninguno.
+   */
+  tutoredSeedbedId?: string | null;
   lastLoginAt?: string;
   createdAt: string;
   updatedAt?: string;

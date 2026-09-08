@@ -95,7 +95,7 @@ Formato de clave: `<modulo>.<accion>`.
 
 | Módulo | Claves |
 |---|---|
-| Semilleros | `seedbeds.read`, `seedbeds.create`, `seedbeds.update`, `seedbeds.delete`, `seedbeds.manage_applications` |
+| Semilleros | `seedbeds.read`, `seedbeds.create`, `seedbeds.update`, `seedbeds.delete`, `seedbeds.manage_applications`, `seedbeds.manage_own` |
 | Usuarios | `users.read`, `users.create`, `users.update`, `users.delete`, `users.assign_roles` |
 | Roles | `roles.read`, `roles.create`, `roles.update`, `roles.delete` |
 | Documentos | `documents.read`, `documents.upload`, `documents.update`, `documents.delete` |
@@ -110,6 +110,7 @@ Formato de clave: `<modulo>.<accion>`.
 | `superadmin` | Superadministrador | sí | todos (además `is_superadmin` en el usuario) |
 | `admin-ceis` | Administrador CEIS | sí | semilleros, documentos, noticias, eventos completos + `users.read` + `settings.read` |
 | `estudiante` | Estudiante | sí | `seedbeds.read`, `documents.read` |
+| `tutor` | Docente Tutor | sí | `seedbeds.read`, `seedbeds.manage_own`, `documents.read` |
 
 Los roles con `is_system = true` no se pueden eliminar ni renombrar (sí se les pueden ajustar
 permisos y descripción). Ver `FRONTEND/src/mocks/seed.ts` para el contenido exacto.
@@ -338,12 +339,43 @@ Servicio: `FRONTEND/src/services/seedbedService.ts`
 | POST | `/seedbeds` | `seedbeds.create` |
 | PATCH | `/seedbeds/:id` | `seedbeds.update` |
 | DELETE | `/seedbeds/:id` | `seedbeds.delete` |
-| GET | `/seedbeds/applications` | `seedbeds.manage_applications` |
+| GET | `/seedbeds/applications` | `seedbeds.manage_applications` o `seedbeds.manage_own` (ver nota) |
 | POST | `/seedbeds/:id/applications` | **público** |
-| PATCH | `/seedbeds/applications/:id` | `seedbeds.manage_applications` |
+| PATCH | `/seedbeds/applications/:id` | `seedbeds.manage_applications` o `seedbeds.manage_own` sobre ese semillero |
+| POST | `/seedbeds/:id/members` | `seedbeds.update` o `seedbeds.manage_own` sobre ese semillero |
+| DELETE | `/seedbeds/:id/members/:memberId` | ídem |
+| POST | `/seedbeds/:id/projects` | ídem |
+| PATCH | `/seedbeds/:id/projects/:projectId` | ídem |
+| DELETE | `/seedbeds/:id/projects/:projectId` | ídem |
 
 > Cuidado con el orden de las rutas en Express: registrar `/seedbeds/applications`
 > **antes** de `/seedbeds/:idOrSlug`, o el literal se interpretará como parámetro.
+
+### Autorización por propiedad de recurso (`seedbeds.manage_own`)
+
+Un **docente tutor** administra únicamente el semillero donde su cuenta figura en
+`tutors[]` — nunca los demás. Esto **no** se puede resolver con RBAC plano (un permiso
+global sería todo o nada); es una comprobación adicional sobre el recurso concreto.
+El frontend ya centraliza esta regla en `FRONTEND/src/lib/seedbedPolicy.ts`
+(`canManageSeedbed`); **el backend debe implementar exactamente la misma regla**
+en cada uno de los endpoints marcados arriba con "o `seedbeds.manage_own`":
+
+1. Si el usuario es superadmin o tiene `seedbeds.update` (global) → permitir.
+2. Si tiene `seedbeds.manage_own` → permitir **solo si** `user.id` aparece en
+   `tutored_seedbed_id` de ese usuario y coincide con el `:id` del semillero de la ruta
+   (equivalente a `user.id IN (SELECT id FROM users WHERE tutored_seedbed_id = :id)`).
+3. En cualquier otro caso → `403`.
+
+`GET /seedbeds/applications` y demás listados deben aplicar el mismo filtro **en la
+consulta SQL**, no confiar en que el cliente solo pida su propio semillero — de lo
+contrario, un tutor podría ver postulaciones ajenas cambiando los query params.
+
+El `tutors[]` embebido en la respuesta de un semillero se arma con:
+```sql
+SELECT id AS "userId", name, email, tutored_department AS department
+FROM users
+WHERE tutored_seedbed_id = :seedbedId;
+```
 
 `GET /seedbeds` — paginado. `search` cubre `name`, `acronym`, `description`.
 Ordenable por `name`, `researchLine`. Filtros: `researchLine`, `status` (o `all`).
@@ -361,7 +393,9 @@ Ordenable por `name`, `researchLine`. Filtros: `researchLine`, `status` (o `all`
   "researchLine": "Ingeniería de Software",
   "description": "Resumen corto (máx. 220 caracteres)",
   "fullDescription": "Texto extendido para la ficha pública",
-  "tutor": { "name": "Ing. Jorge Salgado", "email": "jsalgado@unicartagena.edu.co", "department": "Programa de Ingeniería de Sistemas" },
+  "tutors": [
+    { "userId": "usr_tutor_sidca", "name": "Ing. Jorge Salgado", "email": "tutor.sidca@unicartagena.edu.co", "department": "Programa de Ingeniería de Sistemas" }
+  ],
   "leader": { "name": "Manuel Amell", "studentCode": "0222010045", "email": "mamellg@unicartagena.edu.co" },
   "members": [
     { "id": "mem_01", "name": "…", "studentCode": "0222010045", "semester": 8, "email": "…", "role": "Líder", "joinedAt": "2024-02-10T00:00:00.000Z" }
@@ -394,13 +428,44 @@ Ordenable por `name`, `researchLine`. Filtros: `researchLine`, `status` (o `all`
 
 ### `POST` / `PATCH /seedbeds`
 
-El body es el objeto anterior **sin** `id`, `slug`, `members`, `projects`, `createdAt` ni `updatedAt`.
-El servidor deriva el `slug` de `acronym`.
+El body es el objeto anterior **sin** `id`, `slug`, `tutors`, `members`, `projects`,
+`createdAt` ni `updatedAt` — en su lugar lleva:
+
+```json
+{ "...": "resto de los campos igual que el objeto Seedbed",
+  "tutorUserIds": ["usr_tutor_sidca", "usr_tutor_sidca_2"],
+  "tutorDepartments": { "usr_tutor_sidca": "Programa de Ingeniería de Sistemas" } }
+```
+
+El servidor resuelve cada `userId` contra `users` (nombre y correo se copian a `tutors[]`
+en el momento de guardar, igual que hace el mock) y deriva el `slug` de `acronym`.
 `409` con `code: "SEEDBED_EXISTS"` y `fields.acronym` si la sigla ya está tomada.
+`400` con `code: "TUTOR_NOT_FOUND"` si algún `userId` no existe.
+
+Al guardar `tutorUserIds`, actualizar `users.tutored_seedbed_id` para cada uno de esos
+usuarios (y limpiarlo — `NULL`— para cualquiera que haya sido quitado de la lista).
 
 ### `DELETE /seedbeds/:id`
 
-Borra en cascada las postulaciones asociadas.
+Borra en cascada las postulaciones asociadas. Limpiar también `tutored_seedbed_id`
+de los usuarios que tutoraban este semillero.
+
+### `POST /seedbeds/:id/members`
+
+Body: `{ "name", "studentCode", "semester", "email", "role" }` (mismo shape que un
+elemento de `members[]`, sin `id` ni `joinedAt`). Añade un integrante directamente,
+sin pasar por el flujo de postulación — pensado para que el propio tutor incorpore
+a alguien a mano. Devuelve el `Seedbed` actualizado.
+
+### `DELETE /seedbeds/:id/members/:memberId`
+
+Devuelve el `Seedbed` actualizado. `404` si el integrante no pertenece a ese semillero.
+
+### `POST` / `PATCH` / `DELETE /seedbeds/:id/projects[/:projectId]`
+
+CRUD de la lista `projects[]`. Body de creación/edición:
+`{ "title", "description", "year", "status" }` (`status`: `en_curso` · `finalizado` · `propuesto`).
+Devuelven el `Seedbed` actualizado.
 
 ### Objeto `SeedbedApplication`
 
@@ -561,11 +626,22 @@ CREATE TABLE users (
   status          TEXT        NOT NULL DEFAULT 'pending'
                               CHECK (status IN ('active','inactive','pending')),
   is_superadmin   BOOLEAN     NOT NULL DEFAULT FALSE,
+  -- Semillero que este usuario tutora, si tiene el rol Docente Tutor. Un
+  -- profesor tutora a lo sumo uno; un semillero puede tener varios tutores
+  -- (varias filas de users apuntando al mismo seedbed) — por eso la FK vive
+  -- aquí y no en una tabla intermedia. Sin FK inline: seedbeds se crea después
+  -- (ver el ALTER TABLE al final de la sección "Semilleros").
+  tutored_seedbed_id UUID,
+  -- Departamento para ESA asignación (puede variar si en el futuro tutora otro
+  -- semillero); vive aquí porque un profesor tutora a lo sumo un semillero, así
+  -- que no hay nada que normalizar en una tabla aparte.
+  tutored_department TEXT,
   last_login_at   TIMESTAMPTZ,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at      TIMESTAMPTZ
 );
 CREATE INDEX users_status_idx ON users (status);
+CREATE INDEX users_tutored_seedbed_idx ON users (tutored_seedbed_id);
 
 CREATE TABLE roles (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -615,9 +691,8 @@ CREATE TABLE seedbeds (
   research_line     TEXT        NOT NULL,
   description       TEXT        NOT NULL,
   full_description  TEXT        NOT NULL,
-  tutor_name        TEXT        NOT NULL,
-  tutor_email       TEXT        NOT NULL,
-  tutor_department  TEXT,
+  -- Sin columnas tutor_*: los tutores son cuentas reales en users
+  -- (users.tutored_seedbed_id → seedbeds.id), no texto libre.
   leader_name       TEXT        NOT NULL,
   leader_code       TEXT        NOT NULL,
   leader_email      TEXT        NOT NULL,
@@ -635,6 +710,11 @@ CREATE TABLE seedbeds (
   updated_at        TIMESTAMPTZ
 );
 CREATE INDEX seedbeds_line_status_idx ON seedbeds (research_line, status);
+
+-- Ahora que seedbeds ya existe, se cierra la FK declarada arriba en users.
+ALTER TABLE users
+  ADD CONSTRAINT users_tutored_seedbed_fk
+  FOREIGN KEY (tutored_seedbed_id) REFERENCES seedbeds(id) ON DELETE SET NULL;
 
 CREATE TABLE seedbed_members (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),

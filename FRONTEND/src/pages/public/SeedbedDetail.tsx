@@ -234,22 +234,28 @@ export const SeedbedDetail: React.FC = () => {
             <div className="space-y-4">
               <InfoRow
                 icon={<GraduationCap className="w-4 h-4" />}
-                label="Docente tutor"
+                label={seedbed.tutors.length > 1 ? 'Docentes tutores' : 'Docente tutor'}
                 value={
-                  <>
-                    {seedbed.tutor.name}
-                    <a
-                      href={`mailto:${seedbed.tutor.email}`}
-                      className="block text-xs text-ceis-primary hover:underline"
-                    >
-                      {seedbed.tutor.email}
-                    </a>
-                    {seedbed.tutor.department && (
-                      <span className="block text-xs text-fg-muted">
-                        {seedbed.tutor.department}
-                      </span>
-                    )}
-                  </>
+                  seedbed.tutors.length > 0 ? (
+                    <div className="space-y-2.5">
+                      {seedbed.tutors.map((tutor) => (
+                        <div key={tutor.userId}>
+                          {tutor.name}
+                          <a
+                            href={`mailto:${tutor.email}`}
+                            className="block text-xs text-ceis-primary hover:underline"
+                          >
+                            {tutor.email}
+                          </a>
+                          {tutor.department && (
+                            <span className="block text-xs text-fg-muted">{tutor.department}</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-fg-muted">Por asignar</span>
+                  )
                 }
               />
               <InfoRow

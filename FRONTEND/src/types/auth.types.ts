@@ -21,6 +21,8 @@ export interface User {
   permissions: string[];
   /** Atajo: ignora la lista de permisos y concede todo. */
   isSuperadmin: boolean;
+  /** Semillero del que es tutor, si tiene seedbeds.manage_own. Ver security.types.ts. */
+  tutoredSeedbedId?: string | null;
   status: UserStatus;
   avatarUrl?: string;
   createdAt?: string;

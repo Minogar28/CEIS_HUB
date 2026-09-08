@@ -8,10 +8,9 @@ import type {
 import type { UserAccount } from '@/types/security.types';
 import { ApiError } from '@/lib/apiError';
 import { delay, mockId } from '../db';
+import { clearSessionUserId, getSessionUserId, setSessionUserId } from '../session';
 import { rolesCollection } from './roles';
 import { usersCollection } from './users';
-
-const SESSION_KEY = 'ceis_mock_session_user_id';
 
 /**
  * Convierte una cuenta del módulo de Seguridad en el usuario autenticado.
@@ -31,17 +30,10 @@ export function toAuthUser(account: UserAccount): User {
     roles: account.roles,
     permissions,
     isSuperadmin: account.isSuperadmin,
+    tutoredSeedbedId: account.tutoredSeedbedId ?? null,
     status: account.status,
     createdAt: account.createdAt,
   };
-}
-
-function rememberSession(userId: string): void {
-  try {
-    localStorage.setItem(SESSION_KEY, userId);
-  } catch {
-    /* sin persistencia */
-  }
 }
 
 export const authMock = {
@@ -66,7 +58,7 @@ export const authMock = {
     }
 
     usersCollection.update(account.id, { lastLoginAt: new Date().toISOString() });
-    rememberSession(account.id);
+    setSessionUserId(account.id);
 
     return { token: `mock_jwt_${account.id}_${Date.now()}`, user: toAuthUser(account) };
   },
@@ -98,19 +90,14 @@ export const authMock = {
       createdAt: new Date().toISOString(),
     });
 
-    rememberSession(account.id);
+    setSessionUserId(account.id);
     return { token: `mock_jwt_${account.id}_${Date.now()}`, user: toAuthUser(account) };
   },
 
   /** Revalida la sesión al recargar la página. */
   async me(): Promise<User> {
     await delay(220);
-    let userId: string | null = null;
-    try {
-      userId = localStorage.getItem(SESSION_KEY);
-    } catch {
-      /* sin persistencia */
-    }
+    const userId = getSessionUserId();
 
     const account = userId ? usersCollection.find(userId) : undefined;
     if (!account) {
@@ -137,10 +124,6 @@ export const authMock = {
   },
 
   logout(): void {
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* sin persistencia */
-    }
+    clearSessionUserId();
   },
 };

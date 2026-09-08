@@ -31,9 +31,8 @@ export const seedbedSchema = z.object({
   status: z.enum(['activo', 'inactivo', 'en_formacion']),
   foundedAt: z.string().min(1, 'Indica la fecha de fundación'),
 
-  tutorName: z.string().trim().min(5, 'Ingresa el nombre del docente tutor'),
-  tutorEmail: z.string().trim().email('Ingresa un correo válido'),
-  tutorDepartment: z.string().trim().optional(),
+  // Los tutores ya no son texto libre: se asignan por cuenta de usuario desde
+  // una sección aparte del formulario (ver SeedbedForm.tsx), no por zod.
 
   leaderName: z.string().trim().min(5, 'Ingresa el nombre del estudiante líder'),
   leaderStudentCode: z

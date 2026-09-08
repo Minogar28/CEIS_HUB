@@ -19,7 +19,9 @@ interface StatCard {
   hint: string;
   icon: React.ReactNode;
   to: string;
-  permission: string;
+  permission?: string;
+  /** Alternativa: basta con tener alguno de estos permisos. */
+  anyPermission?: string[];
   /** Carga el número; undefined mientras no responda. */
   load: () => Promise<number>;
 }
@@ -40,7 +42,8 @@ const STAT_CARDS: StatCard[] = [
     hint: 'Esperando revisión',
     icon: <Inbox className="w-5 h-5" />,
     to: ROUTES.adminApplications,
-    permission: PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS,
+    // Acceso global o tutor viendo el total de su propio semillero
+    anyPermission: [PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS, PERMISSIONS.SEEDBEDS_MANAGE_OWN],
     load: () => listApplications({ limit: 1, status: 'pendiente' }).then((r) => r.total),
   },
   {
@@ -65,11 +68,15 @@ const STAT_CARDS: StatCard[] = [
 
 export const AdminDashboard: React.FC = () => {
   const { user } = useAuth();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, hasAnyPermission } = usePermissions();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  const visibleCards = STAT_CARDS.filter((card) => hasPermission(card.permission));
+  const visibleCards = STAT_CARDS.filter(
+    (card) =>
+      (!card.permission || hasPermission(card.permission)) &&
+      (!card.anyPermission || hasAnyPermission(card.anyPermission))
+  );
 
   useEffect(() => {
     let cancelled = false;

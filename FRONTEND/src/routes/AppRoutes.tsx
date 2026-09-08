@@ -72,10 +72,32 @@ export const AppRoutes: React.FC = () => {
             <Route element={<ProtectedRoute permission={PERMISSIONS.SEEDBEDS_CREATE} />}>
               <Route path={ROUTES.adminSeedbedNew} element={<SeedbedForm />} />
             </Route>
-            <Route element={<ProtectedRoute permission={PERMISSIONS.SEEDBEDS_UPDATE} />}>
+            {/*
+              Capa gruesa: deja pasar a cualquiera con acceso global (SEEDBEDS_UPDATE)
+              O a un tutor con seedbeds.manage_own — este último solo administra el
+              suyo, pero eso no se puede resolver aquí sin cargar antes el registro
+              (no se sabe el :id todavía). El chequeo fino ("¿es dueño de ESTE
+              semillero?") vive dentro de SeedbedForm.tsx una vez cargado el dato.
+            */}
+            <Route
+              element={
+                <ProtectedRoute
+                  anyPermission={[PERMISSIONS.SEEDBEDS_UPDATE, PERMISSIONS.SEEDBEDS_MANAGE_OWN]}
+                />
+              }
+            >
               <Route path={ROUTES.adminSeedbedEdit} element={<SeedbedForm />} />
             </Route>
-            <Route element={<ProtectedRoute permission={PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS} />}>
+            <Route
+              element={
+                <ProtectedRoute
+                  anyPermission={[
+                    PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS,
+                    PERMISSIONS.SEEDBEDS_MANAGE_OWN,
+                  ]}
+                />
+              }
+            >
               <Route path={ROUTES.adminApplications} element={<Applications />} />
             </Route>
 

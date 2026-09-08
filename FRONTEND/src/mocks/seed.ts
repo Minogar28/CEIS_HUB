@@ -78,6 +78,21 @@ export const seedRoles = (): Role[] => [
     usersCount: 2,
     createdAt: now,
   },
+  {
+    id: 'rol_tutor',
+    slug: 'tutor',
+    name: 'Docente Tutor',
+    description:
+      'Profesor asignado como tutor de un semillero. Solo administra el suyo, nunca los ajenos.',
+    permissions: [
+      PERMISSIONS.SEEDBEDS_READ,
+      PERMISSIONS.SEEDBEDS_MANAGE_OWN,
+      PERMISSIONS.DOCUMENTS_READ,
+    ],
+    isSystem: true,
+    usersCount: 5,
+    createdAt: now,
+  },
 ];
 
 export const seedUsers = (): UserAccount[] => {
@@ -142,6 +157,59 @@ export const seedUsers = (): UserAccount[] => {
       isSuperadmin: false,
       createdAt: now,
     },
+    // Cuentas de tutores: cada una tutora a lo sumo un semillero
+    // (tutoredSeedbedId), aunque un semillero pueda tener varias — sem_sidca
+    // tiene dos a propósito, para probar la co-tutoría.
+    {
+      id: 'usr_tutor_sidca',
+      name: 'Jorge Salgado',
+      email: 'tutor.sidca@unicartagena.edu.co',
+      status: 'active',
+      roles: [byId('rol_tutor')],
+      isSuperadmin: false,
+      tutoredSeedbedId: 'sem_sidca',
+      createdAt: now,
+    },
+    {
+      id: 'usr_tutor_sidca_2',
+      name: 'Patricia Núñez',
+      email: 'tutor.sidca2@unicartagena.edu.co',
+      status: 'active',
+      roles: [byId('rol_tutor')],
+      isSuperadmin: false,
+      tutoredSeedbedId: 'sem_sidca',
+      createdAt: now,
+    },
+    {
+      id: 'usr_tutor_gia',
+      name: 'Marcela Guerrero',
+      email: 'tutor.gia@unicartagena.edu.co',
+      status: 'active',
+      roles: [byId('rol_tutor')],
+      isSuperadmin: false,
+      tutoredSeedbedId: 'sem_gia',
+      createdAt: now,
+    },
+    {
+      id: 'usr_tutor_cyber',
+      name: 'Roberto Díaz',
+      email: 'tutor.cyber@unicartagena.edu.co',
+      status: 'active',
+      roles: [byId('rol_tutor')],
+      isSuperadmin: false,
+      tutoredSeedbedId: 'sem_cyber',
+      createdAt: now,
+    },
+    {
+      id: 'usr_tutor_datos',
+      name: 'Patricia Berrío',
+      email: 'tutor.datos@unicartagena.edu.co',
+      status: 'active',
+      roles: [byId('rol_tutor')],
+      isSuperadmin: false,
+      tutoredSeedbedId: 'sem_datos',
+      createdAt: now,
+    },
   ];
 };
 
@@ -156,11 +224,20 @@ export const seedSeedbeds = (): Seedbed[] => [
       'Investigación aplicada en arquitecturas de software, calidad y prácticas ágiles de desarrollo.',
     fullDescription:
       'SIDCA reúne a estudiantes interesados en el diseño de sistemas mantenibles y en el aseguramiento de la calidad del software. Trabajamos con metodologías ágiles, pruebas automatizadas, integración continua y arquitecturas orientadas a servicios, articulando proyectos con empresas de la región.',
-    tutor: {
-      name: 'Ing. Jorge Salgado',
-      email: 'jsalgado@unicartagena.edu.co',
-      department: 'Programa de Ingeniería de Sistemas',
-    },
+    tutors: [
+      {
+        userId: 'usr_tutor_sidca',
+        name: 'Ing. Jorge Salgado',
+        email: 'tutor.sidca@unicartagena.edu.co',
+        department: 'Programa de Ingeniería de Sistemas',
+      },
+      {
+        userId: 'usr_tutor_sidca_2',
+        name: 'Ing. Patricia Núñez',
+        email: 'tutor.sidca2@unicartagena.edu.co',
+        department: 'Programa de Ingeniería de Sistemas',
+      },
+    ],
     leader: {
       name: 'Manuel Amell',
       studentCode: '0222010045',
@@ -215,11 +292,14 @@ export const seedSeedbeds = (): Seedbed[] => [
       'Modelos de aprendizaje automático aplicados a problemáticas sociales y productivas del Caribe.',
     fullDescription:
       'GIA explora el uso de aprendizaje automático y profundo en contextos locales: predicción de deserción académica, visión por computador para agricultura y procesamiento de lenguaje natural en español. El semillero prioriza la reproducibilidad y la publicación de resultados.',
-    tutor: {
-      name: 'PhD. Marcela Guerrero',
-      email: 'mguerrero@unicartagena.edu.co',
-      department: 'Facultad de Ingeniería',
-    },
+    tutors: [
+      {
+        userId: 'usr_tutor_gia',
+        name: 'PhD. Marcela Guerrero',
+        email: 'tutor.gia@unicartagena.edu.co',
+        department: 'Facultad de Ingeniería',
+      },
+    ],
     leader: {
       name: 'Carlos Pérez',
       studentCode: '0222010101',
@@ -253,10 +333,13 @@ export const seedSeedbeds = (): Seedbed[] => [
     description: 'Seguridad ofensiva y defensiva, hardening de infraestructura y análisis forense.',
     fullDescription:
       'CIBERNET forma estudiantes en fundamentos de seguridad informática mediante laboratorios prácticos, participación en CTFs y auditorías autorizadas a la infraestructura del programa. Incluye una línea de trabajo en redes definidas por software.',
-    tutor: {
-      name: 'Ing. Roberto Díaz',
-      email: 'rdiaz@unicartagena.edu.co',
-    },
+    tutors: [
+      {
+        userId: 'usr_tutor_cyber',
+        name: 'Ing. Roberto Díaz',
+        email: 'tutor.cyber@unicartagena.edu.co',
+      },
+    ],
     leader: {
       name: 'Ana Rodríguez',
       studentCode: '0222010145',
@@ -282,10 +365,13 @@ export const seedSeedbeds = (): Seedbed[] => [
     description: 'Analítica de datos abiertos para la toma de decisiones en la región Caribe.',
     fullDescription:
       'DATACARIBE trabaja con datos abiertos de entidades públicas para construir tableros y estudios que apoyen decisiones locales. Cubre ingeniería de datos, visualización y comunicación de resultados.',
-    tutor: {
-      name: 'MSc. Patricia Berrío',
-      email: 'pberrio@unicartagena.edu.co',
-    },
+    tutors: [
+      {
+        userId: 'usr_tutor_datos',
+        name: 'MSc. Patricia Berrío',
+        email: 'tutor.datos@unicartagena.edu.co',
+      },
+    ],
     leader: {
       name: 'Laura Martínez',
       studentCode: '0222010078',

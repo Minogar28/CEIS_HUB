@@ -10,12 +10,14 @@ import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { usePermissions } from '@/hooks/usePermissions';
 import {
   listApplications,
   reviewApplication,
   type ListApplicationsParams,
 } from '@/services/seedbedService';
 import { formatDate } from '@/lib/utils';
+import { PERMISSIONS } from '@/lib/permissions';
 import type { ApplicationStatus, SeedbedApplication } from '@/types/seedbed.types';
 import { ApiError } from '@/lib/apiError';
 
@@ -29,6 +31,12 @@ const STATUS_META: Record<
 };
 
 export const Applications: React.FC = () => {
+  const { hasPermission } = usePermissions();
+  // Con acceso global ve postulaciones de todos los semilleros; con solo
+  // seedbeds.manage_own, el propio servicio ya le devuelve únicamente las
+  // del semillero que tutora (ver seedbedsMock.listApplications).
+  const hasGlobalAccess = hasPermission(PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS);
+
   const list = usePaginatedList<SeedbedApplication, ListApplicationsParams>(listApplications, {
     sortBy: 'createdAt',
     sortDir: 'desc',
@@ -152,7 +160,11 @@ export const Applications: React.FC = () => {
     <>
       <PageHeader
         title="Postulaciones"
-        description="Solicitudes de estudiantes para ingresar a los semilleros de investigación."
+        description={
+          hasGlobalAccess
+            ? 'Solicitudes de estudiantes para ingresar a los semilleros de investigación.'
+            : 'Solicitudes de estudiantes para ingresar a tu semillero.'
+        }
       />
 
       <DataTable

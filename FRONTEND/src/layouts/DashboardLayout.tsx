@@ -30,6 +30,8 @@ interface NavItem {
   icon: React.ReactNode;
   /** Permiso mínimo para ver la entrada en el menú. */
   permission?: string;
+  /** Alternativa: basta con tener alguno de estos permisos (mismo nombre que ProtectedRoute). */
+  anyPermission?: string[];
   end?: boolean;
 }
 
@@ -59,7 +61,8 @@ const SECTIONS: NavSection[] = [
         label: 'Postulaciones',
         to: ROUTES.adminApplications,
         icon: <Inbox className="w-4 h-4" />,
-        permission: PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS,
+        // Acceso global o tutor viendo solo las de su propio semillero
+        anyPermission: [PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS, PERMISSIONS.SEEDBEDS_MANAGE_OWN],
       },
     ],
   },
@@ -117,7 +120,7 @@ function useCurrentSectionTitle(): string {
 }
 
 export const DashboardLayout: React.FC = () => {
-  const { user, logout, hasPermission } = useAuth();
+  const { user, logout, hasPermission, hasAnyPermission } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const title = useCurrentSectionTitle();
 
@@ -127,7 +130,11 @@ export const DashboardLayout: React.FC = () => {
   // El menú solo muestra lo que el usuario puede abrir; las rutas se protegen aparte
   const visibleSections = SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.permission || hasPermission(item.permission)),
+    items: section.items.filter(
+      (item) =>
+        (!item.permission || hasPermission(item.permission)) &&
+        (!item.anyPermission || hasAnyPermission(item.anyPermission))
+    ),
   })).filter((section) => section.items.length > 0);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>

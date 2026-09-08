@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { Can } from '@/components/auth/Can';
+import { CanManageSeedbed } from '@/components/auth/CanManageSeedbed';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import {
   deleteSeedbed,
@@ -91,10 +92,16 @@ export const SeedbedsList: React.FC = () => {
       render: (seedbed) => <span className="text-sm text-fg-muted">{seedbed.researchLine}</span>,
     },
     {
-      key: 'tutor',
-      header: 'Tutor',
+      key: 'tutors',
+      header: 'Tutores',
       hideOnMobile: true,
-      render: (seedbed) => <span className="text-sm text-fg-muted">{seedbed.tutor.name}</span>,
+      render: (seedbed) => (
+        <span className="text-sm text-fg-muted">
+          {seedbed.tutors.length > 0
+            ? seedbed.tutors.map((t) => t.name).join(', ')
+            : 'Sin asignar'}
+        </span>
+      ),
     },
     {
       key: 'members',
@@ -119,7 +126,7 @@ export const SeedbedsList: React.FC = () => {
               <ExternalLink className="w-4 h-4" />
             </Button>
           </Link>
-          <Can do={PERMISSIONS.SEEDBEDS_UPDATE}>
+          <CanManageSeedbed seedbed={seedbed}>
             <Button
               variant="ghost"
               size="sm"
@@ -129,7 +136,7 @@ export const SeedbedsList: React.FC = () => {
             >
               <Pencil className="w-4 h-4" />
             </Button>
-          </Can>
+          </CanManageSeedbed>
           <Can do={PERMISSIONS.SEEDBEDS_DELETE}>
             <Button
               variant="ghost"

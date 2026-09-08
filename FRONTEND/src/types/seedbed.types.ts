@@ -31,6 +31,21 @@ export interface SeedbedProject {
   status: 'en_curso' | 'finalizado' | 'propuesto';
 }
 
+/**
+ * Un docente tutor asignado al semillero. `userId` es el vínculo real con la
+ * cuenta (se usa para la política de autorización, ver src/lib/seedbedPolicy.ts);
+ * name/email son una copia de conveniencia para no tener que resolver el
+ * usuario solo para pintar la ficha pública. `department` se captura al
+ * momento de la asignación, no viene del perfil del usuario — un profesor no
+ * tiene "departamento" en su cuenta, puede variar según a qué semillero tutora.
+ */
+export interface SeedbedTutor {
+  userId: string;
+  name: string;
+  email: string;
+  department?: string;
+}
+
 export interface Seedbed {
   id: string;
   name: string;
@@ -42,12 +57,12 @@ export interface Seedbed {
   /** Descripción extendida para la página de detalle. */
   fullDescription: string;
 
-  /** Docente tutor responsable ante la facultad. */
-  tutor: {
-    name: string;
-    email: string;
-    department?: string;
-  };
+  /**
+   * Docentes tutores responsables ante la facultad. Un semillero puede tener
+   * varios; cada profesor, a lo sumo, tutora un semillero (por eso el vínculo
+   * vive como tutoredSeedbedId en el usuario, no en una tabla intermedia).
+   */
+  tutors: SeedbedTutor[];
   /** Estudiante que lidera el semillero. */
   leader: {
     name: string;
@@ -84,7 +99,10 @@ export interface SeedbedPayload {
   researchLine: ResearchLine;
   description: string;
   fullDescription: string;
-  tutor: Seedbed['tutor'];
+  /** El formulario solo manda ids; el backend/mock resuelve nombre y correo. */
+  tutorUserIds: string[];
+  /** Departamento opcional por tutor, indexado por userId. */
+  tutorDepartments?: Record<string, string>;
   leader: Seedbed['leader'];
   status: SeedbedStatus;
   foundedAt: string;
@@ -96,6 +114,12 @@ export interface SeedbedPayload {
   tags: string[];
   logoUrl?: string;
 }
+
+/** Payload para añadir un integrante directamente (fuera del flujo de postulación). */
+export type AddSeedbedMemberPayload = Omit<SeedbedMember, 'id' | 'joinedAt'>;
+
+/** Payload para crear o editar un proyecto asociado al semillero. */
+export type SeedbedProjectPayload = Omit<SeedbedProject, 'id'>;
 
 export type ApplicationStatus = 'pendiente' | 'aprobada' | 'rechazada';
 

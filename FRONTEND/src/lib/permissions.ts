@@ -19,6 +19,12 @@ export const PERMISSIONS = {
   SEEDBEDS_UPDATE: 'seedbeds.update',
   SEEDBEDS_DELETE: 'seedbeds.delete',
   SEEDBEDS_MANAGE_APPLICATIONS: 'seedbeds.manage_applications',
+  /**
+   * Permiso "paraguas" para un tutor: edita datos, integrantes, proyectos y
+   * postulaciones — pero SOLO del semillero donde figura como tutor (ver
+   * src/lib/seedbedPolicy.ts). No confundir con seedbeds.update, que es global.
+   */
+  SEEDBEDS_MANAGE_OWN: 'seedbeds.manage_own',
 
   // Seguridad → Usuarios
   USERS_READ: 'users.read',
@@ -87,6 +93,7 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
       { key: PERMISSIONS.SEEDBEDS_UPDATE, label: 'Editar', description: 'Modificar semilleros existentes' },
       { key: PERMISSIONS.SEEDBEDS_DELETE, label: 'Eliminar', description: 'Dar de baja semilleros' },
       { key: PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS, label: 'Postulaciones', description: 'Aprobar o rechazar postulaciones de estudiantes' },
+      { key: PERMISSIONS.SEEDBEDS_MANAGE_OWN, label: 'Gestionar el propio', description: 'Editar, gestionar integrantes/proyectos y revisar postulaciones únicamente del semillero donde la cuenta figura como tutor' },
     ],
   },
   {

@@ -13,6 +13,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Textarea } from '@/components/ui/Textarea';
 import { createSeedbed, getSeedbed, updateSeedbed } from '@/services/seedbedService';
 import { seedbedSchema, type SeedbedFormValues } from '@/lib/validations/seedbed.schema';
+import { usePermissions } from '@/hooks/usePermissions';
+import { useSeedbedPolicy } from '@/hooks/useSeedbedPolicy';
+import { PERMISSIONS } from '@/lib/permissions';
 import { ROUTES } from '@/routes/routes';
 import {
   RESEARCH_LINES,
@@ -21,8 +24,12 @@ import {
   type Seedbed,
   type SeedbedPayload,
   type SeedbedStatus,
+  type SeedbedTutor,
 } from '@/types/seedbed.types';
 import { ApiError } from '@/lib/apiError';
+import { SeedbedTutorsSection } from './SeedbedTutorsSection';
+import { SeedbedMembersSection } from './SeedbedMembersSection';
+import { SeedbedProjectsSection } from './SeedbedProjectsSection';
 
 const LINE_OPTIONS = RESEARCH_LINES.map((line) => ({ value: line, label: line }));
 const STATUS_OPTIONS = (Object.keys(SEEDBED_STATUS_LABEL) as SeedbedStatus[]).map((status) => ({
@@ -38,9 +45,6 @@ const EMPTY: SeedbedFormValues = {
   fullDescription: '',
   status: 'en_formacion',
   foundedAt: new Date().toISOString().slice(0, 10),
-  tutorName: '',
-  tutorEmail: '',
-  tutorDepartment: '',
   leaderName: '',
   leaderStudentCode: '',
   leaderEmail: '',
@@ -65,9 +69,6 @@ function toFormValues(seedbed: Seedbed): SeedbedFormValues {
     fullDescription: seedbed.fullDescription,
     status: seedbed.status,
     foundedAt: seedbed.foundedAt.slice(0, 10),
-    tutorName: seedbed.tutor.name,
-    tutorEmail: seedbed.tutor.email,
-    tutorDepartment: seedbed.tutor.department ?? '',
     leaderName: seedbed.leader.name,
     leaderStudentCode: seedbed.leader.studentCode,
     leaderEmail: seedbed.leader.email,
@@ -83,8 +84,14 @@ function toFormValues(seedbed: Seedbed): SeedbedFormValues {
   };
 }
 
-/** Reconstruye el payload anidado que espera la API. */
-function toPayload(values: SeedbedFormValues): SeedbedPayload {
+/** Reconstruye el payload anidado que espera la API. Los tutores viven aparte
+ * del formulario RHF (se asignan por cuenta de usuario, no por texto libre). */
+function toPayload(values: SeedbedFormValues, tutors: SeedbedTutor[]): SeedbedPayload {
+  const tutorDepartments = tutors.reduce<Record<string, string>>((acc, t) => {
+    if (t.department) acc[t.userId] = t.department;
+    return acc;
+  }, {});
+
   return {
     name: values.name,
     acronym: values.acronym.toUpperCase(),
@@ -93,11 +100,8 @@ function toPayload(values: SeedbedFormValues): SeedbedPayload {
     fullDescription: values.fullDescription,
     status: values.status,
     foundedAt: new Date(values.foundedAt).toISOString(),
-    tutor: {
-      name: values.tutorName,
-      email: values.tutorEmail,
-      department: values.tutorDepartment || undefined,
-    },
+    tutorUserIds: tutors.map((t) => t.userId),
+    tutorDepartments,
     leader: {
       name: values.leaderName,
       studentCode: values.leaderStudentCode,
@@ -139,6 +143,13 @@ export const SeedbedForm: React.FC = () => {
   const navigate = useNavigate();
   const isEditing = Boolean(id);
   const [isLoading, setIsLoading] = useState(isEditing);
+  const [seedbed, setSeedbed] = useState<Seedbed | null>(null);
+  const [tutors, setTutors] = useState<SeedbedTutor[]>([]);
+
+  const { hasPermission } = usePermissions();
+  const { canManage } = useSeedbedPolicy(seedbed);
+  // Asignar tutores sigue siendo decisión del admin/CEIS, no del propio tutor.
+  const canEditTutors = hasPermission(PERMISSIONS.SEEDBEDS_UPDATE);
 
   const {
     register,
@@ -154,7 +165,11 @@ export const SeedbedForm: React.FC = () => {
   useEffect(() => {
     if (!id) return;
     getSeedbed(id)
-      .then((seedbed) => reset(toFormValues(seedbed)))
+      .then((loaded) => {
+        setSeedbed(loaded);
+        setTutors(loaded.tutors);
+        reset(toFormValues(loaded));
+      })
       .catch((error) => {
         toast.error(
           error instanceof ApiError ? error.message : 'No se pudo cargar el semillero'
@@ -164,9 +179,18 @@ export const SeedbedForm: React.FC = () => {
       .finally(() => setIsLoading(false));
   }, [id, reset, navigate]);
 
+  // Capa fina de la política: la ruta ya dejó pasar a cualquiera con
+  // seedbeds.update O seedbeds.manage_own (capa gruesa); aquí, con el registro
+  // ya cargado, se verifica que realmente sea DUEÑO de este semillero concreto.
+  useEffect(() => {
+    if (!isLoading && seedbed && !canManage) {
+      navigate(ROUTES.forbidden, { replace: true });
+    }
+  }, [isLoading, seedbed, canManage, navigate]);
+
   const onSubmit = async (values: SeedbedFormValues) => {
     try {
-      const payload = toPayload(values);
+      const payload = toPayload(values, tutors);
       if (id) {
         await updateSeedbed(id, payload);
         toast.success('Semillero actualizado');
@@ -186,7 +210,7 @@ export const SeedbedForm: React.FC = () => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || (isEditing && seedbed && !canManage)) {
     return (
       <div className="flex items-center justify-center py-24">
         <Spinner size="lg" />
@@ -292,31 +316,14 @@ export const SeedbedForm: React.FC = () => {
         </div>
 
         <div className="space-y-4">
+          <SeedbedTutorsSection
+            tutors={tutors}
+            onChange={setTutors}
+            currentSeedbedId={id}
+            readOnly={!canEditTutors}
+          />
+
           <Section title="Responsables">
-            <Input
-              label="Docente tutor"
-              placeholder="Ing. Nombre Apellido"
-              error={errors.tutorName?.message}
-              {...register('tutorName')}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Correo del tutor"
-                type="email"
-                placeholder="tutor@unicartagena.edu.co"
-                error={errors.tutorEmail?.message}
-                {...register('tutorEmail')}
-              />
-              <Input
-                label="Departamento (opcional)"
-                placeholder="Programa de Ingeniería de Sistemas"
-                error={errors.tutorDepartment?.message}
-                {...register('tutorDepartment')}
-              />
-            </div>
-
-            <div className="pt-2 border-t border-border" />
-
             <Input
               label="Estudiante líder"
               placeholder="Nombres y apellidos"
@@ -392,6 +399,22 @@ export const SeedbedForm: React.FC = () => {
               {...register('website')}
             />
           </Section>
+
+          {/* Integrantes y proyectos solo aplican a un semillero que ya existe */}
+          {seedbed && (
+            <>
+              <SeedbedMembersSection
+                seedbedId={seedbed.id}
+                members={seedbed.members}
+                onChange={setSeedbed}
+              />
+              <SeedbedProjectsSection
+                seedbedId={seedbed.id}
+                projects={seedbed.projects}
+                onChange={setSeedbed}
+              />
+            </>
+          )}
         </div>
       </div>
     </form>

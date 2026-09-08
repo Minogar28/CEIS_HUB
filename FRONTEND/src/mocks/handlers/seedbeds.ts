@@ -1,18 +1,43 @@
 import type { ListParams, Paginated } from '@/types/api.types';
 import type {
+  AddSeedbedMemberPayload,
   Seedbed,
   SeedbedApplication,
   SeedbedApplicationPayload,
   SeedbedFilters,
+  SeedbedMember,
   SeedbedPayload,
+  SeedbedProject,
+  SeedbedProjectPayload,
+  SeedbedTutor,
 } from '@/types/seedbed.types';
+import { PERMISSIONS } from '@/lib/permissions';
 import { ApiError } from '@/lib/apiError';
 import { slugify } from '@/lib/utils';
 import { collection, delay, mockId, paginate } from '../db';
 import { seedApplications, seedSeedbeds } from '../seed';
+import { getSessionUserId } from '../session';
+import { usersCollection } from './users';
 
 const seedbeds = collection<Seedbed>('seedbeds', seedSeedbeds);
 const applications = collection<SeedbedApplication>('seedbed_applications', seedApplications);
+
+/** Resuelve ids de usuario a tutores embebidos, rechazando los que no existan. */
+function resolveTutors(
+  userIds: string[],
+  departments?: Record<string, string>
+): SeedbedTutor[] {
+  return userIds.map((userId) => {
+    const account = usersCollection.find(userId);
+    if (!account) throw new ApiError(`El usuario ${userId} no existe.`, 400, 'TUTOR_NOT_FOUND');
+    return {
+      userId,
+      name: account.name,
+      email: account.email,
+      department: departments?.[userId],
+    };
+  });
+}
 
 export const seedbedsMock = {
   async list(params: ListParams & SeedbedFilters = {}): Promise<Paginated<Seedbed>> {
@@ -45,10 +70,13 @@ export const seedbedsMock = {
       });
     }
 
+    const { tutorUserIds, tutorDepartments, ...rest } = payload;
+
     return seedbeds.insert({
-      ...payload,
+      ...rest,
       id: mockId('sem'),
       slug,
+      tutors: resolveTutors(tutorUserIds, tutorDepartments),
       members: [],
       projects: [],
       createdAt: new Date().toISOString(),
@@ -58,7 +86,67 @@ export const seedbedsMock = {
   async update(id: string, payload: Partial<SeedbedPayload>): Promise<Seedbed> {
     await delay();
     seedbeds.findOrFail(id);
-    return seedbeds.update(id, { ...payload, updatedAt: new Date().toISOString() });
+
+    const { tutorUserIds, tutorDepartments, ...rest } = payload;
+    const patch: Partial<Seedbed> = { ...rest, updatedAt: new Date().toISOString() };
+    if (tutorUserIds) {
+      patch.tutors = resolveTutors(tutorUserIds, tutorDepartments);
+    }
+
+    return seedbeds.update(id, patch);
+  },
+
+  /**
+   * Añade un integrante directamente, sin pasar por el flujo de postulación
+   * (por ejemplo, cuando el propio tutor incorpora a alguien a mano).
+   */
+  async addMember(seedbedId: string, payload: AddSeedbedMemberPayload): Promise<Seedbed> {
+    await delay();
+    const seedbed = seedbeds.findOrFail(seedbedId);
+    const member: SeedbedMember = {
+      ...payload,
+      id: mockId('mem'),
+      joinedAt: new Date().toISOString(),
+    };
+    return seedbeds.update(seedbedId, { members: [...seedbed.members, member] });
+  },
+
+  async removeMember(seedbedId: string, memberId: string): Promise<Seedbed> {
+    await delay();
+    const seedbed = seedbeds.findOrFail(seedbedId);
+    return seedbeds.update(seedbedId, {
+      members: seedbed.members.filter((m) => m.id !== memberId),
+    });
+  },
+
+  async createProject(seedbedId: string, payload: SeedbedProjectPayload): Promise<Seedbed> {
+    await delay();
+    const seedbed = seedbeds.findOrFail(seedbedId);
+    const project: SeedbedProject = { ...payload, id: mockId('proj') };
+    return seedbeds.update(seedbedId, { projects: [...seedbed.projects, project] });
+  },
+
+  async updateProject(
+    seedbedId: string,
+    projectId: string,
+    payload: Partial<SeedbedProjectPayload>
+  ): Promise<Seedbed> {
+    await delay();
+    const seedbed = seedbeds.findOrFail(seedbedId);
+    if (!seedbed.projects.some((p) => p.id === projectId)) {
+      throw new ApiError('El proyecto solicitado no existe.', 404, 'NOT_FOUND');
+    }
+    return seedbeds.update(seedbedId, {
+      projects: seedbed.projects.map((p) => (p.id === projectId ? { ...p, ...payload } : p)),
+    });
+  },
+
+  async deleteProject(seedbedId: string, projectId: string): Promise<Seedbed> {
+    await delay();
+    const seedbed = seedbeds.findOrFail(seedbedId);
+    return seedbeds.update(seedbedId, {
+      projects: seedbed.projects.filter((p) => p.id !== projectId),
+    });
   },
 
   async remove(id: string): Promise<void> {
@@ -75,6 +163,20 @@ export const seedbedsMock = {
     const { seedbedId, status, ...listParams } = params;
 
     let items = applications.all();
+
+    // Un backend real acotaría esta consulta en el servidor según quién llama;
+    // el mock replica ese comportamiento leyendo la sesión actual: si la cuenta
+    // solo tiene seedbeds.manage_own (no el permiso global), solo ve las
+    // postulaciones de SU propio semillero.
+    const caller = getSessionUserId() ? usersCollection.find(getSessionUserId()!) : undefined;
+    if (caller && !caller.isSuperadmin) {
+      const permissions = caller.roles.flatMap((r) => r.permissions);
+      const hasGlobalAccess = permissions.includes(PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS);
+      if (!hasGlobalAccess) {
+        items = items.filter((a) => a.seedbedId === caller.tutoredSeedbedId);
+      }
+    }
+
     if (seedbedId) items = items.filter((a) => a.seedbedId === seedbedId);
     if (status && status !== 'all') items = items.filter((a) => a.status === status);
 
