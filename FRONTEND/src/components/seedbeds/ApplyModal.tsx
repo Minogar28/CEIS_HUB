@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
+import { HoneypotField } from '@/components/ui/HoneypotField';
 import { useAuth } from '@/hooks/useAuth';
 import { applyToSeedbed } from '@/services/seedbedService';
 import { INSTITUTIONAL_DOMAIN } from '@/lib/validations/auth.schema';
@@ -35,6 +36,7 @@ const applySchema = z.object({
     .trim()
     .min(40, 'Cuéntanos en al menos 40 caracteres por qué te interesa')
     .max(600, 'Máximo 600 caracteres'),
+  website: z.string().optional(),
 });
 
 type ApplyFormValues = z.infer<typeof applySchema>;
@@ -69,6 +71,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
       studentCode: '',
       semester: 1,
       motivation: '',
+      website: '',
     },
   });
 
@@ -81,10 +84,19 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
       studentCode: user?.studentCode ?? '',
       semester: user?.semester ?? 1,
       motivation: '',
+      website: '',
     });
   }, [open, user, reset]);
 
   const onSubmit = async (values: ApplyFormValues) => {
+    // Si el honeypot viene lleno, simular éxito silencioso sin contactar a la API
+    if (values.website) {
+      toast.success('¡Postulación enviada! El semillero revisará tu solicitud.');
+      onSuccess?.();
+      onClose();
+      return;
+    }
+
     try {
       await applyToSeedbed({ ...values, seedbedId: seedbed.id });
       toast.success('¡Postulación enviada! El semillero revisará tu solicitud.');
@@ -127,6 +139,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <HoneypotField register={register} />
         <Input
           label="Nombre completo"
           placeholder="Nombres y apellidos"

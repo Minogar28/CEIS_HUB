@@ -15,6 +15,16 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Normaliza un texto para comparaciones de búsqueda (minúsculas, sin tildes ni diacríticos). */
+export function normalizeSearchText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+
 /** Formatea bytes de forma legible: 842112 -> "822 KB". */
 export function formatBytes(bytes: number): string {
   if (bytes === 0) return '0 B';

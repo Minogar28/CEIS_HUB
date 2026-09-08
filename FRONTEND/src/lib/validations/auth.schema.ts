@@ -42,6 +42,7 @@ export const registerSchema = z
       .max(10, 'El semestre máximo es 10'),
     password,
     confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+    website: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Las contraseñas no coinciden',

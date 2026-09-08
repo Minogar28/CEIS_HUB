@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export interface ModalProps {
   open: boolean;
@@ -35,23 +37,8 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   className,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissible) onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-
-    // Evitar el scroll de fondo mientras el modal está abierto
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open, dismissible, onClose]);
+  useBodyScrollLock(open);
+  useEscapeKey(onClose, open && dismissible);
 
   if (!open) return null;
 

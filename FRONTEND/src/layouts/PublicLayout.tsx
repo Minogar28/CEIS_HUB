@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   ExternalLink,
@@ -8,12 +8,20 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Search,
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { ScrollProvider, useScrollInfo } from '@/context/ScrollContext';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { SkipToContent } from '@/components/ui/SkipToContent';
+import { BackToTop } from '@/components/ui/BackToTop';
+import { CommandPalette } from '@/components/search/CommandPalette';
 import { PERMISSIONS } from '@/lib/permissions';
 import { ROUTES } from '@/routes/routes';
 
@@ -26,10 +34,53 @@ const NAV_LINKS = [
   { name: 'Sobre el CEIS', path: ROUTES.aboutCeis },
 ];
 
-export const PublicLayout: React.FC = () => {
+/**
+ * El ScrollProvider vive por fuera del contenido para que este, BackToTop y
+ * ScrollProgressBar (montado dentro de las páginas vía <Outlet/>) compartan
+ * una única suscripción al scroll en vez de una por componente.
+ */
+export const PublicLayout: React.FC = () => (
+  <ScrollProvider>
+    <PublicLayoutContent />
+  </ScrollProvider>
+);
+
+const PublicLayoutContent: React.FC = () => {
   const { user, isAuthenticated, logout, hasAnyPermission } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useBodyScrollLock(mobileOpen);
+  useEscapeKey(() => setMobileOpen(false), mobileOpen);
+
+  const { scrollY, direction } = useScrollInfo();
+  const isHeaderHidden = !mobileOpen && scrollY > 80 && direction === 'down';
+
+  // Ctrl+K / Cmd+K abre la paleta de comandos, salvo que el usuario ya esté
+  // escribiendo en otro campo (input/textarea/select/contenteditable) — ahí
+  // solo se permite si la paleta ya está abierta, para poder cerrarla con el
+  // mismo atajo mientras se escribe la búsqueda.
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) return;
+
+      const target = e.target as HTMLElement | null;
+      const isTypingContext =
+        !!target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (isTypingContext && !paletteOpen) return;
+
+      e.preventDefault();
+      setPaletteOpen((prev) => !prev);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [paletteOpen]);
 
   // El acceso al panel solo se ofrece a quien tenga algo que administrar
   const canSeePanel =
@@ -52,8 +103,15 @@ export const PublicLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-2 text-fg">
+      <SkipToContent />
+
       {/* Header / Navbar */}
-      <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border shadow-xs">
+      <header
+        className={cn(
+          'sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border shadow-xs transition-transform duration-300',
+          isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
+        )}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Logo */}
           <Link to={ROUTES.home} className="flex items-center gap-3 group">
@@ -92,6 +150,20 @@ export const PublicLayout: React.FC = () => {
 
           {/* Acciones */}
           <div className="flex items-center gap-2">
+            {/* Buscador global Ctrl+K */}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Buscar en CEIS HUB (Ctrl+K)"
+              className="hidden md:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-surface-3 border border-border text-xs text-fg-muted hover:text-fg hover:border-ceis-primary/40 transition-colors cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5 text-fg-subtle" />
+              <span className="hidden xl:inline">Buscar...</span>
+              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-surface border border-border text-fg-subtle">
+                ⌘K
+              </kbd>
+            </button>
+
             <ThemeToggle />
 
             {isAuthenticated && user ? (
@@ -187,7 +259,7 @@ export const PublicLayout: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
 
@@ -294,8 +366,15 @@ export const PublicLayout: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Botón flotante Volver arriba */}
+      <BackToTop />
+
+      {/* Paleta de comandos global (Ctrl+K) */}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 };
 
 export default PublicLayout;
+

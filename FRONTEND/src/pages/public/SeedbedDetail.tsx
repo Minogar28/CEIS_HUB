@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
+import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { ApplyModal } from '@/components/seedbeds/ApplyModal';
 import { getSeedbed } from '@/services/seedbedService';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -77,9 +78,12 @@ export const SeedbedDetail: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-32">
-        <Spinner size="lg" />
-      </div>
+      <>
+        <ScrollProgressBar />
+        <div className="flex items-center justify-center py-32">
+          <Spinner size="lg" />
+        </div>
+      </>
     );
   }
 
@@ -89,7 +93,9 @@ export const SeedbedDetail: React.FC = () => {
   const canApply = seedbed.status === 'activo' && !isFull;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <>
+      <ScrollProgressBar />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Migas de pan */}
       <nav className="flex items-center gap-1.5 text-xs text-fg-muted mb-6" aria-label="Ruta">
         <Link to={ROUTES.home} className="hover:text-ceis-primary transition-colors">
@@ -350,6 +356,7 @@ export const SeedbedDetail: React.FC = () => {
         onSuccess={reload}
       />
     </div>
+    </>
   );
 };
 

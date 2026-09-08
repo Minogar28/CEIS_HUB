@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
+import { HoneypotField } from '@/components/ui/HoneypotField';
 import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/routes/routes';
 import { registerSchema, type RegisterFormValues } from '@/lib/validations/auth.schema';
@@ -36,10 +37,18 @@ export const Register: React.FC = () => {
       semester: 1,
       password: '',
       confirmPassword: '',
+      website: '',
     },
   });
 
   const onSubmit = async (values: RegisterFormValues) => {
+    // Si el honeypot viene lleno, simular éxito inmediato sin llamar a la API
+    if (values.website) {
+      toast.success('¡Registro exitoso! Bienvenido a la comunidad CEIS.');
+      navigate(ROUTES.home, { replace: true });
+      return;
+    }
+
     try {
       await registerUser({
         name: values.name,
@@ -75,6 +84,8 @@ export const Register: React.FC = () => {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
+        <HoneypotField register={register} />
+
         <Input
           label="Nombre Completo"
           type="text"

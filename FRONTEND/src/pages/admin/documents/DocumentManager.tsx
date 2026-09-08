@@ -43,6 +43,7 @@ import { cn, formatBytes, formatDate } from '@/lib/utils';
 import { ApiError } from '@/lib/apiError';
 import {
   ACCEPT_ATTRIBUTE,
+  ACCEPTED_MIME_TYPES,
   DOCUMENT_CATEGORIES,
   MAX_UPLOAD_BYTES,
   type DocumentCategory,
@@ -299,12 +300,19 @@ export const DocumentManager: React.FC = () => {
           <FileDropzone
             onFiles={handleUpload}
             accept={ACCEPT_ATTRIBUTE}
+            acceptedMimeTypes={ACCEPTED_MIME_TYPES}
             maxSizeBytes={MAX_UPLOAD_BYTES}
-            onRejected={(rejected) =>
-              toast.error(
-                `${rejected.length} archivo(s) superan el máximo de ${formatBytes(MAX_UPLOAD_BYTES)}`
-              )
-            }
+            onRejected={(rejected, reason) => {
+              if (reason === 'size') {
+                toast.error(
+                  `${rejected.length} archivo(s) superan el máximo de ${formatBytes(MAX_UPLOAD_BYTES)}`
+                );
+              } else if (reason === 'type') {
+                toast.error(
+                  `${rejected.length} archivo(s) tienen un formato no permitido. Consulta los formatos admitidos.`
+                );
+              }
+            }}
             hint={`PDF, Office, imágenes, TXT, CSV o ZIP · máximo ${formatBytes(MAX_UPLOAD_BYTES)} por archivo`}
           />
 

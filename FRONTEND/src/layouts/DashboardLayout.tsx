@@ -17,7 +17,10 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { SkipToContent } from '@/components/ui/SkipToContent';
 import { PERMISSIONS } from '@/lib/permissions';
 import { ROUTES } from '@/routes/routes';
 
@@ -118,6 +121,9 @@ export const DashboardLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const title = useCurrentSectionTitle();
 
+  useBodyScrollLock(sidebarOpen);
+  useEscapeKey(() => setSidebarOpen(false), sidebarOpen);
+
   // El menú solo muestra lo que el usuario puede abrir; las rutas se protegen aparte
   const visibleSections = SECTIONS.map((section) => ({
     ...section,
@@ -191,6 +197,7 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-surface-2 text-fg flex">
+      <SkipToContent />
       {/* Sidebar de escritorio */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-surface border-r border-border p-4 sticky top-0 h-screen">
         {sidebar}
@@ -256,7 +263,7 @@ export const DashboardLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto outline-none">
           <Outlet />
         </main>
       </div>

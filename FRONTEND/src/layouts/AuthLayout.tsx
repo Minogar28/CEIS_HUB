@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { ShieldCheck, GraduationCap } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { SkipToContent } from '@/components/ui/SkipToContent';
 
 export const AuthLayout: React.FC = () => {
   return (
@@ -11,6 +12,8 @@ export const AuthLayout: React.FC = () => {
         background: 'linear-gradient(135deg, #1c8793 0%, #0f4c81 50%, #003366 100%)',
       }}
     >
+      <SkipToContent />
+
       {/* Background SVG Grid Texture */}
       <div
         className="absolute inset-0 pointer-events-none opacity-10"
@@ -50,7 +53,9 @@ export const AuthLayout: React.FC = () => {
           </div>
 
           {/* Contenido de la página de auth */}
-          <Outlet />
+          <main id="main-content" tabIndex={-1} className="outline-none">
+            <Outlet />
+          </main>
 
           {/* Sello de Seguridad */}
           <div className="mt-6 pt-4 border-t border-border flex items-center justify-center gap-1.5 text-fg-subtle text-xs">

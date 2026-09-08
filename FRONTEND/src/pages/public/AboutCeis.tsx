@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Users,
   Shield,
@@ -14,35 +16,47 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { Textarea } from '@/components/ui/Textarea';
 import { Badge } from '@/components/ui/Badge';
+import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
+import { HoneypotField } from '@/components/ui/HoneypotField';
 import { BOARD_MEMBERS, COMMITTEES, COUNCIL_DOCUMENTS } from '@/data/mockCeisData';
+import { contactSchema, type ContactFormValues } from '@/lib/validations/contact.schema';
 
 export const AboutCeis: React.FC = () => {
-  const [contactForm, setContactForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      subject: '',
+      message: '',
+      website: '',
+    },
   });
-  const [isSending, setIsSending] = useState(false);
 
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactForm.name || !contactForm.email || !contactForm.message) {
-      toast.error('Por favor completa todos los campos del formulario');
+  const handleContactSubmit = async (values: ContactFormValues) => {
+    // Si el honeypot viene lleno, simular éxito silencioso sin contactar a la API
+    if (values.website) {
+      toast.success('¡Mensaje enviado al Consejo Estudiantil! Te responderemos a la brevedad.');
+      reset();
       return;
     }
 
-    setIsSending(true);
-    setTimeout(() => {
-      setIsSending(false);
-      toast.success('¡Mensaje enviado al Consejo Estudiantil! Te responderemos a la brevedad.');
-      setContactForm({ name: '', email: '', subject: '', message: '' });
-    }, 600);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    toast.success('¡Mensaje enviado al Consejo Estudiantil! Te responderemos a la brevedad.');
+    reset();
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+    <>
+      <ScrollProgressBar />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
       {/* Hero Section */}
       <section className="relative rounded-3xl bg-gradient-to-br from-[#0f4c81] via-[#1c8793] to-[#003366] text-white p-8 sm:p-14 overflow-hidden shadow-2xl">
         <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
@@ -310,39 +324,37 @@ export const AboutCeis: React.FC = () => {
           {/* Formulario de Mensaje */}
           <Card className="bg-slate-800/90 border-slate-700 p-6 sm:p-8 rounded-3xl shadow-xl text-fg">
             <h3 className="font-bold text-base text-white mb-4">Envía un Mensaje a la Mesa Directiva</h3>
-            <form onSubmit={handleContactSubmit} className="space-y-3.5">
+            <form onSubmit={handleSubmit(handleContactSubmit)} className="space-y-3.5" noValidate>
+              <HoneypotField register={register} />
               <Input
                 placeholder="Tu Nombre Completo"
-                value={contactForm.name}
-                onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                required
+                error={errors.name?.message}
+                {...register('name')}
               />
               <Input
                 type="email"
                 placeholder="Tu Correo Institucional (@unicartagena.edu.co)"
-                value={contactForm.email}
-                onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                required
+                error={errors.email?.message}
+                {...register('email')}
               />
               <Input
                 placeholder="Asunto (Ej: Duda sobre adiciones / Propuesta de taller)"
-                value={contactForm.subject}
-                onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-                required
+                error={errors.subject?.message}
+                {...register('subject')}
               />
-              <textarea
+              <Textarea
                 placeholder="Escribe tu mensaje o solicitud detallada..."
                 rows={3}
-                value={contactForm.message}
-                onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                className="w-full rounded-xl bg-surface-3 border border-transparent p-3 text-sm text-fg focus:bg-surface focus:ring-4 focus:ring-[#1c8793]/15 focus:outline-none"
-                required
+                maxLength={1000}
+                showCount
+                error={errors.message?.message}
+                {...register('message')}
               />
               <Button
                 type="submit"
                 variant="primary"
                 size="md"
-                isLoading={isSending}
+                isLoading={isSubmitting}
                 className="w-full font-bold"
                 rightIcon={<Send className="w-4 h-4" />}
               >
@@ -353,6 +365,7 @@ export const AboutCeis: React.FC = () => {
         </div>
       </section>
     </div>
+    </>
   );
 };
 

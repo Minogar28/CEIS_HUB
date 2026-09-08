@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import {
   SUBJECTS_DATA,
   AREA_FILTERS,
@@ -111,7 +112,9 @@ export const Curriculum: React.FC = () => {
     SUBJECTS_DATA.find((s) => s.code === code);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <>
+      <ScrollProgressBar />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
@@ -535,6 +538,7 @@ export const Curriculum: React.FC = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 

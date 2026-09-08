@@ -730,3 +730,31 @@ CREATE INDEX audit_log_user_created_idx ON audit_log (user_id, created_at DESC);
 - [ ] Integración con Drive vía cuenta de servicio (§8), validando la carpeta raíz.
 - [ ] Registrar en `audit_log` toda operación de escritura.
 - [ ] Revisar que **cada** endpoint valida permiso en servidor (§2).
+
+---
+
+## 11. Requisitos de seguridad que debe reforzar el backend
+
+El frontend incorpora controles en la interfaz de usuario (bloqueo visual de navegación, campos honeypot y validación superficial de archivos), pero **la seguridad debe garantizarse estrictamente en el servidor Express + PostgreSQL**. El backend debe implementar obligatoriamente los siguientes controles:
+
+### 1. Mitigación de bots y abuso (Honeypot vs. Defensa en Servidor)
+- El campo honeypot (`website`) en `/auth/register` y `/seedbeds/:id/applications` es solo un señuelo cliente para bots básicos.
+- **Obligatorio en el servidor:** Implementar rate-limiting estricto (ej. `express-rate-limit`) en los endpoints públicos de escritura (`/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password`, `/seedbeds/:id/applications`).
+- Preparar la infraestructura para integrar verificación CAPTCHA invisible (Cloudflare Turnstile o reCAPTCHA v3) en caso de detectar tráfico anómalo o ataques distribuidos.
+
+### 2. Validación de archivos e inspección profunda (Content-Sniffing / Magic Numbers)
+- La verificación de tipos MIME en el cliente depende de la extensión y del header enviado por el navegador, ambos fácilmente manipulables.
+- **Obligatorio en el servidor:** En `/documents/upload`, verificar el tipo real de archivo examinando su firma binaria (*magic numbers* mediante librerías como `file-type`), descartando cualquier archivo cuyo contenido binario no concuerde con `ACCEPTED_MIME_TYPES`.
+- Sanitizar de forma rigurosa el nombre del archivo para neutralizar vulnerabilidades de *Path Traversal* (`../`) antes de interactuar con el sistema de archivos o Google Drive.
+
+### 3. Prevención de asignación masiva (Mass Assignment)
+- Todos los controladores de creación y actualización (`POST /seedbeds`, `PATCH /seedbeds/:id`, `PATCH /users/:id`, `PATCH /roles/:id`) deben extraer únicamente los atributos autorizados utilizando listas blancas explícitas (*allow-list* o esquemas DTO con Zod/Joi).
+- **Prohibido:** Pasar directamente `req.body` a sentencias SQL o métodos de actualización de la base de datos.
+
+### 4. Cabeceras HTTP y canal de transporte seguro
+- Configurar el middleware `helmet` en Express para emitir cabeceras de protección: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security` (HSTS).
+- Forzar el uso exclusivo de HTTPS en entornos de producción y definir una política de CORS restrictiva que autorice únicamente el origen del frontend configurado.
+
+### 5. Cadencia de auditoría de dependencias
+- Ejecutar `npm audit` de manera automatizada en el flujo de CI/CD para detectar y subsanar oportunamente vulnerabilidades conocidas en módulos de Node.js.
+

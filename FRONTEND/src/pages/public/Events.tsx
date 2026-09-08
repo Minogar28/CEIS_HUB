@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Calendar as CalendarIcon,
   MapPin,
@@ -13,23 +15,58 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { HoneypotField } from '@/components/ui/HoneypotField';
+import { useAuth } from '@/hooks/useAuth';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { MOCK_EVENTS } from '@/data/mockEventsData';
 import type { AcademicEvent, EventType } from '@/types/event.types';
+import {
+  eventRegistrationSchema,
+  type EventRegistrationFormValues,
+} from '@/lib/validations/eventRegistration.schema';
 
 export const Events: React.FC = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
   const [selectedType, setSelectedType] = useState<EventType>('Todos');
   const [registeringEvent, setRegisteringEvent] = useState<AcademicEvent | null>(null);
   const [viewingDetailEvent, setViewingDetailEvent] = useState<AcademicEvent | null>(null);
 
-  // Formulario de inscripción
-  const [registrationForm, setRegistrationForm] = useState({
-    name: '',
-    email: '',
-    studentCode: '',
-    semester: '1',
+  const isModalOpen = Boolean(registeringEvent || viewingDetailEvent);
+  useBodyScrollLock(isModalOpen);
+  useEscapeKey(() => {
+    setRegisteringEvent(null);
+    setViewingDetailEvent(null);
+  }, isModalOpen);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<EventRegistrationFormValues>({
+    resolver: zodResolver(eventRegistrationSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      studentCode: '',
+      semester: 1,
+      website: '',
+    },
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!registeringEvent) return;
+    reset({
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+      studentCode: user?.studentCode ?? '',
+      semester: user?.semester ?? 1,
+      website: '',
+    });
+  }, [registeringEvent, user, reset]);
 
   const eventTypes: EventType[] = [
     'Todos',
@@ -47,20 +84,21 @@ export const Events: React.FC = () => {
     return matchesTab && matchesType;
   });
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!registrationForm.name || !registrationForm.email || !registrationForm.studentCode) {
-      toast.error('Por favor completa todos los datos requeridos');
+  const handleRegisterSubmit = async (values: EventRegistrationFormValues) => {
+    // Si el honeypot viene lleno, simular éxito silencioso sin contactar a la API
+    if (values.website) {
+      toast.success(
+        `¡Inscripción confirmada para "${registeringEvent?.title}"! Te hemos enviado un comprobante a ${values.email}`
+      );
+      setRegisteringEvent(null);
       return;
     }
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast.success(`¡Inscripción confirmada para "${registeringEvent?.title}"! Te hemos enviado un comprobante a ${registrationForm.email}`);
-      setRegisteringEvent(null);
-      setRegistrationForm({ name: '', email: '', studentCode: '', semester: '1' });
-    }, 600);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    toast.success(
+      `¡Inscripción confirmada para "${registeringEvent?.title}"! Te hemos enviado un comprobante a ${values.email}`
+    );
+    setRegisteringEvent(null);
   };
 
   return (
@@ -328,52 +366,37 @@ export const Events: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+            <form onSubmit={handleSubmit(handleRegisterSubmit)} className="space-y-3.5" noValidate>
+              <HoneypotField register={register} />
               <Input
                 label="Nombre y Apellidos"
                 placeholder="Ej: Manuel Francisco Amell"
-                value={registrationForm.name}
-                onChange={(e) =>
-                  setRegistrationForm({ ...registrationForm, name: e.target.value })
-                }
-                required
+                error={errors.name?.message}
+                {...register('name')}
               />
               <Input
                 label="Correo Institucional"
                 type="email"
                 placeholder="usuario@unicartagena.edu.co"
-                value={registrationForm.email}
-                onChange={(e) =>
-                  setRegistrationForm({ ...registrationForm, email: e.target.value })
-                }
-                required
+                error={errors.email?.message}
+                {...register('email')}
               />
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="Código Estudiantil"
                   placeholder="0222010045"
-                  value={registrationForm.studentCode}
-                  onChange={(e) =>
-                    setRegistrationForm({ ...registrationForm, studentCode: e.target.value })
-                  }
-                  required
+                  error={errors.studentCode?.message}
+                  {...register('studentCode')}
                 />
-                <div className="space-y-1.5 text-left">
-                  <label className="block text-xs font-semibold text-fg">Semestre</label>
-                  <select
-                    value={registrationForm.semester}
-                    onChange={(e) =>
-                      setRegistrationForm({ ...registrationForm, semester: e.target.value })
-                    }
-                    className="w-full rounded-xl bg-surface-3 border border-transparent px-3 py-2.5 text-sm text-fg focus:bg-surface focus:ring-4 focus:ring-[#1c8793]/15"
-                  >
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((s) => (
-                      <option key={s} value={s}>
-                        Semestre {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <Select
+                  label="Semestre"
+                  options={Array.from({ length: 10 }, (_, i) => ({
+                    value: String(i + 1),
+                    label: `Semestre ${i + 1}`,
+                  }))}
+                  error={errors.semester?.message}
+                  {...register('semester')}
+                />
               </div>
 
               <div className="pt-2">
