@@ -1,62 +1,46 @@
-import type { BoardMember, Committee, CouncilDocument } from '@/types/ceis.types';
+import type { Committee, CouncilDocument, Directorate } from '@/types/ceis.types';
 
-export const BOARD_MEMBERS: BoardMember[] = [
+// NOTA: los integrantes de la Mesa Directiva (antes BOARD_MEMBERS aquí) ahora se
+// gestionan como un recurso editable desde el panel admin — ver
+// src/mocks/seed.ts (seedBoardMembers), src/mocks/handlers/ceis.ts y
+// src/services/ceisService.ts. src/pages/public/AboutCeis.tsx los consume vía
+// listBoardMembers() en lugar de un array estático.
+
+export const DIRECTORATES: Directorate[] = [
   {
-    id: 'bm-01',
-    name: 'Manuel Francisco Amell Gil',
-    role: 'Presidente / Coordinador Tecnológico',
-    semester: 7,
-    email: 'mamellg@unicartagena.edu.co',
-    bio: 'Estudiante de Ingeniería de Sistemas, apasionado por el desarrollo de software de alto impacto, arquitecturas cloud y la defensa de los derechos estudiantiles.',
-    githubUrl: 'https://github.com/ManuelAmell',
-    linkedinUrl: 'https://linkedin.com',
-    isExecutive: true,
+    id: 'dir-bienestar',
+    name: 'Dirección de Bienestar',
+    logoUrl: '/direccion-bienestar.png',
+    description:
+      'Pedagogía y bienestar estudiantil: salud mental, deporte, arte y actividades recreativas para toda la comunidad.',
   },
   {
-    id: 'bm-02',
-    name: 'Valentina Restrepo Castro',
-    role: 'Vicepresidenta',
-    semester: 8,
-    email: 'vrestrepoc@unicartagena.edu.co',
-    bio: 'Líder en gestión de proyectos estudiantiles, enlace con egresados y promotora de semilleros de investigación en Inteligencia Artificial.',
-    linkedinUrl: 'https://linkedin.com',
-    isExecutive: true,
+    id: 'dir-comunicaciones',
+    name: 'Dirección de Comunicaciones',
+    logoUrl: '/direccion-comunicaciones.png',
+    description:
+      'Imagen institucional del CEIS, gestión de redes sociales, boletines y cobertura oficial de eventos.',
   },
   {
-    id: 'bm-03',
-    name: 'Camilo Andrés Torres',
-    role: 'Secretario General & Finanzas',
-    semester: 6,
-    email: 'ctorres@unicartagena.edu.co',
-    bio: 'Encargado del registro de actas, archivo documental, presupuestos de eventos y rendición de cuentas del consejo estudiantil.',
-    isExecutive: true,
+    id: 'dir-financiera',
+    name: 'Dirección Financiera',
+    logoUrl: '/direccion-financiera.png',
+    description:
+      'Administración transparente del presupuesto, tesorería y rendición de cuentas del Consejo Estudiantil.',
   },
   {
-    id: 'bm-04',
-    name: 'Sofía Elena Mendoza',
-    role: 'Delegada ante Comité de Currículo',
-    semester: 7,
-    email: 'smendozap@unicartagena.edu.co',
-    bio: 'Representante oficial de los estudiantes en las sesiones de actualización del plan de estudios y evaluación docente.',
-    isExecutive: false,
+    id: 'dir-logistica',
+    name: 'Dirección de Logística',
+    logoUrl: '/direccion-logistica.png',
+    description:
+      'Planeación y coordinación operativa de espacios, recursos y cronogramas para las actividades del CEIS.',
   },
   {
-    id: 'bm-05',
-    name: 'David Alejandro Morales',
-    role: 'Delegado ante Consejo de Facultad',
-    semester: 9,
-    email: 'dmorales@unicartagena.edu.co',
-    bio: 'Voz estudiantil en los debates de políticas académicas, normativas y presupuesto de la Facultad de Ingeniería.',
-    isExecutive: false,
-  },
-  {
-    id: 'bm-06',
-    name: 'Mariana Paternina Díaz',
-    role: 'Coordinadora de Comunicaciones & Medios',
-    semester: 5,
-    email: 'mpaterninad@unicartagena.edu.co',
-    bio: 'Diseñadora y estratega de contenido para las redes oficiales del CEIS, difusión de eventos y boletines académicos.',
-    isExecutive: false,
+    id: 'dir-veeduria',
+    name: 'Dirección de Veeduría',
+    logoUrl: '/direccion-veeduria.png',
+    description:
+      'Control social y seguimiento a la gestión académica y administrativa en beneficio de los estudiantes.',
   },
 ];
 
