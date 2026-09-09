@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Search,
   Newspaper,
   Calendar,
   Clock,
-  User,
   ArrowRight,
   X,
   Share2,
   ExternalLink,
   Tag,
-  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { HeroCarousel, newsToHeroSlide, type HeroSlide } from '@/components/ui/HeroCarousel';
 import { MOCK_NEWS } from '@/data/mockNewsData';
 import type { NewsArticle, NewsCategory } from '@/types/news.types';
 
@@ -43,7 +42,24 @@ export const News: React.FC = () => {
     return matchesCategory && matchesSearch;
   });
 
-  const featuredArticle = MOCK_NEWS.find((item) => item.isFeatured);
+  const heroSlides = useMemo<HeroSlide[]>(() => {
+    const featured = MOCK_NEWS.filter((item) => item.isFeatured);
+    const rest = MOCK_NEWS.filter((item) => !item.isFeatured);
+    const highlighted = [...featured, ...rest].slice(0, 3);
+
+    return highlighted.map((article) =>
+      newsToHeroSlide(
+        article,
+        {
+          label: 'Leer Comunicado Completo',
+          onClick: () => setActiveArticle(article),
+          variant: 'solid',
+          icon: <ArrowRight className="w-4 h-4" />,
+        },
+        'Boletín Oficial de Ingeniería de Sistemas'
+      )
+    );
+  }, [setActiveArticle]);
 
   const handleShare = (article: NewsArticle) => {
     if (navigator.share) {
@@ -75,48 +91,9 @@ export const News: React.FC = () => {
         </p>
       </div>
 
-      {/* Featured Banner (si existe y no hay búsqueda activa) */}
-      {!searchTerm && selectedCategory === 'Todas' && featuredArticle && (
-        <Card className="relative overflow-hidden bg-gradient-to-br from-[#0f4c81] to-[#1c8793] text-white p-6 sm:p-10 border-0 shadow-xl">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> Destacado
-              </span>
-              <span className="text-xs text-slate-200">{featuredArticle.category}</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-              {featuredArticle.title}
-            </h2>
-            <p className="text-slate-200 text-sm sm:text-base leading-relaxed line-clamp-3">
-              {featuredArticle.excerpt}
-            </p>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-2">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-teal-300" />
-                {featuredArticle.date}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-teal-300" />
-                {featuredArticle.readTime} de lectura
-              </span>
-              <span className="flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-teal-300" />
-                {featuredArticle.author.name}
-              </span>
-            </div>
-            <div className="pt-3">
-              <Button
-                onClick={() => setActiveArticle(featuredArticle)}
-                className="bg-white text-[#0f4c81] hover:bg-slate-100 font-bold shadow-lg"
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-              >
-                Leer Comunicado Completo
-              </Button>
-            </div>
-          </div>
-        </Card>
+      {/* Carrusel de Noticias Destacadas (si no hay búsqueda ni filtro activos) */}
+      {!searchTerm && selectedCategory === 'Todas' && heroSlides.length > 0 && (
+        <HeroCarousel slides={heroSlides} label="Noticias destacadas" />
       )}
 
       {/* Controles: Buscador y Filtros */}
