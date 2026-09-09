@@ -22,6 +22,23 @@ import { usersCollection } from './users';
 const seedbeds = collection<Seedbed>('seedbeds', seedSeedbeds);
 const applications = collection<SeedbedApplication>('seedbed_applications', seedApplications);
 
+/**
+ * Rellena con valores por defecto las colecciones que un semillero guardado en
+ * localStorage antes de que existieran (esquema de una versión anterior del
+ * mock) puede traer ausentes. Se aplica en cada lectura para que ningún
+ * componente de la UI tenga que asumir que `tutors`/`members`/`projects`/`tags`
+ * están presentes.
+ */
+function normalize(seedbed: Seedbed): Seedbed {
+  return {
+    ...seedbed,
+    tutors: seedbed.tutors ?? [],
+    members: seedbed.members ?? [],
+    projects: seedbed.projects ?? [],
+    tags: seedbed.tags ?? [],
+  };
+}
+
 /** Resuelve ids de usuario a tutores embebidos, rechazando los que no existan. */
 function resolveTutors(
   userIds: string[],
@@ -50,14 +67,15 @@ export const seedbedsMock = {
     }
     if (status && status !== 'all') items = items.filter((s) => s.status === status);
 
-    return paginate(items, listParams, ['name', 'acronym', 'description']);
+    const result = paginate(items, listParams, ['name', 'acronym', 'description']);
+    return { ...result, data: result.data.map(normalize) };
   },
 
   async get(idOrSlug: string): Promise<Seedbed> {
     await delay(220);
     const found = seedbeds.all().find((s) => s.id === idOrSlug || s.slug === idOrSlug);
     if (!found) throw new ApiError('El semillero solicitado no existe.', 404, 'NOT_FOUND');
-    return found;
+    return normalize(found);
   },
 
   async create(payload: SeedbedPayload): Promise<Seedbed> {
