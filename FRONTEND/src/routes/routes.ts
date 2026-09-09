@@ -26,6 +26,7 @@ export const ROUTES = {
   adminDocuments: '/admin/documentos',
   adminUsers: '/admin/seguridad/usuarios',
   adminRoles: '/admin/seguridad/roles',
+  adminCeisBoard: '/admin/ceis/mesa-directiva',
   adminSettings: '/admin/configuracion',
 
   // Errores

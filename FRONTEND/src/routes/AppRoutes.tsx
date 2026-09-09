@@ -28,6 +28,7 @@ import Applications from '@/pages/admin/seedbeds/Applications';
 import DocumentManager from '@/pages/admin/documents/DocumentManager';
 import UsersPage from '@/pages/admin/security/Users';
 import RolesPage from '@/pages/admin/security/Roles';
+import BoardMembers from '@/pages/admin/ceis/BoardMembers';
 import SettingsPage from '@/pages/admin/settings/Settings';
 
 import NotFound from '@/pages/errors/NotFound';
@@ -110,6 +111,10 @@ export const AppRoutes: React.FC = () => {
             </Route>
             <Route element={<ProtectedRoute permission={PERMISSIONS.ROLES_READ} />}>
               <Route path={ROUTES.adminRoles} element={<RolesPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute permission={PERMISSIONS.CEIS_MEMBERS_READ} />}>
+              <Route path={ROUTES.adminCeisBoard} element={<BoardMembers />} />
             </Route>
 
             <Route element={<ProtectedRoute permission={PERMISSIONS.SETTINGS_READ} />}>

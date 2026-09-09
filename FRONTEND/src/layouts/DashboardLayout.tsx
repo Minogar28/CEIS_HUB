@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Home,
   Inbox,
+  Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -74,6 +75,17 @@ const SECTIONS: NavSection[] = [
         to: ROUTES.adminDocuments,
         icon: <FileText className="w-4 h-4" />,
         permission: PERMISSIONS.DOCUMENTS_READ,
+      },
+    ],
+  },
+  {
+    title: 'Institucional',
+    items: [
+      {
+        label: 'Mesa Directiva',
+        to: ROUTES.adminCeisBoard,
+        icon: <Landmark className="w-4 h-4" />,
+        permission: PERMISSIONS.CEIS_MEMBERS_READ,
       },
     ],
   },

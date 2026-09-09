@@ -60,6 +60,12 @@ export const PERMISSIONS = {
   // Configuración general de la plataforma
   SETTINGS_READ: 'settings.read',
   SETTINGS_UPDATE: 'settings.update',
+
+  // Mesa Directiva del CEIS (página pública "Sobre el CEIS")
+  CEIS_MEMBERS_READ: 'ceis_members.read',
+  CEIS_MEMBERS_CREATE: 'ceis_members.create',
+  CEIS_MEMBERS_UPDATE: 'ceis_members.update',
+  CEIS_MEMBERS_DELETE: 'ceis_members.delete',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -159,6 +165,17 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
     permissions: [
       { key: PERMISSIONS.SETTINGS_READ, label: 'Ver', description: 'Consultar la configuración' },
       { key: PERMISSIONS.SETTINGS_UPDATE, label: 'Editar', description: 'Modificar la configuración' },
+    ],
+  },
+  {
+    module: 'ceis_members',
+    label: 'Mesa Directiva (CEIS)',
+    description: 'Integrantes mostrados en la página pública "Sobre el CEIS"',
+    permissions: [
+      { key: PERMISSIONS.CEIS_MEMBERS_READ, label: 'Ver', description: 'Consultar el listado de integrantes en el panel' },
+      { key: PERMISSIONS.CEIS_MEMBERS_CREATE, label: 'Crear', description: 'Añadir nuevos integrantes' },
+      { key: PERMISSIONS.CEIS_MEMBERS_UPDATE, label: 'Editar', description: 'Modificar datos de un integrante' },
+      { key: PERMISSIONS.CEIS_MEMBERS_DELETE, label: 'Eliminar', description: 'Quitar un integrante de la mesa directiva' },
     ],
   },
 ];

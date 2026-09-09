@@ -6,6 +6,7 @@ import { ALL_PERMISSIONS, PERMISSIONS } from '@/lib/permissions';
 import type { Role, UserAccount } from '@/types/security.types';
 import type { Seedbed, SeedbedApplication } from '@/types/seedbed.types';
 import type { DriveItem } from '@/types/document.types';
+import type { BoardMember } from '@/types/ceis.types';
 
 const now = '2026-01-15T10:00:00.000Z';
 
@@ -45,6 +46,10 @@ export const seedRoles = (): Role[] => [
       PERMISSIONS.EVENTS_DELETE,
       PERMISSIONS.USERS_READ,
       PERMISSIONS.SETTINGS_READ,
+      PERMISSIONS.CEIS_MEMBERS_READ,
+      PERMISSIONS.CEIS_MEMBERS_CREATE,
+      PERMISSIONS.CEIS_MEMBERS_UPDATE,
+      PERMISSIONS.CEIS_MEMBERS_DELETE,
     ],
     isSystem: true,
     usersCount: 1,
@@ -417,6 +422,66 @@ export const seedApplications = (): SeedbedApplication[] => [
     status: 'aprobada',
     createdAt: '2025-11-02T09:15:00.000Z',
     reviewedAt: '2025-11-05T09:15:00.000Z',
+  },
+];
+
+export const seedBoardMembers = (): BoardMember[] => [
+  {
+    id: 'bm-01',
+    name: 'Manuel Francisco Amell Gil',
+    role: 'Presidente / Coordinador Tecnológico',
+    semester: 7,
+    email: 'mamellg@unicartagena.edu.co',
+    bio: 'Estudiante de Ingeniería de Sistemas, apasionado por el desarrollo de software de alto impacto, arquitecturas cloud y la defensa de los derechos estudiantiles.',
+    githubUrl: 'https://github.com/ManuelAmell',
+    linkedinUrl: 'https://linkedin.com',
+    isExecutive: true,
+  },
+  {
+    id: 'bm-02',
+    name: 'Valentina Restrepo Castro',
+    role: 'Vicepresidenta',
+    semester: 8,
+    email: 'vrestrepoc@unicartagena.edu.co',
+    bio: 'Líder en gestión de proyectos estudiantiles, enlace con egresados y promotora de semilleros de investigación en Inteligencia Artificial.',
+    linkedinUrl: 'https://linkedin.com',
+    isExecutive: true,
+  },
+  {
+    id: 'bm-03',
+    name: 'Camilo Andrés Torres',
+    role: 'Secretario General & Finanzas',
+    semester: 6,
+    email: 'ctorres@unicartagena.edu.co',
+    bio: 'Encargado del registro de actas, archivo documental, presupuestos de eventos y rendición de cuentas del consejo estudiantil.',
+    isExecutive: true,
+  },
+  {
+    id: 'bm-04',
+    name: 'Sofía Elena Mendoza',
+    role: 'Delegada ante Comité de Currículo',
+    semester: 7,
+    email: 'smendozap@unicartagena.edu.co',
+    bio: 'Representante oficial de los estudiantes en las sesiones de actualización del plan de estudios y evaluación docente.',
+    isExecutive: false,
+  },
+  {
+    id: 'bm-05',
+    name: 'David Alejandro Morales',
+    role: 'Delegado ante Consejo de Facultad',
+    semester: 9,
+    email: 'dmorales@unicartagena.edu.co',
+    bio: 'Voz estudiantil en los debates de políticas académicas, normativas y presupuesto de la Facultad de Ingeniería.',
+    isExecutive: false,
+  },
+  {
+    id: 'bm-06',
+    name: 'Mariana Paternina Díaz',
+    role: 'Coordinadora de Comunicaciones & Medios',
+    semester: 5,
+    email: 'mpaterninad@unicartagena.edu.co',
+    bio: 'Diseñadora y estratega de contenido para las redes oficiales del CEIS, difusión de eventos y boletines académicos.',
+    isExecutive: false,
   },
 ];
 

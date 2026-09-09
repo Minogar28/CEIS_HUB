@@ -102,13 +102,14 @@ Formato de clave: `<modulo>.<accion>`.
 | Noticias | `news.read`, `news.create`, `news.update`, `news.delete` |
 | Eventos | `events.read`, `events.create`, `events.update`, `events.delete` |
 | Configuración | `settings.read`, `settings.update` |
+| Mesa Directiva (CEIS) | `ceis_members.read`, `ceis_members.create`, `ceis_members.update`, `ceis_members.delete` |
 
 ### Roles de sistema a sembrar
 
 | slug | Nombre | `is_system` | Permisos |
 |---|---|---|---|
 | `superadmin` | Superadministrador | sí | todos (además `is_superadmin` en el usuario) |
-| `admin-ceis` | Administrador CEIS | sí | semilleros, documentos, noticias, eventos completos + `users.read` + `settings.read` |
+| `admin-ceis` | Administrador CEIS | sí | semilleros, documentos, noticias, eventos completos + `users.read` + `settings.read` + `ceis_members.*` |
 | `estudiante` | Estudiante | sí | `seedbeds.read`, `documents.read` |
 | `tutor` | Docente Tutor | sí | `seedbeds.read`, `seedbeds.manage_own`, `documents.read` |
 
@@ -611,7 +612,42 @@ Si es carpeta, **borrado en cascada** de todo su contenido.
 
 ---
 
-## 9. Esquema PostgreSQL sugerido
+## 9. Mesa Directiva del CEIS
+
+Servicio: `FRONTEND/src/services/ceisService.ts`. Consumido por el panel admin
+(`ceis_members.*`) y por la página pública `/ceis` (lectura sin autenticar).
+
+| Método | Ruta | Permiso | Descripción |
+|---|---|---|---|
+| GET | `/ceis/board-members` | público | Lista completa, sin paginar (son pocos integrantes) |
+| GET | `/ceis/board-members/:id` | `ceis_members.read` | Detalle de un integrante |
+| POST | `/ceis/board-members` | `ceis_members.create` | Crea un integrante |
+| PATCH | `/ceis/board-members/:id` | `ceis_members.update` | Edita un integrante |
+| DELETE | `/ceis/board-members/:id` | `ceis_members.delete` | Elimina un integrante |
+
+### Objeto `BoardMember`
+
+```json
+{
+  "id": "bm_01",
+  "name": "Manuel Francisco Amell Gil",
+  "role": "Presidente / Coordinador Tecnológico",
+  "semester": 7,
+  "email": "mamellg@unicartagena.edu.co",
+  "bio": "Estudiante de Ingeniería de Sistemas, apasionado por...",
+  "avatar": null,
+  "githubUrl": "https://github.com/ManuelAmell",
+  "linkedinUrl": "https://linkedin.com/in/...",
+  "isExecutive": true
+}
+```
+
+`422` con `code: "VALIDATION_ERROR"` y `fields` (`name`, `role`, `email`) si falta el nombre, el
+cargo, o el correo no tiene formato válido — ver `FRONTEND/src/mocks/handlers/ceis.ts`.
+
+---
+
+## 10. Esquema PostgreSQL sugerido
 
 ```sql
 -- ─── Seguridad ────────────────────────────────────────────────────────────────
@@ -778,6 +814,23 @@ CREATE TABLE documents (
 );
 CREATE INDEX documents_parent_idx ON documents (parent_id, kind, name);
 
+-- ─── Mesa Directiva del CEIS ────────────────────────────────────────────────────
+
+CREATE TABLE board_members (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name          TEXT        NOT NULL,
+  role          TEXT        NOT NULL,
+  semester      SMALLINT    NOT NULL CHECK (semester BETWEEN 1 AND 12),
+  email         CITEXT      NOT NULL,
+  bio           TEXT        NOT NULL,
+  avatar_url    TEXT,
+  github_url    TEXT,
+  linkedin_url  TEXT,
+  is_executive  BOOLEAN     NOT NULL DEFAULT FALSE,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ
+);
+
 -- ─── Auditoría ────────────────────────────────────────────────────────────────
 
 CREATE TABLE audit_log (
@@ -798,22 +851,23 @@ CREATE INDEX audit_log_user_created_idx ON audit_log (user_id, created_at DESC);
 
 ---
 
-## 10. Checklist de implementación
+## 11. Checklist de implementación
 
-- [ ] `CREATE EXTENSION citext` y aplicar el esquema de §9.
-- [ ] Sembrar `permissions` con las claves de §3 y los tres roles de sistema.
+- [ ] `CREATE EXTENSION citext` y aplicar el esquema de §10.
+- [ ] Sembrar `permissions` con las claves de §3 y los cuatro roles de sistema.
 - [ ] Crear la cuenta superadministradora inicial (`is_superadmin = true`).
 - [ ] Endpoints de autenticación (§4) con hash de contraseña y JWT.
 - [ ] Middleware `requirePermission(key)` que resuelva permisos por rol y respete `is_superadmin`.
 - [ ] CRUD de roles (§5) y usuarios (§6).
 - [ ] CRUD de semilleros y flujo de postulaciones (§7).
 - [ ] Integración con Drive vía cuenta de servicio (§8), validando la carpeta raíz.
+- [ ] CRUD de la Mesa Directiva del CEIS (§9), con lectura pública sin autenticar.
 - [ ] Registrar en `audit_log` toda operación de escritura.
 - [ ] Revisar que **cada** endpoint valida permiso en servidor (§2).
 
 ---
 
-## 11. Requisitos de seguridad que debe reforzar el backend
+## 12. Requisitos de seguridad que debe reforzar el backend
 
 El frontend incorpora controles en la interfaz de usuario (bloqueo visual de navegación, campos honeypot y validación superficial de archivos), pero **la seguridad debe garantizarse estrictamente en el servidor Express + PostgreSQL**. El backend debe implementar obligatoriamente los siguientes controles:
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -18,12 +18,38 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Badge } from '@/components/ui/Badge';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { HoneypotField } from '@/components/ui/HoneypotField';
-import { BOARD_MEMBERS, COMMITTEES, COUNCIL_DOCUMENTS } from '@/data/mockCeisData';
+import { COMMITTEES, COUNCIL_DOCUMENTS, DIRECTORATES } from '@/data/mockCeisData';
+import { listBoardMembers } from '@/services/ceisService';
+import type { BoardMember } from '@/types/ceis.types';
+import { toApiError } from '@/lib/apiError';
 import { contactSchema, type ContactFormValues } from '@/lib/validations/contact.schema';
 
 export const AboutCeis: React.FC = () => {
+  const [boardMembers, setBoardMembers] = useState<BoardMember[]>([]);
+  const [isLoadingBoard, setIsLoadingBoard] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    listBoardMembers()
+      .then((data) => {
+        if (!cancelled) setBoardMembers(data);
+      })
+      .catch((error) => {
+        if (!cancelled) toast.error(toApiError(error).message);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingBoard(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -137,12 +163,26 @@ export const AboutCeis: React.FC = () => {
             </p>
           </div>
           <Badge variant="primary" className="self-start sm:self-auto">
-            6 Representantes Activos
+            {boardMembers.length} Representante{boardMembers.length === 1 ? '' : 's'} Activo
+            {boardMembers.length === 1 ? '' : 's'}
           </Badge>
         </div>
 
+        {isLoadingBoard && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i} className="p-6 space-y-3">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-3/4" />
+              </Card>
+            ))}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BOARD_MEMBERS.map((member) => (
+          {!isLoadingBoard && boardMembers.map((member) => (
             <Card
               key={member.id}
               className="p-6 flex flex-col justify-between hover:border-[#1c8793]/40 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
@@ -199,6 +239,34 @@ export const AboutCeis: React.FC = () => {
                   )}
                 </div>
               </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Direcciones del CEIS */}
+      <section className="space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">Direcciones del CEIS</h2>
+          <p className="text-xs sm:text-sm text-fg-muted">
+            Áreas estratégicas de gestión permanente, cada una representada por su emblema oficial
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+          {DIRECTORATES.map((dir) => (
+            <Card
+              key={dir.id}
+              className="p-5 flex flex-col items-center text-center gap-3 hover:border-[#1c8793]/40 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <img
+                src={dir.logoUrl}
+                alt={`Emblema de la ${dir.name}`}
+                className="w-24 h-24 rounded-full object-cover shadow-md"
+                loading="lazy"
+              />
+              <h3 className="font-bold text-sm text-fg leading-snug">{dir.name}</h3>
+              <p className="text-xs text-fg-muted leading-relaxed">{dir.description}</p>
             </Card>
           ))}
         </div>
