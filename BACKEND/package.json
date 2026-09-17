@@ -1,11 +1,12 @@
 {
-  "name": "backend",
+  "name": "ceis-hub-backend",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/Index.js"
+    "start": "nodemon --watch src --watch swagger.js --exec \"node swagger.js && node\" src/Index.js",
+    "swagger": "node swagger.js"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,11 @@
     "express": "^5.2.1",
     "path": "^0.12.7",
     "pg": "^8.22.0",
-    "sequelize": "^6.37.8"
+    "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "swagger-autogen": "^2.23.7"
   }
 }

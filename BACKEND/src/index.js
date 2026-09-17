@@ -1,9 +1,7 @@
 const config = require("./Config");
 const NODE_ENV = config.env;
 const PORT = config.server.port;
-
-
-const postgres = require("./database/postgres");
+const postgres = require("./Database/postgres/sequelize");
 
 
 postgres
@@ -24,6 +22,7 @@ postgres
         }
 
         console.log(` API Base URL: http://localhost:${PORT}/api/`);
+        console.log(` Swagger Docs: http://localhost:${PORT}/api-docs`);
       });
     }
   })

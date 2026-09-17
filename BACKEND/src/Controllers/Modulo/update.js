@@ -1,0 +1,18 @@
+const repository = require('../../Repositories/Modulo');
+
+const update = async (req, res, next) => {
+  // #swagger.tags = ['Modulo']
+  // #swagger.summary = 'Actualizar módulo'
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/Modulo' } } } } */
+  // #swagger.responses[200] = { description: 'Módulo actualizado' }
+  // #swagger.responses[404] = { description: 'No encontrado' }
+  try {
+    const data = await repository.update(req.params.id, req.body);
+    if (!data) return res.status(404).json({ message: 'Registro no encontrado' });
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = update;
