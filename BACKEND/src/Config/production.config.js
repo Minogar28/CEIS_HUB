@@ -17,6 +17,18 @@ var config = {
     port: process.env.PORT || 8090,
     enableDebugMode: false,
   },
+  cors: {
+    // Separar multiples origenes con coma en CORS_ORIGIN
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+      : '*',
+    methods: (process.env.CORS_METHODS || 'GET,POST,PUT,DELETE,OPTIONS')
+      .split(',')
+      .map((m) => m.trim()),
+    allowedHeaders: (process.env.CORS_ALLOWED_HEADERS || 'Content-Type,Authorization')
+      .split(',')
+      .map((h) => h.trim()),
+  },
   newrelic: {
     app_name: process.env.NEW_RELIC_APP_NAME || '',
     license_key: process.env.NEW_RELIC_LICENSE_KEY || ''

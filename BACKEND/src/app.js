@@ -3,6 +3,15 @@ const cors = require("cors");
 const routes = require("./Routes")();
 const app = express();
 
+// Swagger UI (generar con: npm run swagger)
+try {
+  const swaggerUi = require("swagger-ui-express");
+  const swaggerDocument = require("../swagger-output.json");
+  app.use("/swagger", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+} catch (e) {
+  console.log("Swagger no disponible, ejecuta: npm run swagger");
+}
+
 // CORS middleware - permitir peticiones del frontend
 app.use(
   cors({

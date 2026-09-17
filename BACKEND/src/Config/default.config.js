@@ -17,6 +17,18 @@ var config = {
     port: 8090,
     enableDebugMode: true,
   },
+  cors: {
+    // Separar multiples origenes con coma en CORS_ORIGIN
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+      : '*',
+    methods: (process.env.CORS_METHODS || 'GET,POST,PUT,DELETE,OPTIONS')
+      .split(',')
+      .map((m) => m.trim()),
+    allowedHeaders: (process.env.CORS_ALLOWED_HEADERS || 'Content-Type,Authorization')
+      .split(',')
+      .map((h) => h.trim()),
+  },
   aws: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,

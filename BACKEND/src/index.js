@@ -4,6 +4,7 @@ const PORT = config.server.port;
 const postgres = require("./Database/postgres/sequelize");
 
 
+
 postgres
   .connect()
   .then((res) => {
@@ -22,7 +23,7 @@ postgres
         }
 
         console.log(` API Base URL: http://localhost:${PORT}/api/`);
-        console.log(` Swagger Docs: http://localhost:${PORT}/api-docs`);
+        console.log(` Swagger Docs: http://localhost:${PORT}/swagger`);
       });
     }
   })
