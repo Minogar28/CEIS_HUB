@@ -1,109 +1,99 @@
-import api from './api';
-import type { LoginCredentials, RegisterData, AuthResponse, User } from '@/types/auth.types';
+import type {
+  AuthResponse,
+  LoginCredentials,
+  RegisterData,
+  ResetPasswordPayload,
+  User,
+} from '@/types/auth.types';
+import { request, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './api';
+import { USE_MOCKS, withMock } from './mockGate';
+import { authMock } from '@/mocks/handlers/auth';
 
-// Mock user para desarrollo mientras el backend implementa los endpoints
-const MOCK_STUDENT: User = {
-  id: 'usr_student_01',
-  name: 'Manuel Amell',
-  email: 'estudiante@unicartagena.edu.co',
-  studentCode: '0222010045',
-  semester: 7,
-  role: 'student',
-  createdAt: new Date().toISOString(),
-};
-
-export async function loginUser(credentials: LoginCredentials): Promise<AuthResponse> {
+function persistSession(response: AuthResponse): AuthResponse {
   try {
-    const response = await api.post<AuthResponse>('/auth/login', credentials);
-    if (response.data && response.data.token) {
-      localStorage.setItem('ceis_token', response.data.token);
-      localStorage.setItem('ceis_user', JSON.stringify(response.data.user));
-      return response.data;
-    }
-    throw new Error('Respuesta de autenticación inválida');
-  } catch (error: any) {
-    // Si el backend no está disponible o da error de conexión, usamos fallback controlado
-    if (!error.response || error.code === 'ERR_NETWORK' || error.response.status === 404) {
-      console.warn('Backend no disponible. Iniciando sesión en modo desarrollo local.');
-      
-      // Simular validación básica
-      if (credentials.email && credentials.password) {
-        const mockAuth: AuthResponse = {
-          token: 'mock_jwt_ceis_session_token_' + Date.now(),
-          user: {
-            ...MOCK_STUDENT,
-            email: credentials.email,
-            name: credentials.email.split('@')[0] || 'Estudiante UdeC',
-          },
-        };
-        localStorage.setItem('ceis_token', mockAuth.token);
-        localStorage.setItem('ceis_user', JSON.stringify(mockAuth.user));
-        return mockAuth;
-      }
-    }
-    throw error;
-  }
-}
-
-export async function registerUser(data: RegisterData): Promise<AuthResponse> {
-  try {
-    const response = await api.post<AuthResponse>('/auth/register', data);
-    if (response.data && response.data.token) {
-      localStorage.setItem('ceis_token', response.data.token);
-      localStorage.setItem('ceis_user', JSON.stringify(response.data.user));
-      return response.data;
-    }
-    throw new Error('Respuesta de registro inválida');
-  } catch (error: any) {
-    if (!error.response || error.code === 'ERR_NETWORK' || error.response.status === 404) {
-      console.warn('Backend no disponible. Registrando usuario en modo desarrollo local.');
-      const mockAuth: AuthResponse = {
-        token: 'mock_jwt_ceis_session_token_' + Date.now(),
-        user: {
-          id: 'usr_' + Date.now(),
-          name: data.name,
-          email: data.email,
-          studentCode: data.studentCode,
-          semester: Number(data.semester),
-          role: 'student',
-          createdAt: new Date().toISOString(),
-        },
-      };
-      localStorage.setItem('ceis_token', mockAuth.token);
-      localStorage.setItem('ceis_user', JSON.stringify(mockAuth.user));
-      return mockAuth;
-    }
-    throw error;
-  }
-}
-
-export async function requestPasswordReset(email: string): Promise<{ success: boolean; message: string }> {
-  try {
-    const response = await api.post('/auth/forgot-password', { email });
-    return response.data;
+    localStorage.setItem(TOKEN_STORAGE_KEY, response.token);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user));
   } catch {
-    // Fallback amigable
-    return {
-      success: true,
-      message: `Se han enviado las instrucciones de restablecimiento al correo institucional ${email}.`,
-    };
+    /* sin persistencia: la sesión dura lo que la pestaña */
   }
+  return response;
+}
+
+/** POST /api/auth/login */
+export async function loginUser(credentials: LoginCredentials): Promise<AuthResponse> {
+  const response = await withMock(
+    () => request<AuthResponse>({ method: 'POST', url: '/auth/login', data: credentials }),
+    () => authMock.login(credentials)
+  );
+  return persistSession(response);
+}
+
+/** POST /api/auth/register */
+export async function registerUser(data: RegisterData): Promise<AuthResponse> {
+  const response = await withMock(
+    () => request<AuthResponse>({ method: 'POST', url: '/auth/register', data }),
+    () => authMock.register(data)
+  );
+  return persistSession(response);
+}
+
+/**
+ * GET /api/auth/me — revalida el token guardado y devuelve los permisos vigentes.
+ * Se llama al arrancar la app: los permisos guardados en localStorage pueden estar obsoletos.
+ */
+export async function fetchCurrentUser(): Promise<User> {
+  const user = await withMock(
+    () => request<User>({ method: 'GET', url: '/auth/me' }),
+    () => authMock.me()
+  );
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } catch {
+    /* sin persistencia */
+  }
+  return user;
+}
+
+/** POST /api/auth/forgot-password */
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return withMock(
+    () => request<{ message: string }>({ method: 'POST', url: '/auth/forgot-password', data: { email } }),
+    () => authMock.requestPasswordReset(email)
+  );
+}
+
+/** POST /api/auth/reset-password */
+export async function resetPassword(payload: ResetPasswordPayload): Promise<{ message: string }> {
+  return withMock(
+    () => request<{ message: string }>({ method: 'POST', url: '/auth/reset-password', data: payload }),
+    () => authMock.resetPassword(payload)
+  );
 }
 
 export function logoutUser(): void {
-  localStorage.removeItem('ceis_token');
-  localStorage.removeItem('ceis_user');
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+  } catch {
+    /* sin persistencia */
+  }
+  if (USE_MOCKS) authMock.logout();
 }
 
+/** Usuario cacheado, solo para pintar la UI antes de que responda /auth/me. */
 export function getStoredUser(): User | null {
   try {
-    const stored = localStorage.getItem('ceis_user');
-    return stored ? JSON.parse(stored) : null;
+    const stored = localStorage.getItem(USER_STORAGE_KEY);
+    return stored ? (JSON.parse(stored) as User) : null;
   } catch {
     return null;
   }
 }
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem('ceis_token');
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }

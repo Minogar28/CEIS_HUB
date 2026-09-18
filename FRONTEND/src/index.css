@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
+/* Tailwind v4: el variante `dark:` por defecto sigue a prefers-color-scheme.
+   Lo redefinimos para que dependa de la clase .dark en <html>, que es lo que
+   controla ThemeContext (soporta light | dark | system). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
+  /* Identidad de marca CEIS — constante en ambos temas */
   --color-ceis-primary: #1c8793;
   --color-ceis-secondary: #32c5af;
   --color-ceis-dark: #0f4c81;
@@ -9,7 +15,45 @@
   --color-udec-blue: #003366;
   --color-udec-yellow: #f59e0b;
 
+  /* Tokens semánticos: apuntan a variables conmutables por tema.
+     Usar `bg-surface`, `text-fg`, `border-border`… en vez de slate-* crudo. */
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-overlay: var(--overlay);
+
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+:root {
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --fg: #1e293b;
+  --fg-muted: #64748b;
+  --fg-subtle: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --overlay: rgb(15 23 42 / 0.45);
+  color-scheme: light;
+}
+
+.dark {
+  --surface: #0f172a;
+  --surface-2: #1e293b;
+  --surface-3: #334155;
+  --fg: #e2e8f0;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #64748b;
+  --border: #334155;
+  --border-strong: #475569;
+  --overlay: rgb(2 6 23 / 0.7);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -28,9 +72,13 @@
   body {
     min-height: 100vh;
     font-family: var(--font-sans);
-    color: #1e293b;
-    background-color: #f8fafc;
+    color: var(--fg);
+    background-color: var(--surface-2);
     -webkit-font-smoothing: antialiased;
   }
-}
 
+  /* El cambio de tema no debe animar cada propiedad de cada nodo, solo el color */
+  body {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+}

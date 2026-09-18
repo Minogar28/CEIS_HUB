@@ -1,0 +1,15 @@
+{
+  "name": "ceis-hub",
+  "version": "1.0.0",
+  "description": "Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) - Universidad de Cartagena",
+  "scripts": {
+    "dev": "npm --prefix FRONTEND run dev",
+    "dev:frontend": "npm --prefix FRONTEND run dev",
+    "build:frontend": "npm --prefix FRONTEND run build",
+    "lint:frontend": "npm --prefix FRONTEND run lint",
+    "start:backend": "npm --prefix BACKEND run start"
+  },
+  "keywords": ["ceis", "unicartagena", "ingenieria-de-sistemas", "react", "vite"],
+  "author": "Manuel Francisco Amell Gil",
+  "license": "ISC"
+}

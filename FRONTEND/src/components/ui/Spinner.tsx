@@ -12,5 +12,5 @@ export const Spinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string }
     lg: 'w-8 h-8',
   };
 
-  return <Loader2 className={cn('animate-spin text-[#1c8793]', sizes[size], className)} />;
+  return <Loader2 className={cn('animate-spin text-ceis-primary', sizes[size], className)} />;
 };

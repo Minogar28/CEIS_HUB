@@ -6,6 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CEIS HUB | Consejo Estudiantil de Ingeniería de Sistemas — Universidad de Cartagena</title>
     <meta name="description" content="Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) de la Universidad de Cartagena" />
+    <script>
+      // Anti-FOUC: aplica el tema guardado antes del primer pintado.
+      // Debe mantenerse en sincronía con src/context/ThemeContext.tsx (clave y valores).
+      (function () {
+        try {
+          var stored = localStorage.getItem('ceis_theme');
+          var isDark =
+            stored === 'dark' ||
+            ((!stored || stored === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {
+          /* localStorage bloqueado: se queda en light */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
