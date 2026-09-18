@@ -10,6 +10,8 @@ var config = {
       database: process.env.DB_NAME,
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
+      // DB_SYNC: false | true (crea tablas) | alter (actualiza columnas) | force (recrea)
+      sync: process.env.DB_SYNC || 'false'
     }
   },
   server: {

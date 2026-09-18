@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const config = require("./Config");
 const routes = require("./Routes")();
 const app = express();
 
@@ -12,14 +13,8 @@ try {
   console.log("Swagger no disponible, ejecuta: npm run swagger");
 }
 
-// CORS middleware - permitir peticiones del frontend
-app.use(
-  cors({
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }),
-);
+// CORS middleware - permitir peticiones del frontend (configurable via .env)
+app.use(cors(config.cors));
 
 // Basic middleware
 app.use(express.json());

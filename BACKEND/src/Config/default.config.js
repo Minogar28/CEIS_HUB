@@ -9,7 +9,9 @@ var config = {
       port: process.env.DB_PORT || 5433,
       database: process.env.DB_NAME || 'CEISHUB',
       user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || 'CEISHUB'
+      password: process.env.DB_PASSWORD || 'CEISHUB',
+      // DB_SYNC: false | true (crea tablas) | alter (actualiza columnas) | force (recrea)
+      sync: process.env.DB_SYNC || 'false'
     }
   },
   server: {
