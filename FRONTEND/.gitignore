@@ -12,6 +12,17 @@ dist
 dist-ssr
 *.local
 
+# Salida de Playwright (trazas, capturas y reportes de e2e)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Variables de entorno locales (.env.example si se versiona)
+.env
+.env.local
+.env.*.local
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   GraduationCap,
-  Sparkles,
   BookOpen,
   Calendar,
   Newspaper,
@@ -14,6 +13,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { HeroCarousel, newsToHeroSlide, type HeroSlide } from '@/components/ui/HeroCarousel';
+import { MOCK_NEWS } from '@/data/mockNewsData';
 import { ROUTES } from '@/routes/routes';
 
 export const Home: React.FC = () => {
@@ -55,81 +56,64 @@ export const Home: React.FC = () => {
     },
   ];
 
-  const recentNews = [
-    {
-      title: 'Apertura del calendario de adiciones y cancelaciones 2026-II',
-      date: '20 Agosto, 2026',
-      tag: 'Académico',
-      excerpt: 'Conoce los plazos y el procedimiento oficial ante el comité curricular.',
-    },
-    {
-      title: 'Convocatoria abierta para semilleros de investigación en IA y Software',
-      date: '18 Agosto, 2026',
-      tag: 'Investigación',
-      excerpt: 'Postúlate a los grupos de investigación categorizados por MinCiencias en la facultad.',
-    },
-  ];
+  const recentNews = MOCK_NEWS.slice(0, 2);
+
+  const heroSlides = useMemo<HeroSlide[]>(() => {
+    const welcomeSlide: HeroSlide = {
+      id: 'welcome',
+      eyebrow: 'Portal Oficial Estudiantil · Universidad de Cartagena',
+      title: 'Bienvenido al Hub de',
+      titleHighlight: 'Ingeniería de Sistemas',
+      description:
+        'Plataforma de información, recursos académicos, eventos y gestión estudiantil liderada por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).',
+      ctas: [
+        {
+          label: 'Unirse a la Comunidad',
+          to: ROUTES.register,
+          variant: 'solid',
+          icon: <ArrowRight className="w-4 h-4" />,
+        },
+        {
+          label: 'Ver Pensum',
+          to: ROUTES.curriculum,
+          variant: 'outline',
+          icon: <BookOpen className="w-4 h-4" />,
+        },
+      ],
+    };
+
+    const newsSlides = MOCK_NEWS.slice(0, 3).map((article) =>
+      newsToHeroSlide(
+        article,
+        {
+          label: 'Leer Noticia Completa',
+          to: ROUTES.news,
+          variant: 'solid',
+          icon: <ArrowRight className="w-4 h-4" />,
+        },
+        'Portal Oficial Estudiantil · Noticias Destacadas'
+      )
+    );
+
+    return [welcomeSlide, ...newsSlides];
+  }, []);
 
   return (
     <div className="space-y-16 py-8 sm:py-12">
-      {/* Hero Section */}
+      {/* Hero Section: bienvenida + noticias destacadas en carrusel con autoplay */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl bg-gradient-to-br from-[#0f4c81] via-[#1c8793] to-[#003366] text-white p-8 sm:p-14 overflow-hidden shadow-2xl">
-          {/* Background shapes */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-[#32c5af]/20 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Portal Oficial Estudiantil · Universidad de Cartagena</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Bienvenido al Hub de{' '}
-              <span className="bg-gradient-to-r from-amber-300 to-teal-200 bg-clip-text text-transparent">
-                Ingeniería de Sistemas
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-              Plataforma de información, recursos académicos, eventos y gestión estudiantil liderada
-              por el <strong>Consejo Estudiantil de Ingeniería de Sistemas (CEIS)</strong>.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link to={ROUTES.register}>
-                <Button
-                  size="lg"
-                  className="bg-white text-[#0f4c81] hover:bg-slate-100 shadow-xl font-bold"
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Unirse a la Comunidad
-                </Button>
-              </Link>
-              <Link to={ROUTES.curriculum}>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/40 text-white hover:bg-white/10 font-semibold"
-                  leftIcon={<BookOpen className="w-4 h-4" />}
-                >
-                  Ver Pensum
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
+        <h1 className="sr-only">Inicio — Hub de Ingeniería de Sistemas CEIS UdeC</h1>
+        <HeroCarousel slides={heroSlides} label="Bienvenida y noticias destacadas" />
       </section>
 
       {/* Accesos Rápidos Institucionales */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-fg tracking-tight">
               Accesos Directos Universitarios
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               Herramientas esenciales del día a día para el estudiante UdeC
             </p>
           </div>
@@ -142,7 +126,7 @@ export const Home: React.FC = () => {
               href={link.url}
               target="_blank"
               rel="noreferrer"
-              className="group block p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-[#1c8793]/40 transition-all duration-300 transform hover:-translate-y-1"
+              className="group block p-6 rounded-2xl bg-surface border border-border/80 shadow-xs hover:shadow-xl hover:border-[#1c8793]/40 transition-all duration-300 transform hover:-translate-y-1"
             >
               <div className="flex items-center justify-between mb-3">
                 <div
@@ -150,12 +134,12 @@ export const Home: React.FC = () => {
                 >
                   <GraduationCap className="w-5 h-5" />
                 </div>
-                <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#1c8793] transition-colors" />
+                <ExternalLink className="w-4 h-4 text-fg-subtle group-hover:text-[#1c8793] transition-colors" />
               </div>
-              <h3 className="font-bold text-slate-800 text-base group-hover:text-[#1c8793] transition-colors">
+              <h3 className="font-bold text-fg text-base group-hover:text-[#1c8793] transition-colors">
                 {link.title}
               </h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{link.description}</p>
+              <p className="text-xs text-fg-muted mt-1 leading-relaxed">{link.description}</p>
             </a>
           ))}
         </div>
@@ -169,7 +153,7 @@ export const Home: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-[#1c8793]" />
-                <h2 className="text-xl font-bold text-slate-800">Próximos Eventos</h2>
+                <h2 className="text-xl font-bold text-fg">Próximos Eventos</h2>
               </div>
               <Link
                 to={ROUTES.events}
@@ -187,9 +171,9 @@ export const Home: React.FC = () => {
                       <Badge variant="primary" className="mb-2">
                         {evt.category}
                       </Badge>
-                      <h3 className="font-bold text-slate-800 text-sm sm:text-base">{evt.title}</h3>
-                      <p className="text-xs text-slate-500 mt-1">{evt.description}</p>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 mt-3 font-medium">
+                      <h3 className="font-bold text-fg text-sm sm:text-base">{evt.title}</h3>
+                      <p className="text-xs text-fg-muted mt-1">{evt.description}</p>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-fg-subtle mt-3 font-medium">
                         <span>📅 {evt.date}</span>
                         <span>📍 {evt.location}</span>
                       </div>
@@ -205,7 +189,7 @@ export const Home: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Newspaper className="w-5 h-5 text-[#1c8793]" />
-                <h2 className="text-xl font-bold text-slate-800">Comunicados y Noticias</h2>
+                <h2 className="text-xl font-bold text-fg">Comunicados y Noticias</h2>
               </div>
               <Link
                 to={ROUTES.news}
@@ -217,13 +201,13 @@ export const Home: React.FC = () => {
 
             <div className="space-y-3.5">
               {recentNews.map((news) => (
-                <Card key={news.title} className="p-5 hover:border-[#1c8793]/40">
+                <Card key={news.id} className="p-5 hover:border-[#1c8793]/40">
                   <Badge variant="warning" className="mb-2">
-                    {news.tag}
+                    {news.category}
                   </Badge>
-                  <h3 className="font-bold text-slate-800 text-sm sm:text-base">{news.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1">{news.excerpt}</p>
-                  <div className="text-[11px] text-slate-400 mt-3 font-medium">
+                  <h3 className="font-bold text-fg text-sm sm:text-base">{news.title}</h3>
+                  <p className="text-xs text-fg-muted mt-1">{news.excerpt}</p>
+                  <div className="text-[11px] text-fg-subtle mt-3 font-medium">
                     <span>Publicado el {news.date}</span>
                   </div>
                 </Card>
@@ -242,7 +226,7 @@ export const Home: React.FC = () => {
               <span>Representación y Acompañamiento Estudiantil</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold">¿Tienes dudas, peticiones o propuestas?</h2>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
+            <p className="text-xs sm:text-sm text-fg-subtle max-w-xl">
               El CEIS es tu voz ante el comité curricular y el consejo de facultad. Contáctanos o
               radica tu solicitud para brindarte apoyo académico y administrativo.
             </p>

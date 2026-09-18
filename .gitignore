@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# .gitignore de la raíz del monorepo.
+# FRONTEND/ y BACKEND/ tienen además su propio .gitignore con reglas locales.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Dependencias y logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Variables de entorno: nunca se sube un .env real, solo los .env.example
+.env
+.env.local
+.env.*.local
+
+# Credenciales y secretos (claves de cuentas de servicio, certificados…)
+# Ver credentials/README.md — solo ese README se versiona.
+credentials/*
+!credentials/README.md
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

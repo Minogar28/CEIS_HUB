@@ -1,0 +1,70 @@
+import { z } from 'zod';
+
+/** Dominio institucional de la Universidad de Cartagena. */
+export const INSTITUTIONAL_DOMAIN = '@unicartagena.edu.co';
+
+const password = z
+  .string()
+  .min(8, 'La contraseña debe tener al menos 8 caracteres')
+  .regex(/[a-z]/, 'Debe incluir al menos una letra minúscula')
+  .regex(/[A-Z]/, 'Debe incluir al menos una letra mayúscula')
+  .regex(/[0-9]/, 'Debe incluir al menos un número');
+
+export const loginSchema = z.object({
+  email: z.string().min(1, 'El correo es obligatorio').email('Ingresa un correo válido'),
+  password: z.string().min(1, 'La contraseña es obligatoria'),
+});
+
+export type LoginFormValues = z.infer<typeof loginSchema>;
+
+export const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .min(3, 'Ingresa tu nombre completo')
+      .max(80, 'El nombre es demasiado largo'),
+    email: z
+      .string()
+      .min(1, 'El correo es obligatorio')
+      .email('Ingresa un correo válido')
+      .refine(
+        (value) => value.toLowerCase().endsWith(INSTITUTIONAL_DOMAIN),
+        `Debes usar tu correo institucional (${INSTITUTIONAL_DOMAIN})`
+      ),
+    studentCode: z
+      .string()
+      .min(1, 'El código estudiantil es obligatorio')
+      .regex(/^\d{8,12}$/, 'El código debe tener entre 8 y 12 dígitos'),
+    semester: z.coerce
+      .number({ invalid_type_error: 'Selecciona tu semestre' })
+      .int()
+      .min(1, 'El semestre mínimo es 1')
+      .max(10, 'El semestre máximo es 10'),
+    password,
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+    website: z.string().optional(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'],
+  });
+
+export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().min(1, 'El correo es obligatorio').email('Ingresa un correo válido'),
+});
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password,
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'],
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;

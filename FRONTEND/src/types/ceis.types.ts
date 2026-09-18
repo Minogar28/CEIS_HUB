@@ -20,6 +20,13 @@ export interface Committee {
   iconName: string;
 }
 
+export interface Directorate {
+  id: string;
+  name: string;
+  logoUrl: string;
+  description: string;
+}
+
 export interface CouncilDocument {
   id: string;
   title: string;

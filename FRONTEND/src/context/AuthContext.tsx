@@ -1,29 +1,63 @@
-import React, { createContext, useContext, useState } from 'react';
-import type { User, LoginCredentials, RegisterData } from '@/types/auth.types';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { LoginCredentials, RegisterData, User } from '@/types/auth.types';
 import {
-  loginUser,
-  registerUser,
-  logoutUser,
-  getStoredUser,
+  fetchCurrentUser,
   getStoredToken,
+  getStoredUser,
+  loginUser,
+  logoutUser,
+  registerUser,
 } from '@/services/authService';
 
 export interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  /** true durante la revalidación inicial de la sesión y durante login/registro. */
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
+  /** Un superadministrador aprueba cualquier permiso. */
+  hasPermission: (permission: string) => boolean;
+  hasAnyPermission: (permissions: string[]) => boolean;
+  hasRole: (roleSlug: string) => boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Se parte del usuario cacheado para no parpadear, pero se revalida abajo.
   const [user, setUser] = useState<User | null>(() => getStoredUser());
   const [token, setToken] = useState<string | null>(() => getStoredToken());
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
+
+  // Revalidar la sesión al arrancar: el token puede haber expirado y los permisos
+  // guardados pueden estar desactualizados respecto a los roles del servidor.
+  useEffect(() => {
+    // isLoading ya arranca en false cuando no hay token guardado
+    if (!getStoredToken()) return;
+
+    let cancelled = false;
+    fetchCurrentUser()
+      .then((fresh) => {
+        if (!cancelled) setUser(fresh);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        logoutUser();
+        setUser(null);
+        setToken(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // Solo en el montaje: las renovaciones posteriores pasan por login/logout.
+  }, []);
 
   const login = async (credentials: LoginCredentials) => {
     setIsLoading(true);
@@ -53,6 +87,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
   };
 
+  const hasPermission = useCallback(
+    (permission: string): boolean => {
+      if (!user) return false;
+      if (user.isSuperadmin) return true;
+      return user.permissions.includes(permission);
+    },
+    [user]
+  );
+
+  const hasAnyPermission = useCallback(
+    (permissions: string[]): boolean => {
+      if (!user) return false;
+      if (user.isSuperadmin) return true;
+      return permissions.some((permission) => user.permissions.includes(permission));
+    },
+    [user]
+  );
+
+  const hasRole = useCallback(
+    (roleSlug: string): boolean => Boolean(user?.roles.some((role) => role.slug === roleSlug)),
+    [user]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -63,6 +120,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         register,
         logout,
+        hasPermission,
+        hasAnyPermission,
+        hasRole,
       }}
     >
       {children}
@@ -77,4 +137,3 @@ export function useAuth(): AuthContextType {
   }
   return context;
 }
-

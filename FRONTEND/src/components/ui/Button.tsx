@@ -26,17 +26,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]';
+      'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98] cursor-pointer focus:ring-offset-surface';
 
     const variants = {
       primary:
         'bg-gradient-to-r from-[#1c8793] to-[#4677ea] hover:from-[#146670] hover:to-[#2727aa] text-white shadow-md hover:shadow-lg focus:ring-[#1c8793]/40',
       secondary:
-        'bg-slate-100 text-slate-800 hover:bg-slate-200 focus:ring-slate-400',
+        'bg-surface-3 text-fg hover:brightness-95 dark:hover:brightness-125 focus:ring-border-strong',
       outline:
-        'border-2 border-slate-200 bg-transparent hover:bg-slate-50 text-slate-700 focus:ring-slate-300',
+        'border-2 border-border bg-transparent hover:bg-surface-3 text-fg focus:ring-border-strong',
       ghost:
-        'bg-transparent hover:bg-slate-100 text-slate-700 focus:ring-slate-300',
+        'bg-transparent hover:bg-surface-3 text-fg-muted hover:text-fg focus:ring-border-strong',
       danger:
         'bg-rose-600 hover:bg-rose-700 text-white shadow-md focus:ring-rose-500',
     };
