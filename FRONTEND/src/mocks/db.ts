@@ -5,7 +5,7 @@
  * Ver src/services/mockGate.ts para las instrucciones de retiro.
  */
 import type { ListParams, Paginated } from '@/types/api.types';
-import { ApiError } from '@/lib/apiError';
+import { ApiError } from '@/helpers/apiError';
 
 const PREFIX = 'ceis_mock_';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/helpers/utils';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-gradient-to-r from-[#1c8793] to-[#4677ea] hover:from-[#146670] hover:to-[#2727aa] text-white shadow-md hover:shadow-lg focus:ring-[#1c8793]/40',
+        'bg-gradient-to-r from-ceis-primary to-ceis-accent hover:from-[#146670] hover:to-ceis-accent-dark text-white shadow-md hover:shadow-lg focus:ring-ceis-primary/40',
       secondary:
         'bg-surface-3 text-fg hover:brightness-95 dark:hover:brightness-125 focus:ring-border-strong',
       outline:

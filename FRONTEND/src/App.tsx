@@ -1,6 +1,6 @@
-import { AuthProvider } from '@/context/AuthContext';
-import { ThemeProvider } from '@/context/ThemeContext';
-import AppRoutes from '@/routes/AppRoutes';
+import { AuthProvider } from '@/states/AuthContext';
+import { ThemeProvider } from '@/states/ThemeContext';
+import AppRoutes from '@/routes/Router';
 import { Toaster } from 'sonner';
 
 export function App() {

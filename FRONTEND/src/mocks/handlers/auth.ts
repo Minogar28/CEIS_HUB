@@ -6,7 +6,7 @@ import type {
   User,
 } from '@/types/auth.types';
 import type { UserAccount } from '@/types/security.types';
-import { ApiError } from '@/lib/apiError';
+import { ApiError } from '@/helpers/apiError';
 import { delay, mockId } from '../db';
 import { clearSessionUserId, getSessionUserId, setSessionUserId } from '../session';
 import { rolesCollection } from './roles';

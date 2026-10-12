@@ -1,9 +1,4 @@
+// Tipos globales compartidos + tipos de dominio por módulo (<modulo>.types.ts).
 export * from './api.types';
 export * from './auth.types';
 export * from './security.types';
-export * from './seedbed.types';
-export * from './document.types';
-export * from './news.types';
-export * from './event.types';
-export * from './curriculum.types';
-export * from './ceis.types';

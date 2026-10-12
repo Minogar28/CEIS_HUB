@@ -1,6 +1,6 @@
 import React from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/helpers/utils';
 import { useTheme, type ThemeMode } from '@/hooks/useTheme';
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactNode }[] = [

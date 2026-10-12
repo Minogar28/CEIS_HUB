@@ -2,10 +2,10 @@
  * Datos iniciales de la capa mock. CARPETA DESECHABLE (ver src/services/mockGate.ts).
  * Sirven además de ejemplo del shape exacto que el backend debe devolver.
  */
-import { ALL_PERMISSIONS, PERMISSIONS } from '@/lib/permissions';
+import { ALL_PERMISSIONS, PERMISSIONS } from '@/helpers/permissions';
 import type { Role, UserAccount } from '@/types/security.types';
-import type { Seedbed, SeedbedApplication } from '@/types/seedbed.types';
-import type { DriveItem } from '@/types/document.types';
+import type { Seedbed, SeedbedApplication } from '@/types/seedbeds.types';
+import type { DriveItem } from '@/types/documents.types';
 import type { BoardMember } from '@/types/ceis.types';
 
 const now = '2026-01-15T10:00:00.000Z';

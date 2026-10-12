@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/helpers/utils';
 import { Skeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
 

@@ -5,8 +5,8 @@ import type {
   FolderListing,
   UpdateDriveItemPayload,
   UploadPayload,
-} from '@/types/document.types';
-import { ApiError } from '@/lib/apiError';
+} from '@/types/documents.types';
+import { ApiError } from '@/helpers/apiError';
 import { collection, delay, mockId } from '../db';
 import { seedDriveItems } from '../seed';
 

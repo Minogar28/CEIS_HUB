@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
-import { cn, slugify } from '@/lib/utils';
+import { cn, slugify } from '@/helpers/utils';
 
 export interface SelectOption {
   value: string;

@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { usePermissions } from '@/hooks/usePermissions';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import {
+  createFolder,
+  deleteDocument,
+  downloadDocument,
+  listFolder,
+  searchDocuments,
+  uploadDocument,
+} from '@/services/document.service';
+import { PERMISSIONS } from '@/helpers/permissions';
+import { ApiError } from '@/helpers/apiError';
+import type { DocumentCategory, DriveItem, UploadTask } from '@/types/documents.types';
+import { isPreviewable } from '../helpers/documents';
+
+/** Estado + operaciones del gestor documental (navegación, búsqueda, subidas, CRUD). */
+export function useDocuments() {
+  const { hasPermission } = usePermissions();
+  const canUpload = hasPermission(PERMISSIONS.DOCUMENTS_UPLOAD);
+
+  const [folderId, setFolderId] = useState<string | null>(null);
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+
+  const folder = useAsyncResource(() => listFolder(folderId), [folderId]);
+  const breadcrumbs = folder.data?.breadcrumbs ?? [];
+  const items = folder.data?.items ?? [];
+
+  // La búsqueda recorre todo el árbol; el término se estabiliza antes de consultar
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedTerm, setDebouncedTerm] = useState('');
+  const search = useAsyncResource(
+    () => (debouncedTerm ? searchDocuments(debouncedTerm) : Promise.resolve(null)),
+    [debouncedTerm]
+  );
+  const searchResults = debouncedTerm ? search.data : null;
+
+  const [uploads, setUploads] = useState<UploadTask[]>([]);
+  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('General');
+
+  const [newFolderOpen, setNewFolderOpen] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+
+  const [preview, setPreview] = useState<DriveItem | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<DriveItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedTerm(searchTerm.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    const failure = folder.error ?? search.error;
+    if (failure) toast.error(failure.message);
+  }, [folder.error, search.error]);
+
+  const uploadFiles = async (files: File[]) => {
+    const tasks: UploadTask[] = files.map((file) => ({
+      id: `${file.name}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      fileName: file.name,
+      size: file.size,
+      progress: 0,
+      status: 'pending',
+    }));
+    setUploads((prev) => [...prev, ...tasks]);
+
+    // Secuencial: mantiene legible el progreso y no satura al backend
+    for (let i = 0; i < files.length; i++) {
+      const task = tasks[i];
+      const patch = (changes: Partial<UploadTask>) =>
+        setUploads((prev) => prev.map((u) => (u.id === task.id ? { ...u, ...changes } : u)));
+
+      patch({ status: 'uploading' });
+      try {
+        await uploadDocument(
+          { file: files[i], parentId: folderId, category: uploadCategory },
+          (percent) => patch({ progress: percent })
+        );
+        patch({ status: 'done', progress: 100 });
+      } catch (error) {
+        patch({
+          status: 'error',
+          error: error instanceof ApiError ? error.message : 'Error al subir',
+        });
+      }
+    }
+
+    folder.reload();
+    toast.success('Subida finalizada');
+  };
+
+  const submitFolder = async () => {
+    setIsCreatingFolder(true);
+    try {
+      await createFolder({ name: newFolderName, parentId: folderId });
+      toast.success(`Carpeta "${newFolderName}" creada`);
+      setNewFolderOpen(false);
+      setNewFolderName('');
+      folder.reload();
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo crear la carpeta');
+    } finally {
+      setIsCreatingFolder(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!pendingDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteDocument(pendingDelete.id);
+      toast.success(`"${pendingDelete.name}" eliminado`);
+      setPendingDelete(null);
+      folder.reload();
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const download = async (item: DriveItem) => {
+    try {
+      await downloadDocument(item);
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo descargar el archivo');
+    }
+  };
+
+  const navigateTo = (id: string | null) => {
+    setSearchTerm('');
+    setFolderId(id);
+  };
+
+  const openItem = (item: DriveItem) => {
+    if (item.kind === 'folder') {
+      navigateTo(item.id);
+    } else if (isPreviewable(item)) {
+      setPreview(item);
+    }
+  };
+
+  const visibleItems = searchResults ?? items;
+  const activeUploads = uploads.filter((u) => u.status !== 'done');
+  const currentFolderName = breadcrumbs[breadcrumbs.length - 1]?.name ?? 'la raíz';
+
+  return {
+    canUpload,
+    view,
+    setView,
+    breadcrumbs,
+    isLoading: folder.isLoading,
+    searchTerm,
+    setSearchTerm,
+    searchResults,
+    uploads,
+    setUploads,
+    activeUploads,
+    uploadCategory,
+    setUploadCategory,
+    newFolderOpen,
+    setNewFolderOpen,
+    newFolderName,
+    setNewFolderName,
+    isCreatingFolder,
+    preview,
+    setPreview,
+    pendingDelete,
+    setPendingDelete,
+    isDeleting,
+    visibleItems,
+    currentFolderName,
+    uploadFiles,
+    submitFolder,
+    remove,
+    download,
+    navigateTo,
+    openItem,
+  };
+}

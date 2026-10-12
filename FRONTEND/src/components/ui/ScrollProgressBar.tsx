@@ -1,6 +1,6 @@
 import React from 'react';
-import { useScrollInfo } from '@/context/ScrollContext';
-import { cn } from '@/lib/utils';
+import { useScrollInfo } from '@/states/ScrollContext';
+import { cn } from '@/helpers/utils';
 
 export interface ScrollProgressBarProps {
   className?: string;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/helpers/utils';
 
 export const Skeleton: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   className,

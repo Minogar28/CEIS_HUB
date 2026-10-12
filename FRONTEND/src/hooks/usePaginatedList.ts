@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import type { ListParams, Paginated } from '@/types/api.types';
 import type { SortState } from '@/components/ui/DataTable';
-import { ApiError, toApiError } from '@/lib/apiError';
+import { ApiError, toApiError } from '@/helpers/apiError';
 
 const DEFAULT_LIMIT = 10;
 

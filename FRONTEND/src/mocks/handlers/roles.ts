@@ -1,7 +1,7 @@
 import type { ListParams, Paginated } from '@/types/api.types';
 import type { CreateRolePayload, Role, UpdateRolePayload } from '@/types/security.types';
-import { ApiError } from '@/lib/apiError';
-import { slugify } from '@/lib/utils';
+import { ApiError } from '@/helpers/apiError';
+import { slugify } from '@/helpers/utils';
 import { collection, delay, mockId, paginate } from '../db';
 import { seedRoles } from '../seed';
 

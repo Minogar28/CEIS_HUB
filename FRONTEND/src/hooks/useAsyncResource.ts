@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, toApiError } from '@/lib/apiError';
+import { ApiError, toApiError } from '@/helpers/apiError';
 
 interface ResourceState<T> {
   /** Clave de la petición que produjo estos datos. */

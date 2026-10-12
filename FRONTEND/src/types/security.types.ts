@@ -1,4 +1,4 @@
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/helpers/permissions';
 
 /** Estado de una cuenta de usuario. */
 export type UserStatus = 'active' | 'inactive' | 'pending';

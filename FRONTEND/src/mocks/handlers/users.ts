@@ -6,7 +6,7 @@ import type {
   UserAccount,
   UserFilters,
 } from '@/types/security.types';
-import { ApiError } from '@/lib/apiError';
+import { ApiError } from '@/helpers/apiError';
 import { collection, delay, mockId, paginate } from '../db';
 import { seedUsers } from '../seed';
 import { rolesCollection } from './roles';

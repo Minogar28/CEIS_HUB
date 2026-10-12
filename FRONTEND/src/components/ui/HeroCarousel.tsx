@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, FlaskConical, Pause, Play, Sparkles } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/helpers/utils';
 import { useCarousel } from '@/hooks/useCarousel';
 import type { NewsArticle } from '@/types/news.types';
 import { Button } from './Button';
@@ -42,7 +42,7 @@ export interface HeroCarouselProps {
 }
 
 const ctaButtonClassName: Record<NonNullable<HeroSlideCta['variant']>, string> = {
-  solid: 'bg-white text-[#0f4c81] hover:bg-slate-100 shadow-xl font-bold',
+  solid: 'bg-white text-ceis-dark hover:bg-slate-100 shadow-xl font-bold',
   outline: 'border-white/40 text-white hover:bg-white/10 font-semibold',
 };
 
@@ -83,13 +83,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       onBlur={hasControls ? resume : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'relative rounded-3xl bg-gradient-to-br from-[#0f4c81] via-[#1c8793] to-[#003366] text-white overflow-hidden shadow-2xl',
+        'relative rounded-3xl bg-gradient-to-br from-ceis-dark via-ceis-primary to-udec-blue text-white overflow-hidden shadow-2xl',
         className
       )}
     >
       {/* Background shapes */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-[#32c5af]/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-ceis-secondary/20 rounded-full blur-2xl pointer-events-none" />
 
       {/* Controles superiores: contador + play/pausa + flechas */}
       {hasControls && (

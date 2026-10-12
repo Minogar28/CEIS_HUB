@@ -1,2 +1,2 @@
-export { useTheme } from '@/context/ThemeContext';
-export type { ThemeMode } from '@/context/ThemeContext';
+export { useTheme } from '@/states/ThemeContext';
+export type { ThemeMode } from '@/states/ThemeContext';

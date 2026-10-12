@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSeedbedPolicy } from '@/hooks/useSeedbedPolicy';
-import type { Seedbed } from '@/types/seedbed.types';
+import type { Seedbed } from '@/types/seedbeds.types';
 
 export interface CanManageSeedbedProps {
   seedbed: Pick<Seedbed, 'tutors'>;

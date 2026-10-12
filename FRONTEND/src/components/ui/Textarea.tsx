@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn, slugify } from '@/lib/utils';
+import { cn, slugify } from '@/helpers/utils';
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;

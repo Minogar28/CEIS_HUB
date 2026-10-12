@@ -1,0 +1,176 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  FileText,
+  FlaskConical,
+  Inbox,
+  Landmark,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { PERMISSIONS } from '@/helpers/permissions';
+import { ROUTES } from './routes';
+
+/**
+ * Tabla declarativa de rutas — FUENTE ÚNICA DE VERDAD de la navegación.
+ *
+ * De aquí se alimentan dos consumidores:
+ *   - Router.tsx: monta cada ruta dentro del layout/guard que le corresponde.
+ *   - layouts/hooks/useAppMenu.ts: deriva las secciones del menú lateral a
+ *     partir de `menu` (solo las rutas con metadata aparecen en el sidebar).
+ *
+ * Cada página se carga con React.lazy: el bundle se divide por módulo y un
+ * feature nuevo solo añade una fila a la tabla correspondiente.
+ */
+
+type LazyPage = LazyExoticComponent<ComponentType>;
+
+export interface RouteDef {
+  path: string;
+  page: LazyPage;
+}
+
+export interface MenuItemMeta {
+  /** Sección del sidebar donde aparece (el orden del array define el orden). */
+  section: string;
+  label: string;
+  icon: LucideIcon;
+  /** NavLink end: exacto (p. ej. /admin no debe marcarse en todas las subrutas). */
+  end?: boolean;
+}
+
+export interface GuardedRouteDef extends RouteDef {
+  /** Permiso exigido; sin él ProtectedRoute redirige a /403. */
+  permission?: string;
+  /** Alternativa: basta con tener alguno de estos permisos. */
+  anyPermission?: string[];
+  /** Si existe, la ruta aparece en el menú lateral del panel. */
+  menu?: MenuItemMeta;
+}
+
+// ─── Vistas públicas ────────────────────────────────────────────────────────
+
+const Home = lazy(() => import('@/pages/home'));
+const News = lazy(() => import('@/pages/news'));
+const Events = lazy(() => import('@/pages/events'));
+const Curriculum = lazy(() => import('@/pages/curriculum'));
+const Seedbeds = lazy(() => import('@/pages/seedbeds'));
+const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
+const AboutCeis = lazy(() => import('@/pages/about'));
+
+export const PUBLIC_ROUTES: RouteDef[] = [
+  { path: ROUTES.home, page: Home },
+  { path: ROUTES.news, page: News },
+  { path: ROUTES.events, page: Events },
+  { path: ROUTES.curriculum, page: Curriculum },
+  { path: ROUTES.seedbeds, page: Seedbeds },
+  { path: ROUTES.seedbedDetail, page: SeedbedDetail },
+  { path: ROUTES.aboutCeis, page: AboutCeis },
+  { path: ROUTES.contact, page: AboutCeis },
+];
+
+// ─── Autenticación ──────────────────────────────────────────────────────────
+
+const Login = lazy(() => import('@/pages/auth/Login'));
+const Register = lazy(() => import('@/pages/auth/Register'));
+const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
+
+export const AUTH_ROUTES: RouteDef[] = [
+  { path: ROUTES.login, page: Login },
+  { path: ROUTES.register, page: Register },
+  { path: ROUTES.forgotPassword, page: ForgotPassword },
+  { path: ROUTES.resetPassword, page: ResetPassword },
+];
+
+// ─── Panel administrativo ───────────────────────────────────────────────────
+
+const AdminDashboard = lazy(() => import('@/pages/dashboard'));
+const SeedbedsList = lazy(() => import('@/pages/seedbeds/admin/SeedbedsList'));
+const SeedbedForm = lazy(() => import('@/pages/seedbeds/admin/SeedbedForm'));
+const Applications = lazy(() => import('@/pages/seedbeds/admin/Applications'));
+const DocumentManager = lazy(() => import('@/pages/documents'));
+const UsersPage = lazy(() => import('@/pages/users'));
+const RolesPage = lazy(() => import('@/pages/roles'));
+const CeisBoard = lazy(() => import('@/pages/ceis'));
+const SettingsPage = lazy(() => import('@/pages/settings'));
+
+export const ADMIN_ROUTES: GuardedRouteDef[] = [
+  {
+    path: ROUTES.adminDashboard,
+    page: AdminDashboard,
+    menu: { section: 'General', label: 'Inicio', icon: LayoutDashboard, end: true },
+  },
+
+  // Investigación
+  {
+    path: ROUTES.adminSeedbeds,
+    page: SeedbedsList,
+    permission: PERMISSIONS.SEEDBEDS_READ,
+    menu: { section: 'Investigación', label: 'Semilleros', icon: FlaskConical, end: true },
+  },
+  {
+    path: ROUTES.adminSeedbedNew,
+    page: SeedbedForm,
+    permission: PERMISSIONS.SEEDBEDS_CREATE,
+  },
+  {
+    path: ROUTES.adminSeedbedEdit,
+    page: SeedbedForm,
+    /*
+      Capa gruesa: deja pasar a cualquiera con acceso global (SEEDBEDS_UPDATE)
+      O a un tutor con seedbeds.manage_own — este último solo administra el
+      suyo, pero eso no se puede resolver aquí sin cargar antes el registro
+      (no se sabe el :id todavía). El chequeo fino ("¿es dueño de ESTE
+      semillero?") vive en useSeedbedForm una vez cargado el dato.
+    */
+    anyPermission: [PERMISSIONS.SEEDBEDS_UPDATE, PERMISSIONS.SEEDBEDS_MANAGE_OWN],
+  },
+  {
+    path: ROUTES.adminApplications,
+    page: Applications,
+    // Acceso global o tutor viendo solo las de su propio semillero
+    anyPermission: [PERMISSIONS.SEEDBEDS_MANAGE_APPLICATIONS, PERMISSIONS.SEEDBEDS_MANAGE_OWN],
+    menu: { section: 'Investigación', label: 'Postulaciones', icon: Inbox },
+  },
+
+  // Documentos
+  {
+    path: ROUTES.adminDocuments,
+    page: DocumentManager,
+    permission: PERMISSIONS.DOCUMENTS_READ,
+    menu: { section: 'Documentos', label: 'Gestión documental', icon: FileText },
+  },
+
+  // Institucional
+  {
+    path: ROUTES.adminCeisBoard,
+    page: CeisBoard,
+    permission: PERMISSIONS.CEIS_MEMBERS_READ,
+    menu: { section: 'Institucional', label: 'Mesa Directiva', icon: Landmark },
+  },
+
+  // Seguridad
+  {
+    path: ROUTES.adminUsers,
+    page: UsersPage,
+    permission: PERMISSIONS.USERS_READ,
+    menu: { section: 'Seguridad', label: 'Usuarios', icon: Users },
+  },
+  {
+    path: ROUTES.adminRoles,
+    page: RolesPage,
+    permission: PERMISSIONS.ROLES_READ,
+    menu: { section: 'Seguridad', label: 'Roles y permisos', icon: ShieldCheck },
+  },
+
+  // Sistema
+  {
+    path: ROUTES.adminSettings,
+    page: SettingsPage,
+    permission: PERMISSIONS.SETTINGS_READ,
+    menu: { section: 'Sistema', label: 'Configuración', icon: Settings },
+  },
+];

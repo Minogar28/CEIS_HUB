@@ -10,10 +10,10 @@ import type {
   SeedbedProject,
   SeedbedProjectPayload,
   SeedbedTutor,
-} from '@/types/seedbed.types';
-import { PERMISSIONS } from '@/lib/permissions';
-import { ApiError } from '@/lib/apiError';
-import { slugify } from '@/lib/utils';
+} from '@/types/seedbeds.types';
+import { PERMISSIONS } from '@/helpers/permissions';
+import { ApiError } from '@/helpers/apiError';
+import { slugify } from '@/helpers/utils';
 import { collection, delay, mockId, paginate } from '../db';
 import { seedApplications, seedSeedbeds } from '../seed';
 import { getSessionUserId } from '../session';

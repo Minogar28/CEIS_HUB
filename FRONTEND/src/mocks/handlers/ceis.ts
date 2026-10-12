@@ -1,5 +1,5 @@
 import type { BoardMember } from '@/types/ceis.types';
-import { ApiError } from '@/lib/apiError';
+import { ApiError } from '@/helpers/apiError';
 import { collection, delay, mockId } from '../db';
 import { seedBoardMembers } from '../seed';
 

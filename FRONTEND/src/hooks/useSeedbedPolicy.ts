@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
-import { canManageSeedbed } from '@/lib/seedbedPolicy';
-import type { Seedbed } from '@/types/seedbed.types';
+import { canManageSeedbed } from '@/helpers/seedbedPolicy';
+import type { Seedbed } from '@/types/seedbeds.types';
 
 /**
  * Envoltorio de hook sobre canManageSeedbed(), mismo patrón que usePermissions().
