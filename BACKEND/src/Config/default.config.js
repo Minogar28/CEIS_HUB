@@ -16,7 +16,8 @@ var config = {
   },
   server: {
     host: '0.0.0.0',
-    port: 8090,
+    // Puerto base — si esta ocupado, Index.js intenta el siguiente (hasta +10)
+    port: process.env.PORT || 8090,
     enableDebugMode: true,
   },
   auth: {
@@ -24,10 +25,19 @@ var config = {
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h'
   },
   cors: {
-    // Separar multiples origenes con coma en CORS_ORIGIN
-    origin: process.env.CORS_ORIGIN
-      ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
-      : '*',
+    // Dev: origenes de CORS_ORIGIN + cualquier localhost (puertos dinamicos).
+    // Si Vite salta a otro puerto (5174...) no hay que tocar nada.
+    origin: (origin, cb) => {
+      const allowed = (process.env.CORS_ORIGIN || '')
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean);
+      const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+      if (!origin || allowed.includes(origin) || isLocalhost) {
+        return cb(null, true);
+      }
+      return cb(new Error(`Origen no permitido por CORS: ${origin}`));
+    },
     methods: (process.env.CORS_METHODS || 'GET,POST,PUT,DELETE,OPTIONS')
       .split(',')
       .map((m) => m.trim()),

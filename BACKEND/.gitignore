@@ -31,3 +31,6 @@ Thumbs.db
 # Build output
 dist/
 build/
+
+# Runtime: puerto real usado por el server (lo lee el proxy de Vite)
+.backend-port
