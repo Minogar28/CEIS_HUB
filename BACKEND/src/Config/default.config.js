@@ -19,6 +19,10 @@ var config = {
     port: 8090,
     enableDebugMode: true,
   },
+  auth: {
+    jwtSecret: process.env.JWT_SECRET,
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h'
+  },
   cors: {
     // Separar multiples origenes con coma en CORS_ORIGIN
     origin: process.env.CORS_ORIGIN

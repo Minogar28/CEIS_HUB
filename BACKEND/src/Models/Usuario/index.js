@@ -86,6 +86,7 @@ const Usuario = sequelize.define('Usuario', {
 
 Usuario.associate = (models) => {
   Usuario.belongsToMany(models.Rol, {
+    as: 'roles',
     through: models.UsuarioRol,
     foreignKey: 'usuario_id',
     otherKey: 'rol_id',

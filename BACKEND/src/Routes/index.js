@@ -5,11 +5,12 @@ const router = express.Router();
 module.exports = () => {
   const indexRouter = express.Router();
 
-  indexRouter.get("/", (req, res) => {
+  indexRouter.get("/health", (req, res) => {
     res.send("API is running...");
   });
 
   //IMPORTAR LOS CONTROLADORES
+  const authController = require("../Controllers/Auth");
   const usuarioController = require("../Controllers/Usuario");
   const rolController = require("../Controllers/Rol");
   const permisoController = require("../Controllers/Permiso");
@@ -19,6 +20,10 @@ module.exports = () => {
   const rolModuloController = require("../Controllers/RolModulo");
 
   //DEFINIR RUTAS
+  // Auth
+  router.post("/auth/login", authController.login);
+  router.post("/auth/register", authController.register);
+
   // Usuarios
   router.get("/usuarios", usuarioController.findAll);
   router.get("/usuarios/:id", usuarioController.findById);

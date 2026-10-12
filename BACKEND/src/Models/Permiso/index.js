@@ -46,6 +46,7 @@ const Permiso = sequelize.define('Permiso', {
 
 Permiso.associate = (models) => {
   Permiso.belongsToMany(models.Rol, {
+    as: 'roles',
     through: models.RolPermiso,
     foreignKey: 'permiso_id',
     otherKey: 'rol_id',

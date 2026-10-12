@@ -7,16 +7,104 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8090/api"
+      "url": "http://localhost:8090"
     }
   ],
   "paths": {
-    "/api/": {
+    "/api/health": {
       "get": {
         "description": "",
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Iniciar sesión y obtener JWT con roles y permisos",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Login exitoso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan credenciales"
+          },
+          "401": {
+            "description": "Credenciales inválidas o usuario inactivo"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "admin@ceis.com",
+                "password": "Admin123*"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Registrar un usuario nuevo y devolver su JWT",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Registro exitoso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Rol no encontrado o inactivo"
+          },
+          "409": {
+            "description": "El correo o nombre de usuario ya existe"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "jperez@mail.com",
+                "password": "Clave123*",
+                "nombre_usuario": "jperez",
+                "nombres": "Juan",
+                "apellidos": "Pérez",
+                "tipo_identificacion": "CC",
+                "numero_identificacion": "123456",
+                "fecha_nacimiento": "2000-01-15",
+                "telefono": "3001234567",
+                "id_empresa": 1,
+                "rol_id": 1
+              }
+            }
           }
         }
       }
@@ -65,8 +153,16 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Usuario"
+              "example": {
+                "nombre_usuario": "jperez",
+                "email": "jperez@mail.com",
+                "password_hash": "hash",
+                "nombres": "Juan",
+                "apellidos": "Pérez",
+                "tipo_identificacion": "CC",
+                "numero_identificacion": "123456",
+                "telefono": "3001234567",
+                "id_empresa": 1
               }
             }
           }
@@ -127,8 +223,16 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Usuario"
+              "example": {
+                "nombre_usuario": "jperez",
+                "email": "jperez@mail.com",
+                "password_hash": "hash",
+                "nombres": "Juan",
+                "apellidos": "Pérez",
+                "tipo_identificacion": "CC",
+                "numero_identificacion": "123456",
+                "telefono": "3001234567",
+                "id_empresa": 1
               }
             }
           }
@@ -204,8 +308,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Rol"
+              "example": {
+                "nombre": "Administrador",
+                "descripcion": "Acceso total",
+                "id_empresa": 1
               }
             }
           }
@@ -266,8 +372,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Rol"
+              "example": {
+                "nombre": "Administrador",
+                "descripcion": "Acceso total",
+                "id_empresa": 1
               }
             }
           }
@@ -350,8 +458,12 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Permiso"
+              "example": {
+                "nombre": "Crear usuario",
+                "codigo": "USR_CREATE",
+                "descripcion": "Permite crear usuarios",
+                "modulo": "usuarios",
+                "id_empresa": 1
               }
             }
           }
@@ -412,8 +524,12 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Permiso"
+              "example": {
+                "nombre": "Crear usuario",
+                "codigo": "USR_CREATE",
+                "descripcion": "Permite crear usuarios",
+                "modulo": "usuarios",
+                "id_empresa": 1
               }
             }
           }
@@ -504,8 +620,14 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Modulo"
+              "example": {
+                "nombre_modulo": "Seguridad",
+                "parent_id": null,
+                "tipo": "parent",
+                "ruta": "/seguridad",
+                "icono": "fa-lock",
+                "orden": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -566,8 +688,14 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Modulo"
+              "example": {
+                "nombre_modulo": "Seguridad",
+                "parent_id": null,
+                "tipo": "parent",
+                "ruta": "/seguridad",
+                "icono": "fa-lock",
+                "orden": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -657,8 +785,11 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UsuarioRol"
+              "example": {
+                "usuario_id": 1,
+                "rol_id": 1,
+                "asignado_por": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -719,8 +850,11 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UsuarioRol"
+              "example": {
+                "usuario_id": 1,
+                "rol_id": 1,
+                "asignado_por": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -810,8 +944,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RolPermiso"
+              "example": {
+                "rol_id": 1,
+                "permiso_id": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -872,8 +1008,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RolPermiso"
+              "example": {
+                "rol_id": 1,
+                "permiso_id": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -963,8 +1101,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RolModulo"
+              "example": {
+                "rol_id": 1,
+                "modulo_id": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -1025,8 +1165,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RolModulo"
+              "example": {
+                "rol_id": 1,
+                "modulo_id": 1,
+                "id_empresa": 1
               }
             }
           }
@@ -1603,6 +1745,234 @@
                     "example": 1
                   }
                 }
+              }
+            }
+          }
+        }
+      },
+      "RoleInfo": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "1"
+                  }
+                }
+              },
+              "slug": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "administrador"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Administrador"
+                  }
+                }
+              },
+              "description": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Acceso total"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AuthUser": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "1"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  }
+                }
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "jperez@mail.com"
+                  }
+                }
+              },
+              "studentCode": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "123456"
+                  }
+                }
+              },
+              "roles": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "array"
+                  },
+                  "items": {
+                    "$ref": "#/components/schemas/RoleInfo"
+                  }
+                }
+              },
+              "permissions": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "array"
+                  },
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "example": "string"
+                      }
+                    }
+                  },
+                  "example": {
+                    "type": "array",
+                    "example": [
+                      "users.read",
+                      "roles.read"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "isSuperadmin": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "boolean"
+                  },
+                  "example": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                }
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "active"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIs..."
+                  }
+                }
+              },
+              "user": {
+                "$ref": "#/components/schemas/AuthUser"
               }
             }
           }

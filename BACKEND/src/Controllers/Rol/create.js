@@ -3,7 +3,7 @@ const repository = require('../../Repositories/Rol');
 const create = async (req, res, next) => {
   // #swagger.tags = ['Rol']
   // #swagger.summary = 'Crear rol'
-  /* #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/Rol' } } } } */
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { nombre: 'Administrador', descripcion: 'Acceso total', id_empresa: 1 } } } } */
   // #swagger.responses[201] = { description: 'Rol creado' }
   try {
     const data = await repository.create(req.body);

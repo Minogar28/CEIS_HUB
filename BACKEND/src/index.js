@@ -2,6 +2,8 @@ const config = require("./Config");
 const NODE_ENV = config.env;
 const PORT = config.server.port;
 const postgres = require("./Database/postgres/sequelize");
+// Inicializa modelos y sus asociaciones (belongsToMany de seguridad)
+require("./Models");
 
 
 

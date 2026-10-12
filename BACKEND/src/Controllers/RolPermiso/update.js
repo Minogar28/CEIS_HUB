@@ -3,7 +3,7 @@ const repository = require('../../Repositories/RolPermiso');
 const update = async (req, res, next) => {
   // #swagger.tags = ['RolPermiso']
   // #swagger.summary = 'Actualizar asignación rol-permiso'
-  /* #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/RolPermiso' } } } } */
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { rol_id: 1, permiso_id: 1, id_empresa: 1 } } } } */
   // #swagger.responses[200] = { description: 'Asignación actualizada' }
   // #swagger.responses[404] = { description: 'No encontrada' }
   try {

@@ -8,7 +8,8 @@ const doc = {
     description: 'Documentación automática de la API',
   },
   servers: [
-    { url: `http://localhost:${config.server.port}/api` },
+    // Los paths ya incluyen el prefijo /api (detectado de app.use('/api', routes))
+    { url: `http://localhost:${config.server.port}` },
   ],
   components: {
     schemas: {
@@ -79,6 +80,35 @@ const doc = {
           rol_id: { type: 'integer', example: 1 },
           modulo_id: { type: 'integer', example: 1 },
           id_empresa: { type: 'integer', example: 1 },
+        },
+      },
+      RoleInfo: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: '1' },
+          slug: { type: 'string', example: 'administrador' },
+          name: { type: 'string', example: 'Administrador' },
+          description: { type: 'string', example: 'Acceso total' },
+        },
+      },
+      AuthUser: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: '1' },
+          name: { type: 'string', example: 'Juan Pérez' },
+          email: { type: 'string', example: 'jperez@mail.com' },
+          studentCode: { type: 'string', example: '123456' },
+          roles: { type: 'array', items: { $ref: '#/components/schemas/RoleInfo' } },
+          permissions: { type: 'array', items: { type: 'string' }, example: ['users.read', 'roles.read'] },
+          isSuperadmin: { type: 'boolean', example: false },
+          status: { type: 'string', example: 'active' },
+        },
+      },
+      AuthResponse: {
+        type: 'object',
+        properties: {
+          token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIs...' },
+          user: { $ref: '#/components/schemas/AuthUser' },
         },
       },
     },
