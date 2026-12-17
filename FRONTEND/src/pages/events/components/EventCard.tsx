@@ -1,4 +1,5 @@
 import { Calendar as CalendarIcon, Clock, MapPin, Ticket, Video } from 'lucide-react';
+import { formatDateRange } from '@/helpers/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -45,7 +46,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event: evt, onViewDetails,
         <div className="space-y-1.5 pt-2 border-t border-border text-xs text-fg-muted font-medium">
           <div className="flex items-center gap-2">
             <CalendarIcon className="w-3.5 h-3.5 text-ceis-primary" />
-            <span>{evt.date}</span>
+            <span>{formatDateRange(evt.startDate, evt.endDate)}</span>
           </div>
           <div className="flex items-center gap-2">
             <Clock className="w-3.5 h-3.5 text-ceis-primary" />

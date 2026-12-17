@@ -10,49 +10,32 @@ import type {
   SeedbedProjectPayload,
 } from '@/types/seedbeds.types';
 import { request } from './http';
-import { withMock } from './mockGate';
-import { seedbedsMock } from '@/mocks/handlers/seedbeds';
 
 export type ListSeedbedsParams = ListParams & SeedbedFilters;
 
 /** GET /api/seedbeds?page&limit&search&sortBy&sortDir&researchLine&status — público. */
 export function listSeedbeds(params: ListSeedbedsParams = {}): Promise<Paginated<Seedbed>> {
-  return withMock(
-    () => request<Paginated<Seedbed>>({ method: 'GET', url: '/seedbeds', params }),
-    () => seedbedsMock.list(params)
-  );
+  return request<Paginated<Seedbed>>({ method: 'GET', url: '/seedbeds', params });
 }
 
 /** GET /api/seedbeds/:idOrSlug — público; acepta id o slug. */
 export function getSeedbed(idOrSlug: string): Promise<Seedbed> {
-  return withMock(
-    () => request<Seedbed>({ method: 'GET', url: `/seedbeds/${idOrSlug}` }),
-    () => seedbedsMock.get(idOrSlug)
-  );
+  return request<Seedbed>({ method: 'GET', url: `/seedbeds/${idOrSlug}` });
 }
 
 /** POST /api/seedbeds — requiere seedbeds.create */
 export function createSeedbed(payload: SeedbedPayload): Promise<Seedbed> {
-  return withMock(
-    () => request<Seedbed>({ method: 'POST', url: '/seedbeds', data: payload }),
-    () => seedbedsMock.create(payload)
-  );
+  return request<Seedbed>({ method: 'POST', url: '/seedbeds', data: payload });
 }
 
 /** PATCH /api/seedbeds/:id — requiere seedbeds.update */
 export function updateSeedbed(id: string, payload: Partial<SeedbedPayload>): Promise<Seedbed> {
-  return withMock(
-    () => request<Seedbed>({ method: 'PATCH', url: `/seedbeds/${id}`, data: payload }),
-    () => seedbedsMock.update(id, payload)
-  );
+  return request<Seedbed>({ method: 'PATCH', url: `/seedbeds/${id}`, data: payload });
 }
 
 /** DELETE /api/seedbeds/:id — requiere seedbeds.delete; borra sus postulaciones en cascada. */
 export function deleteSeedbed(id: string): Promise<void> {
-  return withMock(
-    () => request<void>({ method: 'DELETE', url: `/seedbeds/${id}` }),
-    () => seedbedsMock.remove(id)
-  );
+  return request<void>({ method: 'DELETE', url: `/seedbeds/${id}` });
 }
 
 /**
@@ -64,19 +47,12 @@ export function addSeedbedMember(
   seedbedId: string,
   payload: AddSeedbedMemberPayload
 ): Promise<Seedbed> {
-  return withMock(
-    () =>
-      request<Seedbed>({ method: 'POST', url: `/seedbeds/${seedbedId}/members`, data: payload }),
-    () => seedbedsMock.addMember(seedbedId, payload)
-  );
+  return request<Seedbed>({ method: 'POST', url: `/seedbeds/${seedbedId}/members`, data: payload });
 }
 
 /** DELETE /api/seedbeds/:id/members/:memberId — mismo requisito que addSeedbedMember. */
 export function removeSeedbedMember(seedbedId: string, memberId: string): Promise<Seedbed> {
-  return withMock(
-    () => request<Seedbed>({ method: 'DELETE', url: `/seedbeds/${seedbedId}/members/${memberId}` }),
-    () => seedbedsMock.removeMember(seedbedId, memberId)
-  );
+  return request<Seedbed>({ method: 'DELETE', url: `/seedbeds/${seedbedId}/members/${memberId}` });
 }
 
 /** POST /api/seedbeds/:id/projects — requiere seedbeds.update o seedbeds.manage_own. */
@@ -84,11 +60,7 @@ export function createSeedbedProject(
   seedbedId: string,
   payload: SeedbedProjectPayload
 ): Promise<Seedbed> {
-  return withMock(
-    () =>
-      request<Seedbed>({ method: 'POST', url: `/seedbeds/${seedbedId}/projects`, data: payload }),
-    () => seedbedsMock.createProject(seedbedId, payload)
-  );
+  return request<Seedbed>({ method: 'POST', url: `/seedbeds/${seedbedId}/projects`, data: payload });
 }
 
 /** PATCH /api/seedbeds/:id/projects/:projectId — requiere seedbeds.update o seedbeds.manage_own. */
@@ -97,27 +69,19 @@ export function updateSeedbedProject(
   projectId: string,
   payload: Partial<SeedbedProjectPayload>
 ): Promise<Seedbed> {
-  return withMock(
-    () =>
-      request<Seedbed>({
+  return request<Seedbed>({
         method: 'PATCH',
         url: `/seedbeds/${seedbedId}/projects/${projectId}`,
         data: payload,
-      }),
-    () => seedbedsMock.updateProject(seedbedId, projectId, payload)
-  );
+      });
 }
 
 /** DELETE /api/seedbeds/:id/projects/:projectId — requiere seedbeds.update o seedbeds.manage_own. */
 export function deleteSeedbedProject(seedbedId: string, projectId: string): Promise<Seedbed> {
-  return withMock(
-    () =>
-      request<Seedbed>({
+  return request<Seedbed>({
         method: 'DELETE',
         url: `/seedbeds/${seedbedId}/projects/${projectId}`,
-      }),
-    () => seedbedsMock.deleteProject(seedbedId, projectId)
-  );
+      });
 }
 
 export type ListApplicationsParams = ListParams & {
@@ -129,28 +93,20 @@ export type ListApplicationsParams = ListParams & {
 export function listApplications(
   params: ListApplicationsParams = {}
 ): Promise<Paginated<SeedbedApplication>> {
-  return withMock(
-    () =>
-      request<Paginated<SeedbedApplication>>({
+  return request<Paginated<SeedbedApplication>>({
         method: 'GET',
         url: '/seedbeds/applications',
         params,
-      }),
-    () => seedbedsMock.listApplications(params)
-  );
+      });
 }
 
 /** POST /api/seedbeds/:id/applications — público (formulario de postulación). */
 export function applyToSeedbed(payload: SeedbedApplicationPayload): Promise<SeedbedApplication> {
-  return withMock(
-    () =>
-      request<SeedbedApplication>({
+  return request<SeedbedApplication>({
         method: 'POST',
         url: `/seedbeds/${payload.seedbedId}/applications`,
         data: payload,
-      }),
-    () => seedbedsMock.apply(payload)
-  );
+      });
 }
 
 /**
@@ -162,13 +118,9 @@ export function reviewApplication(
   status: 'aprobada' | 'rechazada',
   reviewNote?: string
 ): Promise<SeedbedApplication> {
-  return withMock(
-    () =>
-      request<SeedbedApplication>({
+  return request<SeedbedApplication>({
         method: 'PATCH',
         url: `/seedbeds/applications/${id}`,
         data: { status, reviewNote },
-      }),
-    () => seedbedsMock.reviewApplication(id, status, reviewNote)
-  );
+      });
 }

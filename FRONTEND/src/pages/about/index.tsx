@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
-import { COMMITTEES, COUNCIL_DOCUMENTS, DIRECTORATES } from '@/mocks/mockCeisData';
+import { COMMITTEES, COUNCIL_DOCUMENTS, DIRECTORATES } from '@/data/ceisInfo';
 import { useAboutCeis } from './hooks/useAboutCeis';
 import { PILLARS } from './helpers/about';
 import { BoardMemberCard } from './components/BoardMemberCard';

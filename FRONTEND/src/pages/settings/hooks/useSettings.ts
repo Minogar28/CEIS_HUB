@@ -1,18 +1,11 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
 import { useTheme } from '@/hooks/useTheme';
-import { resetAllMockData } from '@/mocks/db';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { getApiHealth } from '@/services/health.service';
 
-/** Preferencias de la página de configuración + reseteo de la capa mock. */
+/** Preferencias de la página de configuración + estado del backend. */
 export function useSettings() {
   const { theme, resolvedTheme } = useTheme();
-  const [resetOpen, setResetOpen] = useState(false);
+  const { data: health, isLoading: isCheckingHealth } = useAsyncResource(getApiHealth, []);
 
-  const resetDemoData = () => {
-    resetAllMockData();
-    toast.success('Datos de demostración restaurados. Recargando…');
-    setTimeout(() => window.location.reload(), 700);
-  };
-
-  return { theme, resolvedTheme, resetOpen, setResetOpen, resetDemoData };
+  return { theme, resolvedTheme, health, isCheckingHealth };
 }

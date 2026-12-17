@@ -1,4 +1,5 @@
 import { Ticket, X } from 'lucide-react';
+import { formatDateRange } from '@/helpers/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import type { AcademicEvent } from '@/types/events.types';
@@ -31,7 +32,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
       <div className="p-6 overflow-y-auto space-y-4 text-sm text-fg whitespace-pre-line leading-relaxed">
         <div className="bg-surface-2 p-4 rounded-2xl border border-border space-y-1 text-xs">
           <p>
-            <strong>📅 Fecha:</strong> {evt.date}
+            <strong>📅 Fecha:</strong> {formatDateRange(evt.startDate, evt.endDate)}
           </p>
           <p>
             <strong>⏰ Horario:</strong> {evt.time}

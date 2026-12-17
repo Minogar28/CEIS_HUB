@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { newsToHeroSlide, type HeroSlide } from '@/components/ui/HeroCarousel';
-import { MOCK_NEWS } from '@/mocks/mockNewsData';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { loadAllNews } from '@/helpers/publicContent';
 import type { NewsArticle, NewsCategory } from '@/types/news.types';
 import { filterNews, pickHeroArticles } from '../helpers/news';
 
@@ -12,11 +13,13 @@ export function useNews() {
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>('Todas');
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
 
-  const filteredNews = filterNews(MOCK_NEWS, selectedCategory, searchTerm);
+  const { data, isLoading, error, reload } = useAsyncResource(loadAllNews, []);
+  const articles = useMemo(() => data ?? [], [data]);
+  const filteredNews = filterNews(articles, selectedCategory, searchTerm);
 
   const heroSlides = useMemo<HeroSlide[]>(
     () =>
-      pickHeroArticles(MOCK_NEWS).map((article) =>
+      pickHeroArticles(articles).map((article) =>
         newsToHeroSlide(
           article,
           {
@@ -28,7 +31,7 @@ export function useNews() {
           'Boletín Oficial de Ingeniería de Sistemas'
         )
       ),
-    [setActiveArticle]
+    [articles]
   );
 
   const share = (article: NewsArticle) => {
@@ -55,6 +58,9 @@ export function useNews() {
     activeArticle,
     setActiveArticle,
     filteredNews,
+    isLoading,
+    error,
+    reload,
     heroSlides,
     share,
     clearFilters,

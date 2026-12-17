@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { toast } from 'sonner';
 import {
   createBoardMember,
@@ -6,44 +7,24 @@ import {
   listBoardMembers,
   updateBoardMember,
 } from '@/services/ceis.service';
-import { ApiError, toApiError } from '@/helpers/apiError';
+import { ApiError } from '@/helpers/apiError';
 import type { BoardMember } from '@/types/ceis.types';
 import { filterMembers } from '../helpers/ceis';
 import type { BoardMemberFormValues } from '../components/BoardMemberFormModal';
 
 /** Estado + operaciones CRUD de la Mesa Directiva. */
 export function useBoardMembers() {
-  const [members, setMembers] = useState<BoardMember[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading, error, reload: refresh } = useAsyncResource(listBoardMembers, []);
   const [search, setSearch] = useState('');
-  const [reloadToken, setReloadToken] = useState(0);
 
   const [editing, setEditing] = useState<BoardMember | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<BoardMember | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const refresh = () => setReloadToken((n) => n + 1);
-
   useEffect(() => {
-    let cancelled = false;
-    setIsLoading(true);
-
-    listBoardMembers()
-      .then((data) => {
-        if (!cancelled) setMembers(data);
-      })
-      .catch((error) => {
-        if (!cancelled) toast.error(toApiError(error).message);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadToken]);
+    if (error) toast.error(error.message);
+  }, [error]);
 
   const submit = async (values: BoardMemberFormValues) => {
     const payload = {
@@ -89,7 +70,7 @@ export function useBoardMembers() {
   };
 
   return {
-    members: filterMembers(members, search),
+    members: filterMembers(data ?? [], search),
     isLoading,
     search,
     setSearch,

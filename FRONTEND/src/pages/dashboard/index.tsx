@@ -19,11 +19,17 @@ export const AdminDashboard: React.FC = () => {
   return (
     <>
       <PageHeader
-        title={`Hola, ${user?.name.split(' ')[0] ?? 'bienvenido'}`}
+        title={`Hola, ${user?.firstName?.split(' ')[0] || 'bienvenido'}`}
         description="Resumen de los módulos que administras en CEIS HUB."
       />
 
-      {visibleCards.length === 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-36 rounded-2xl" />
+          ))}
+        </div>
+      ) : visibleCards.length === 0 ? (
         <Card className="text-center py-12">
           <p className="text-sm font-semibold text-fg">Tu cuenta aún no administra módulos</p>
           <p className="text-xs text-fg-muted mt-1.5 max-w-md mx-auto">
@@ -41,13 +47,9 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                   <ArrowRight className="w-4 h-4 text-fg-subtle" />
                 </div>
-                {isLoading ? (
-                  <Skeleton className="h-8 w-16 mb-1" />
-                ) : (
-                  <p className="text-3xl font-extrabold text-fg tabular-nums leading-none mb-1">
-                    {counts[card.key] ?? '—'}
-                  </p>
-                )}
+                <p className="text-3xl font-extrabold text-fg tabular-nums leading-none mb-1">
+                  {counts[card.key] ?? '—'}
+                </p>
                 <p className="text-sm font-semibold text-fg">{card.label}</p>
                 <p className="text-xs text-fg-muted mt-0.5">{card.hint}</p>
               </Card>

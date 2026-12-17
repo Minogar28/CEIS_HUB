@@ -1,11 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Configuración de Playwright para las pruebas E2E de CEIS HUB.
- * `npm run test:e2e` levanta el servidor de Vite automáticamente contra la
- * capa mock (VITE_USE_MOCKS=true), así las pruebas corren igual en un clon
- * nuevo del repo o en CI, sin depender de que exista un .env local.
+ * Pruebas E2E de CEIS HUB contra el backend real.
+ *
+ * `npm run test:e2e` levanta:
+ *  1. El backend en :8191 sobre una BD propia (<DB_NAME>_E2E), recreada en cada
+ *     arranque con migraciones, seeders y los datos demo (BACKEND/scripts/e2e.js).
+ *     Requiere PostgreSQL accesible con las credenciales de BACKEND/.env.
+ *  2. Vite en :5183 con el proxy /api apuntando a ese backend.
+ *
+ * Las cuentas demo (superadmin@, tutor.sidca@…) usan la contraseña Secreta123.
  */
+const BACKEND_PORT = 8191;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -19,15 +26,22 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  webServer: {
-    command: 'npm run dev -- --port 5183 --strictPort',
-    url: 'http://localhost:5183',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-    env: {
-      VITE_USE_MOCKS: 'true',
+  webServer: [
+    {
+      command: 'node ../BACKEND/scripts/e2e.js',
+      url: `http://localhost:${BACKEND_PORT}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 90_000,
+      env: { E2E_PORT: String(BACKEND_PORT) },
     },
-  },
+    {
+      command: 'npm run dev -- --port 5183 --strictPort',
+      url: 'http://localhost:5183',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+      env: { VITE_BACKEND_PORT: String(BACKEND_PORT) },
+    },
+  ],
 
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

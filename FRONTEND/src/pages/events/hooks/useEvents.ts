@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-import { MOCK_EVENTS } from '@/mocks/mockEventsData';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { loadAllEvents } from '@/helpers/publicContent';
+import { registerToEvent } from '@/services/event.service';
+import { ApiError } from '@/helpers/apiError';
 import type { AcademicEvent, EventType } from '@/types/events.types';
 import {
   eventRegistrationSchema,
@@ -50,18 +53,38 @@ export function useEvents() {
     });
   }, [registeringEvent, user, form]);
 
-  const filteredEvents = filterEvents(MOCK_EVENTS, activeTab, selectedType);
-  const openCount = MOCK_EVENTS.filter((e) => e.status === 'open').length;
+  const { data, isLoading, error, reload } = useAsyncResource(loadAllEvents, []);
+  const events = useMemo(() => data ?? [], [data]);
+  const filteredEvents = filterEvents(events, activeTab, selectedType);
+  const openCount = events.filter((e) => e.status === 'open').length;
 
   const submitRegistration = async (values: EventRegistrationFormValues) => {
-    // Si el honeypot viene lleno, simular éxito silencioso sin contactar a la API
-    if (!values.website) {
-      await new Promise((resolve) => setTimeout(resolve, 600));
+    if (!registeringEvent) return;
+    // Honeypot lleno: éxito aparente sin contactar a la API
+    if (values.website) {
+      setRegisteringEvent(null);
+      return;
     }
-    toast.success(
-      `¡Inscripción confirmada para "${registeringEvent?.title}"! Te hemos enviado un comprobante a ${values.email}`
-    );
-    setRegisteringEvent(null);
+    try {
+      await registerToEvent(registeringEvent.id, {
+        name: values.name,
+        email: values.email,
+        studentCode: values.studentCode,
+        semester: values.semester,
+      });
+      toast.success(`¡Inscripción confirmada para "${registeringEvent.title}"!`);
+      setRegisteringEvent(null);
+      reload(); // actualiza los cupos ocupados
+    } catch (err) {
+      const apiError = err instanceof ApiError ? err : null;
+      if (apiError?.fields) {
+        Object.entries(apiError.fields).forEach(([field, message]) => {
+          if (field in values) form.setError(field as keyof EventRegistrationFormValues, { message });
+        });
+      }
+      toast.error(apiError?.message ?? 'No se pudo completar la inscripción.');
+      if (apiError?.code === 'EVENT_FULL' || apiError?.code === 'EVENT_CLOSED') reload();
+    }
   };
 
   const startRegistration = (evt: AcademicEvent) => {
@@ -79,8 +102,11 @@ export function useEvents() {
     viewingDetailEvent,
     setViewingDetailEvent,
     filteredEvents,
+    isLoading,
+    error,
+    reload,
     openCount,
-    pastCount: MOCK_EVENTS.length - openCount,
+    pastCount: events.length - openCount,
     form,
     submitRegistration,
     startRegistration,

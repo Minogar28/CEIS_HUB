@@ -29,15 +29,25 @@ export const Register: React.FC = () => {
       <form onSubmit={handleSubmit(submit)} className="space-y-3.5" noValidate>
         <HoneypotField register={register} />
 
-        <Input
-          label="Nombre Completo"
-          type="text"
-          placeholder="Nombres y apellidos"
-          autoComplete="name"
-          leftIcon={<UserIcon className="w-4 h-4" />}
-          error={errors.name?.message}
-          {...register('name')}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <Input
+            label="Nombres"
+            type="text"
+            placeholder="Ana María"
+            autoComplete="given-name"
+            leftIcon={<UserIcon className="w-4 h-4" />}
+            error={errors.firstName?.message}
+            {...register('firstName')}
+          />
+          <Input
+            label="Apellidos"
+            type="text"
+            placeholder="Rodríguez Pérez"
+            autoComplete="family-name"
+            error={errors.lastName?.message}
+            {...register('lastName')}
+          />
+        </div>
 
         <Input
           label="Correo Institucional"

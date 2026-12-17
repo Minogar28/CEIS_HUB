@@ -1,4 +1,6 @@
 import React from 'react';
+import { CardGridState } from '@/components/ui/CardGridState';
+import { formatDate } from '@/helpers/utils';
 import { ArrowRight, Calendar, Clock, Newspaper, Search, Tag, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -17,6 +19,9 @@ export const News: React.FC = () => {
     activeArticle,
     setActiveArticle,
     filteredNews,
+    isLoading,
+    error,
+    reload,
     heroSlides,
     share,
     clearFilters,
@@ -95,64 +100,66 @@ export const News: React.FC = () => {
       </div>
 
       {/* Grid de Noticias */}
-      {filteredNews.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredNews.map((news) => (
-            <Card
-              key={news.id}
-              className="flex flex-col justify-between hover:border-ceis-primary/40 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group"
-              onClick={() => setActiveArticle(news)}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant="primary">{news.category}</Badge>
-                  <span className="text-[11px] text-fg-subtle flex items-center gap-1 font-medium">
-                    <Clock className="w-3 h-3" /> {news.readTime}
+      <CardGridState isLoading={isLoading} error={error} onRetry={reload}>
+        {filteredNews.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredNews.map((news) => (
+              <Card
+                key={news.id}
+                className="flex flex-col justify-between hover:border-ceis-primary/40 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group"
+                onClick={() => setActiveArticle(news)}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="primary">{news.category}</Badge>
+                    <span className="text-[11px] text-fg-subtle flex items-center gap-1 font-medium">
+                      <Clock className="w-3 h-3" /> {news.readTime}
+                    </span>
+                  </div>
+
+                  <h3 className="font-bold text-fg text-base group-hover:text-ceis-primary transition-colors leading-snug">
+                    {news.title}
+                  </h3>
+
+                  <p className="text-xs text-fg-muted leading-relaxed line-clamp-3">{news.excerpt}</p>
+
+                  {/* Tags */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {news.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1 text-[10px] text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md"
+                      >
+                        <Tag className="w-2.5 h-2.5 text-fg-subtle" /> {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs text-fg-subtle">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5" /> {formatDate(news.publishedAt)}
+                  </span>
+                  <span className="font-semibold text-ceis-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    Leer más <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
-
-                <h3 className="font-bold text-fg text-base group-hover:text-ceis-primary transition-colors leading-snug">
-                  {news.title}
-                </h3>
-
-                <p className="text-xs text-fg-muted leading-relaxed line-clamp-3">{news.excerpt}</p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {news.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 text-[10px] text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md"
-                    >
-                      <Tag className="w-2.5 h-2.5 text-fg-subtle" /> {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs text-fg-subtle">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" /> {news.date}
-                </span>
-                <span className="font-semibold text-ceis-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  Leer más <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
-          <Newspaper className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
-          <h3 className="font-bold text-fg text-base">No se encontraron comunicados</h3>
-          <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto">
-            No hay noticias que coincidan con los filtros seleccionados o el término de búsqueda.
-          </p>
-          <Button variant="outline" size="sm" onClick={clearFilters} className="mt-4">
-            Limpiar Filtros
-          </Button>
-        </div>
-      )}
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
+            <Newspaper className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
+            <h3 className="font-bold text-fg text-base">No se encontraron comunicados</h3>
+            <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto">
+              No hay noticias que coincidan con los filtros seleccionados o el término de búsqueda.
+            </p>
+            <Button variant="outline" size="sm" onClick={clearFilters} className="mt-4">
+              Limpiar Filtros
+            </Button>
+          </div>
+        )}
+      </CardGridState>
 
       {/* Modal de Lectura Completa */}
       {activeArticle && (

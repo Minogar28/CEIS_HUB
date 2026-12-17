@@ -1,12 +1,22 @@
 import { useMemo } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { newsToHeroSlide, type HeroSlide } from '@/components/ui/HeroCarousel';
-import { MOCK_NEWS } from '@/mocks/mockNewsData';
+import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { listNews } from '@/services/news.service';
+import { listEvents } from '@/services/event.service';
 import { ROUTES } from '@/routes/routes';
 
-/** Slides del hero (bienvenida + noticias destacadas) y noticias recientes. */
+const loadHome = () =>
+  Promise.all([
+    listNews({ limit: 3 }).then((r) => r.data),
+    listEvents({ tab: 'upcoming', limit: 2, sortBy: 'startDate', sortDir: 'asc' }).then((r) => r.data),
+  ]);
+
+/** Slides del hero (bienvenida + noticias destacadas), próximos eventos y noticias recientes. */
 export function useHome() {
-  const recentNews = MOCK_NEWS.slice(0, 2);
+  const { data } = useAsyncResource(loadHome, []);
+  const news = useMemo(() => data?.[0] ?? [], [data]);
+  const upcomingEvents = data?.[1] ?? [];
 
   const heroSlides = useMemo<HeroSlide[]>(() => {
     const welcomeSlide: HeroSlide = {
@@ -32,7 +42,7 @@ export function useHome() {
       ],
     };
 
-    const newsSlides = MOCK_NEWS.slice(0, 3).map((article) =>
+    const newsSlides = news.map((article) =>
       newsToHeroSlide(
         article,
         {
@@ -46,7 +56,7 @@ export function useHome() {
     );
 
     return [welcomeSlide, ...newsSlides];
-  }, []);
+  }, [news]);
 
-  return { heroSlides, recentNews };
+  return { heroSlides, recentNews: news.slice(0, 2), upcomingEvents };
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatDate, formatDateRange } from '@/helpers/utils';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -15,10 +16,10 @@ import { Badge } from '@/components/ui/Badge';
 import { HeroCarousel } from '@/components/ui/HeroCarousel';
 import { ROUTES } from '@/routes/routes';
 import { useHome } from './hooks/useHome';
-import { QUICK_LINKS, UPCOMING_EVENTS } from './helpers/home';
+import { QUICK_LINKS } from './helpers/home';
 
 export const Home: React.FC = () => {
-  const { heroSlides, recentNews } = useHome();
+  const { heroSlides, recentNews, upcomingEvents } = useHome();
 
   return (
     <div className="space-y-16 py-8 sm:py-12">
@@ -86,17 +87,20 @@ export const Home: React.FC = () => {
             </div>
 
             <div className="space-y-3.5">
-              {UPCOMING_EVENTS.map((evt) => (
-                <Card key={evt.title} className="p-5 hover:border-ceis-primary/40">
+              {upcomingEvents.length === 0 && (
+                <p className="text-xs text-fg-muted">No hay eventos con inscripciones abiertas.</p>
+              )}
+              {upcomingEvents.map((evt) => (
+                <Card key={evt.id} className="p-5 hover:border-ceis-primary/40">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <Badge variant="primary" className="mb-2">
-                        {evt.category}
+                        {evt.type}
                       </Badge>
                       <h3 className="font-bold text-fg text-sm sm:text-base">{evt.title}</h3>
                       <p className="text-xs text-fg-muted mt-1">{evt.description}</p>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-fg-subtle mt-3 font-medium">
-                        <span>📅 {evt.date}</span>
+                        <span>📅 {formatDateRange(evt.startDate, evt.endDate)}</span>
                         <span>📍 {evt.location}</span>
                       </div>
                     </div>
@@ -130,7 +134,7 @@ export const Home: React.FC = () => {
                   <h3 className="font-bold text-fg text-sm sm:text-base">{news.title}</h3>
                   <p className="text-xs text-fg-muted mt-1">{news.excerpt}</p>
                   <div className="text-[11px] text-fg-subtle mt-3 font-medium">
-                    <span>Publicado el {news.date}</span>
+                    <span>Publicado el {formatDate(news.publishedAt)}</span>
                   </div>
                 </Card>
               ))}

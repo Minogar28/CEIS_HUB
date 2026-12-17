@@ -57,6 +57,10 @@ export const PERMISSIONS = {
   EVENTS_UPDATE: 'events.update',
   EVENTS_DELETE: 'events.delete',
 
+  // Bandeja de mensajes del formulario de contacto
+  CONTACT_READ: 'contact.read',
+  CONTACT_UPDATE: 'contact.update',
+
   // Configuración general de la plataforma
   SETTINGS_READ: 'settings.read',
   SETTINGS_UPDATE: 'settings.update',
@@ -156,6 +160,15 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
       { key: PERMISSIONS.EVENTS_CREATE, label: 'Crear', description: 'Programar eventos' },
       { key: PERMISSIONS.EVENTS_UPDATE, label: 'Editar', description: 'Modificar eventos existentes' },
       { key: PERMISSIONS.EVENTS_DELETE, label: 'Eliminar', description: 'Cancelar eventos' },
+    ],
+  },
+  {
+    module: 'contact',
+    label: 'Contacto',
+    description: 'Mensajes recibidos desde el formulario público',
+    permissions: [
+      { key: PERMISSIONS.CONTACT_READ, label: 'Ver', description: 'Leer los mensajes de contacto' },
+      { key: PERMISSIONS.CONTACT_UPDATE, label: 'Gestionar', description: 'Marcar como leídos o archivar' },
     ],
   },
   {

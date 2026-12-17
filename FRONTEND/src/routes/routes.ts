@@ -27,6 +27,9 @@ export const ROUTES = {
   adminUsers: '/admin/seguridad/usuarios',
   adminRoles: '/admin/seguridad/roles',
   adminCeisBoard: '/admin/ceis/mesa-directiva',
+  adminNews: '/admin/noticias',
+  adminEvents: '/admin/eventos',
+  adminContact: '/admin/contacto',
   adminSettings: '/admin/configuracion',
 
   // Errores

@@ -6,8 +6,6 @@ import type {
   UploadPayload,
 } from '@/types/documents.types';
 import { request, requestBlob, upload } from './http';
-import { withMock } from './mockGate';
-import { documentsMock } from '@/mocks/handlers/documents';
 
 /**
  * Gestión documental.
@@ -20,39 +18,26 @@ import { documentsMock } from '@/mocks/handlers/documents';
 
 /** GET /api/documents?parentId= — parentId ausente o vacío = raíz. */
 export function listFolder(parentId: string | null = null): Promise<FolderListing> {
-  return withMock(
-    () =>
-      request<FolderListing>({
+  return request<FolderListing>({
         method: 'GET',
         url: '/documents',
         params: parentId ? { parentId } : undefined,
-      }),
-    () => documentsMock.listFolder(parentId)
-  );
+      });
 }
 
 /** GET /api/documents/search?q= — recorre todo el árbol, no solo la carpeta actual. */
 export function searchDocuments(query: string): Promise<DriveItem[]> {
-  return withMock(
-    () => request<DriveItem[]>({ method: 'GET', url: '/documents/search', params: { q: query } }),
-    () => documentsMock.search(query)
-  );
+  return request<DriveItem[]>({ method: 'GET', url: '/documents/search', params: { q: query } });
 }
 
 /** GET /api/documents/:id */
 export function getDocument(id: string): Promise<DriveItem> {
-  return withMock(
-    () => request<DriveItem>({ method: 'GET', url: `/documents/${id}` }),
-    () => documentsMock.get(id)
-  );
+  return request<DriveItem>({ method: 'GET', url: `/documents/${id}` });
 }
 
 /** POST /api/documents/folders — requiere documents.upload */
 export function createFolder(payload: CreateFolderPayload): Promise<DriveItem> {
-  return withMock(
-    () => request<DriveItem>({ method: 'POST', url: '/documents/folders', data: payload }),
-    () => documentsMock.createFolder(payload)
-  );
+  return request<DriveItem>({ method: 'POST', url: '/documents/folders', data: payload });
 }
 
 /**
@@ -64,34 +49,23 @@ export async function uploadDocument(
   payload: UploadPayload,
   onProgress?: (percent: number) => void
 ): Promise<DriveItem> {
-  return withMock(
-    async () => {
-      const form = new FormData();
-      form.append('file', payload.file);
-      if (payload.parentId) form.append('parentId', payload.parentId);
-      if (payload.category) form.append('category', payload.category);
-      if (payload.description) form.append('description', payload.description);
+  const form = new FormData();
+  form.append('file', payload.file);
+  if (payload.parentId) form.append('parentId', payload.parentId);
+  if (payload.category) form.append('category', payload.category);
+  if (payload.description) form.append('description', payload.description);
 
-      return upload<DriveItem>('/documents/upload', form, onProgress);
-    },
-    () => documentsMock.upload(payload, onProgress)
-  );
+  return upload<DriveItem>('/documents/upload', form, onProgress);
 }
 
 /** PATCH /api/documents/:id — renombrar, recategorizar o mover. Requiere documents.update */
 export function updateDocument(id: string, payload: UpdateDriveItemPayload): Promise<DriveItem> {
-  return withMock(
-    () => request<DriveItem>({ method: 'PATCH', url: `/documents/${id}`, data: payload }),
-    () => documentsMock.update(id, payload)
-  );
+  return request<DriveItem>({ method: 'PATCH', url: `/documents/${id}`, data: payload });
 }
 
 /** DELETE /api/documents/:id — requiere documents.delete. Las carpetas se borran en cascada. */
 export function deleteDocument(id: string): Promise<void> {
-  return withMock(
-    () => request<void>({ method: 'DELETE', url: `/documents/${id}` }),
-    () => documentsMock.remove(id)
-  );
+  return request<void>({ method: 'DELETE', url: `/documents/${id}` });
 }
 
 /**
@@ -103,22 +77,11 @@ export function deleteDocument(id: string): Promise<void> {
  * `previewUrl` del item, que el backend firma con vencimiento corto.
  */
 export async function downloadDocument(item: DriveItem): Promise<void> {
-  const blob = await withMock(
-    async () => {
-      return requestBlob({
-        method: 'GET',
-        url: `/documents/${item.id}/download`,
-        timeout: 120000,
-      });
-    },
-    async () => {
-      // Sin backend no hay binario real: se entrega un marcador de posición
-      return new Blob(
-        [`Archivo simulado: ${item.name}\n\nLa descarga real llegará con el backend.`],
-        { type: 'text/plain' }
-      );
-    }
-  );
+  const blob = await requestBlob({
+    method: 'GET',
+    url: `/documents/${item.id}/download`,
+    timeout: 120000,
+  });
 
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');

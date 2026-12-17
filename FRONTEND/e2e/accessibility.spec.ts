@@ -16,7 +16,7 @@ test.describe('Accesibilidad — skip-to-content', () => {
 
   test('el panel administrativo también expone #main-content y skip-link', async ({ page }) => {
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'superadmin@unicartagena.edu.co');
+    await page.fill('input[name="email"]', 'superadmin@unicartagena.edu.co');
     await page.fill('input[type="password"]', 'Secreta123');
     await page.click('button[type="submit"]');
     await page.waitForURL((url) => !url.pathname.includes('/login'));

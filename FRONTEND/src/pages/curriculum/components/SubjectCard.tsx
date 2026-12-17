@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, Lock, Unlock } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { AREA_FILTERS } from '@/mocks/curriculumData';
+import { AREA_FILTERS } from '@/data/curriculum';
 import type { Subject } from '@/types/curriculum.types';
 
 interface SubjectCardProps {

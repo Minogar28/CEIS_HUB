@@ -1,4 +1,4 @@
-import { SUBJECTS_DATA } from '@/mocks/curriculumData';
+import { SUBJECTS_DATA } from '@/data/curriculum';
 import type { KnowledgeArea, Subject } from '@/types/curriculum.types';
 
 export const PASSED_SUBJECTS_KEY = 'ceis_passed_subjects';

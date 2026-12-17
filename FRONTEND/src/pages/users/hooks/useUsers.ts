@@ -33,10 +33,10 @@ export function useUsers() {
   const submit = async (values: UserFormValues) => {
     if (editing) {
       await updateUser(editing.id, values);
-      toast.success(`Usuario "${values.name}" actualizado`);
+      toast.success(`Usuario "${values.firstName} ${values.lastName}" actualizado`);
     } else {
-      await createUser({ ...values, roleIds: values.roleIds });
-      toast.success(`Usuario "${values.name}" creado`);
+      await createUser(values);
+      toast.success(`Usuario "${values.firstName} ${values.lastName}" creado`);
     }
     closeForm();
     list.refresh();

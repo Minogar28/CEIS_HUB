@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function loginAsSuperadmin(page: import('@playwright/test').Page) {
   await page.goto('/login');
-  await page.fill('input[type="email"]', 'superadmin@unicartagena.edu.co');
+  await page.fill('input[name="email"]', 'superadmin@unicartagena.edu.co');
   await page.fill('input[type="password"]', 'Secreta123');
   await page.click('button[type="submit"]');
   await page.waitForURL((url) => !url.pathname.includes('/login'));

@@ -17,13 +17,22 @@ import {
 } from 'lucide-react';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-import { normalizeSearchText, cn } from '@/helpers/utils';
+import { normalizeSearchText, cn, formatDate, formatDateRange } from '@/helpers/utils';
 import { ROUTES, buildPath } from '@/routes/routes';
 import { listSeedbeds } from '@/services/seedbed.service';
-import { MOCK_NEWS } from '@/mocks/mockNewsData';
-import { MOCK_EVENTS } from '@/mocks/mockEventsData';
-import { SUBJECTS_DATA } from '@/mocks/curriculumData';
+import { loadAllEvents, loadAllNews } from '@/helpers/publicContent';
+import { SUBJECTS_DATA } from '@/data/curriculum';
 import type { Seedbed } from '@/types/seedbeds.types';
+import type { NewsArticle } from '@/types/news.types';
+import type { AcademicEvent } from '@/types/events.types';
+
+interface PaletteData {
+  seedbeds: Seedbed[];
+  news: NewsArticle[];
+  events: AcademicEvent[];
+}
+
+const EMPTY_DATA: PaletteData = { seedbeds: [], news: [], events: [] };
 
 export type SearchCategory = 'navigation' | 'seedbed' | 'curriculum' | 'news' | 'event';
 
@@ -125,25 +134,29 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [seedbeds, setSeedbeds] = useState<Seedbed[]>([]);
+  const [data, setData] = useState<PaletteData | null>(null);
+  const { seedbeds, news, events } = data ?? EMPTY_DATA;
 
   useBodyScrollLock(open);
   useEscapeKey(onClose, open);
 
-  // Cargar semilleros a través del servicio oficial (cumpliendo con mockGate)
+  // Contenido buscable: se carga la primera vez que se abre la paleta.
+  // Cada fuente falla por separado para que una caída no vacíe las demás.
   useEffect(() => {
+    if (!open || data) return;
     let mounted = true;
-    if (open && seedbeds.length === 0) {
-      listSeedbeds({ limit: 100 })
-        .then((res) => {
-          if (mounted) setSeedbeds(res.data);
-        })
-        .catch(() => {});
-    }
+    const safe = <T,>(promise: Promise<T[]>) => promise.catch(() => [] as T[]);
+    Promise.all([
+      safe(listSeedbeds({ limit: 100 }).then((r) => r.data)),
+      safe(loadAllNews()),
+      safe(loadAllEvents()),
+    ]).then(([seedbedList, newsList, eventList]) => {
+      if (mounted) setData({ seedbeds: seedbedList, news: newsList, events: eventList });
+    });
     return () => {
       mounted = false;
     };
-  }, [open, seedbeds.length]);
+  }, [open, data]);
 
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
@@ -200,7 +213,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       }));
 
     // 3. Noticias
-    const newsMatches: SearchResultItem[] = MOCK_NEWS.filter(
+    const newsMatches: SearchResultItem[] = news.filter(
       (n) =>
         normalizeSearchText(n.title).includes(normQuery) ||
         normalizeSearchText(n.excerpt).includes(normQuery) ||
@@ -213,13 +226,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         category: 'news',
         categoryLabel: 'Noticias',
         title: n.title,
-        subtitle: `${n.category} · ${n.date}`,
+        subtitle: `${n.category} · ${formatDate(n.publishedAt)}`,
         path: ROUTES.news,
         icon: <Newspaper className="w-4 h-4 text-ceis-accent" />,
       }));
 
     // 4. Eventos
-    const eventMatches: SearchResultItem[] = MOCK_EVENTS.filter(
+    const eventMatches: SearchResultItem[] = events.filter(
       (e) =>
         normalizeSearchText(e.title).includes(normQuery) ||
         normalizeSearchText(e.description).includes(normQuery) ||
@@ -233,7 +246,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         category: 'event',
         categoryLabel: 'Eventos',
         title: e.title,
-        subtitle: `${e.type} · ${e.date} (${e.isVirtual ? 'Virtual' : 'Presencial'})`,
+        subtitle: `${e.type} · ${formatDateRange(e.startDate, e.endDate)} (${e.isVirtual ? 'Virtual' : 'Presencial'})`,
         path: ROUTES.events,
         icon: <Calendar className="w-4 h-4 text-amber-500" />,
       }));
@@ -264,7 +277,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       ...newsMatches,
       ...eventMatches,
     ];
-  }, [query, seedbeds]);
+  }, [query, seedbeds, news, events]);
 
   const activeIndex =
     filteredResults.length > 0

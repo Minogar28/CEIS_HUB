@@ -6,8 +6,6 @@ import type {
   User,
 } from '@/types/auth.types';
 import { request, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './http';
-import { USE_MOCKS, withMock } from './mockGate';
-import { authMock } from '@/mocks/handlers/auth';
 
 function persistSession(response: AuthResponse): AuthResponse {
   try {
@@ -21,19 +19,13 @@ function persistSession(response: AuthResponse): AuthResponse {
 
 /** POST /api/auth/login */
 export async function loginUser(credentials: LoginCredentials): Promise<AuthResponse> {
-  const response = await withMock(
-    () => request<AuthResponse>({ method: 'POST', url: '/auth/login', data: credentials }),
-    () => authMock.login(credentials)
-  );
+  const response = await request<AuthResponse>({ method: 'POST', url: '/auth/login', data: credentials });
   return persistSession(response);
 }
 
 /** POST /api/auth/register */
 export async function registerUser(data: RegisterData): Promise<AuthResponse> {
-  const response = await withMock(
-    () => request<AuthResponse>({ method: 'POST', url: '/auth/register', data }),
-    () => authMock.register(data)
-  );
+  const response = await request<AuthResponse>({ method: 'POST', url: '/auth/register', data });
   return persistSession(response);
 }
 
@@ -42,10 +34,7 @@ export async function registerUser(data: RegisterData): Promise<AuthResponse> {
  * Se llama al arrancar la app: los permisos guardados en localStorage pueden estar obsoletos.
  */
 export async function fetchCurrentUser(): Promise<User> {
-  const user = await withMock(
-    () => request<User>({ method: 'GET', url: '/auth/me' }),
-    () => authMock.me()
-  );
+  const user = await request<User>({ method: 'GET', url: '/auth/me' });
   try {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
   } catch {
@@ -56,18 +45,12 @@ export async function fetchCurrentUser(): Promise<User> {
 
 /** POST /api/auth/forgot-password */
 export async function requestPasswordReset(email: string): Promise<{ message: string }> {
-  return withMock(
-    () => request<{ message: string }>({ method: 'POST', url: '/auth/forgot-password', data: { email } }),
-    () => authMock.requestPasswordReset(email)
-  );
+  return request<{ message: string }>({ method: 'POST', url: '/auth/forgot-password', data: { email } });
 }
 
 /** POST /api/auth/reset-password */
 export async function resetPassword(payload: ResetPasswordPayload): Promise<{ message: string }> {
-  return withMock(
-    () => request<{ message: string }>({ method: 'POST', url: '/auth/reset-password', data: payload }),
-    () => authMock.resetPassword(payload)
-  );
+  return request<{ message: string }>({ method: 'POST', url: '/auth/reset-password', data: payload });
 }
 
 export function logoutUser(): void {
@@ -77,7 +60,6 @@ export function logoutUser(): void {
   } catch {
     /* sin persistencia */
   }
-  if (USE_MOCKS) authMock.logout();
 }
 
 /** Usuario cacheado, solo para pintar la UI antes de que responda /auth/me. */

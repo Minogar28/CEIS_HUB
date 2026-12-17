@@ -24,7 +24,8 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
     page,
   }) => {
     await page.goto('/registro');
-    await page.fill('#nombre-completo', 'Bot Automatizado');
+    await page.fill('#nombres', 'Bot');
+    await page.fill('#apellidos', 'Automatizado');
     await page.fill('#correo-institucional', 'bot@unicartagena.edu.co');
     await page.fill('#codigo-estudiantil', '0222019999');
     await page.fill('#contrasena', 'Secreta123');
@@ -65,7 +66,7 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
   test('Inscripción a eventos: honeypot presente', async ({ page }) => {
     await page.goto('/eventos');
     const firstEvent = page.getByRole('button', { name: 'Inscribirme', exact: true }).first();
-    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en el mock actual');
+    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en los datos demo');
     await firstEvent.click();
     await expect(page.locator('#website')).toHaveCount(1);
   });
@@ -86,7 +87,7 @@ test.describe('Validación de formularios (Zod + correo institucional)', () => {
   test('Inscripción a eventos exige correo institucional', async ({ page }) => {
     await page.goto('/eventos');
     const firstEvent = page.getByRole('button', { name: 'Inscribirme', exact: true }).first();
-    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en el mock actual');
+    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en los datos demo');
     await firstEvent.click();
     await page.fill('input[placeholder*="Manuel Francisco"]', 'Estudiante Prueba');
     await page.fill('input[placeholder*="usuario@unicartagena"]', 'externo@gmail.com');

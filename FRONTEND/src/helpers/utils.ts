@@ -34,10 +34,32 @@ export function formatBytes(bytes: number): string {
   return `${i === 0 ? value : value.toFixed(1)} ${units[i]}`;
 }
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Convierte 'AAAA-MM-DD' o un ISO completo en Date. Las fechas sin hora se leen en
+ * hora local: `new Date('2026-08-28')` sería medianoche UTC, es decir el 27 en Colombia.
+ */
+export function parseDate(value: string): Date {
+  const m = DATE_ONLY.exec(value);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+}
+
 /** Fecha ISO a formato local es-CO: "15 de enero de 2026". */
-export function formatDate(iso?: string): string {
+export function formatDate(iso?: string | null): string {
   if (!iso) return '-';
-  const date = new Date(iso);
+  const date = parseDate(iso);
   if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Rango de fechas de un evento: "15 – 19 de septiembre de 2026" o una sola fecha. */
+export function formatDateRange(start: string, end?: string | null): string {
+  if (!end || end === start) return formatDate(start);
+  const a = parseDate(start);
+  const b = parseDate(end);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return `${a.getDate()} – ${formatDate(end)}`;
+  }
+  return `${formatDate(start)} – ${formatDate(end)}`;
 }

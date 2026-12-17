@@ -1,21 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { loginAs, seedbedId } from './helpers';
 
 /**
  * Cubre la autorización por propiedad de recurso de src/lib/seedbedPolicy.ts:
  * un docente tutor administra SOLO el semillero donde figura como tutor, nunca
  * los ajenos, aunque cambie el id en la URL a mano.
  *
- * Cuentas de prueba (ver src/mocks/seed.ts): tutor.sidca@ tutora sem_sidca,
- * tutor.gia@ tutora sem_gia. Ninguna de las dos tiene seedbeds.update global.
+ * Cuentas demo (BACKEND/scripts/demo-data.json): tutor.sidca@ tutora SIDCA,
+ * tutor.gia@ tutora GIA. Ninguna de las dos tiene seedbeds.update global.
  */
-
-async function loginAs(page: import('@playwright/test').Page, email: string) {
-  await page.goto('/login');
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', 'Secreta123');
-  await page.click('button[type="submit"]');
-  await page.waitForURL((url) => !url.pathname.includes('/login'));
-}
 
 test.describe('Autorización por propiedad de recurso — tutores de semillero', () => {
   test('un tutor solo ve el botón Editar habilitado en su propio semillero', async ({ page }) => {
@@ -34,15 +27,15 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
     page,
   }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
-    // sem_gia es tutorado por otra cuenta (tutor.gia@), no por esta sesión
-    await page.goto('/admin/semilleros/sem_gia/editar');
+    // GIA es tutorado por otra cuenta (tutor.gia@), no por esta sesión
+    await page.goto(`/admin/semilleros/${await seedbedId(page, 'gia')}/editar`);
     await page.waitForURL('**/403');
     await expect(page.getByText('Acceso restringido')).toBeVisible();
   });
 
   test('un tutor puede entrar y editar su propio semillero', async ({ page }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
-    await page.goto('/admin/semilleros/sem_sidca/editar');
+    await page.goto(`/admin/semilleros/${await seedbedId(page, 'sidca')}/editar`);
     await expect(page.getByRole('heading', { name: 'Editar semillero' })).toBeVisible();
     // No debe caer en /403
     await expect(page).not.toHaveURL(/\/403/);
@@ -52,7 +45,7 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
     page,
   }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
-    await page.goto('/admin/semilleros/sem_sidca/editar');
+    await page.goto(`/admin/semilleros/${await seedbedId(page, 'sidca')}/editar`);
     await expect(page.getByText('Ing. Jorge Salgado')).toBeVisible();
     // Sin permiso global: no hay buscador para añadir/quitar tutores
     await expect(
@@ -64,7 +57,7 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
     page,
   }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
-    await page.goto('/admin/semilleros/sem_sidca/editar');
+    await page.goto(`/admin/semilleros/${await seedbedId(page, 'sidca')}/editar`);
 
     // Integrante
     await page.fill('input[placeholder="Nombre completo"]', 'Estudiante E2E');
@@ -84,7 +77,7 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
     await projectDialog.getByRole('button', { name: 'Crear proyecto' }).click();
     await expect(page.getByText('Proyecto E2E', { exact: true })).toBeVisible();
 
-    // Persistencia tras recargar (mock en localStorage)
+    // Persistencia tras recargar (quedó guardado en el backend)
     await page.reload();
     await expect(page.getByText('Estudiante E2E', { exact: true })).toBeVisible();
     await expect(page.getByText('Proyecto E2E', { exact: true })).toBeVisible();
@@ -94,9 +87,9 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
     await page.goto('/admin/semilleros/postulaciones');
     await page.getByRole('combobox').last().selectOption('all');
-    // La única postulación semilla de sem_sidca es la de Ana Rodríguez
+    // La única postulación demo de SIDCA es la de Ana Rodríguez
     await expect(page.getByText('Ana Rodríguez')).toBeVisible();
-    // La de sem_gia (Carlos Pérez) no debe aparecer para este tutor
+    // La de GIA (Carlos Pérez) no debe aparecer para este tutor
     await expect(page.getByText('Carlos Pérez')).toHaveCount(0);
   });
 

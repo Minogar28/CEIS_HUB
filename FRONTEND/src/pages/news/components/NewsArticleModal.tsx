@@ -1,4 +1,5 @@
 import { ExternalLink, Share2, X } from 'lucide-react';
+import { formatDate } from '@/helpers/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import type { NewsArticle } from '@/types/news.types';
@@ -23,7 +24,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
           <Badge variant="primary">{article.category}</Badge>
           <h2 className="text-lg sm:text-xl font-bold text-fg leading-snug">{article.title}</h2>
           <div className="flex flex-wrap items-center gap-3 text-xs text-fg-subtle">
-            <span>📅 {article.date}</span>
+            <span>📅 {formatDate(article.publishedAt)}</span>
             <span>⏱️ {article.readTime} de lectura</span>
             <span>
               ✍️ {article.author.name} ({article.author.role})

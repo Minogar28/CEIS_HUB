@@ -9,6 +9,8 @@ export interface BoardMember {
   githubUrl?: string;
   linkedinUrl?: string;
   isExecutive?: boolean;
+  /** Posición en el organigrama (menor = primero). */
+  order: number;
 }
 
 export interface Committee {

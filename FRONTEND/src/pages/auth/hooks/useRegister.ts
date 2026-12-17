@@ -17,7 +17,8 @@ export function useRegister() {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: '',
+      firstName: '',
+      lastName: '',
       email: '',
       studentCode: '',
       semester: 1,
@@ -37,7 +38,8 @@ export function useRegister() {
 
     try {
       await registerUser({
-        name: values.name,
+        firstName: values.firstName,
+        lastName: values.lastName,
         email: values.email,
         studentCode: values.studentCode,
         semester: values.semester,

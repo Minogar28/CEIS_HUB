@@ -8,6 +8,10 @@ export type UserRole = string;
 
 export interface User {
   id: string;
+  username?: string;
+  firstName: string;
+  lastName: string;
+  /** Nombre completo derivado por el backend. */
   name: string;
   email: string;
   studentCode?: string;
@@ -34,7 +38,8 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   studentCode: string;
   semester: number;

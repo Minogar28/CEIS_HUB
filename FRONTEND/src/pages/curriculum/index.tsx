@@ -3,7 +3,7 @@ import { BookOpen, GraduationCap, RotateCcw, Search, Sparkles, X } from 'lucide-
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
-import { AREA_FILTERS, TOTAL_PROGRAM_CREDITS } from '@/mocks/curriculumData';
+import { AREA_FILTERS, TOTAL_PROGRAM_CREDITS } from '@/data/curriculum';
 import { useCurriculum } from './hooks/useCurriculum';
 import { SEMESTERS } from './helpers/curriculum';
 import { SemesterSection } from './components/SemesterSection';

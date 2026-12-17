@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, FlaskConical, Pause, Play, Sparkles } from 'lucide-react';
-import { cn } from '@/helpers/utils';
+import { cn, formatDate } from '@/helpers/utils';
 import { useCarousel } from '@/hooks/useCarousel';
 import type { NewsArticle } from '@/types/news.types';
 import { Button } from './Button';
@@ -261,7 +261,7 @@ export function newsToHeroSlide(
     id: article.id,
     eyebrow,
     badge: article.category,
-    meta: `Publicado el ${article.date} · ${article.readTime} de lectura`,
+    meta: `Publicado el ${formatDate(article.publishedAt)} · ${article.readTime} de lectura`,
     title: article.title,
     description: article.excerpt,
     ctas: [cta],

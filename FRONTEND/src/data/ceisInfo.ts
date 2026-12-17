@@ -1,10 +1,8 @@
 import type { Committee, CouncilDocument, Directorate } from '@/types/ceis.types';
 
-// NOTA: los integrantes de la Mesa Directiva (antes BOARD_MEMBERS aquí) ahora se
-// gestionan como un recurso editable desde el panel admin — ver
-// src/mocks/seed.ts (seedBoardMembers), src/mocks/handlers/ceis.ts y
-// src/services/ceisService.ts. src/pages/public/AboutCeis.tsx los consume vía
-// listBoardMembers() en lugar de un array estático.
+// Contenido institucional estático (no editable desde el panel).
+// Los integrantes de la Mesa Directiva sí son un recurso del backend:
+// ver src/services/ceis.service.ts (GET /api/ceis/board-members).
 
 export const DIRECTORATES: Directorate[] = [
   {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { CardGridState } from '@/components/ui/CardGridState';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { useEvents } from './hooks/useEvents';
 import { EVENT_TYPES } from './helpers/events';
@@ -17,6 +18,9 @@ export const Events: React.FC = () => {
     viewingDetailEvent,
     setViewingDetailEvent,
     filteredEvents,
+    isLoading,
+    error,
+    reload,
     openCount,
     pastCount,
     form,
@@ -89,26 +93,28 @@ export const Events: React.FC = () => {
       </div>
 
       {/* Event Cards Grid */}
-      {filteredEvents.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((evt) => (
-            <EventCard
-              key={evt.id}
-              event={evt}
-              onViewDetails={setViewingDetailEvent}
-              onRegister={setRegisteringEvent}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
-          <CalendarIcon className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
-          <h3 className="font-bold text-fg text-base">No hay eventos en esta categoría</h3>
-          <p className="text-xs text-fg-muted mt-1">
-            Pronto anunciaremos nuevas fechas y actividades académicas.
-          </p>
-        </div>
-      )}
+      <CardGridState isLoading={isLoading} error={error} onRetry={reload}>
+        {filteredEvents.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredEvents.map((evt) => (
+              <EventCard
+                key={evt.id}
+                event={evt}
+                onViewDetails={setViewingDetailEvent}
+                onRegister={setRegisteringEvent}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
+            <CalendarIcon className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
+            <h3 className="font-bold text-fg text-base">No hay eventos en esta categoría</h3>
+            <p className="text-xs text-fg-muted mt-1">
+              Pronto anunciaremos nuevas fechas y actividades académicas.
+            </p>
+          </div>
+        )}
+      </CardGridState>
 
       {/* Modal de Detalle de Evento */}
       {viewingDetailEvent && (

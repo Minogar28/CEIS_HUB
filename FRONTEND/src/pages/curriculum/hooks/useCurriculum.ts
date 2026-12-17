@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { SUBJECTS_DATA, TOTAL_PROGRAM_CREDITS } from '@/mocks/curriculumData';
+import { SUBJECTS_DATA, TOTAL_PROGRAM_CREDITS } from '@/data/curriculum';
 import type { KnowledgeArea, Subject } from '@/types/curriculum.types';
 import {
   clearPassedSubjects,
