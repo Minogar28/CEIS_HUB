@@ -15,7 +15,7 @@ module.exports = async () => {
 
   const sequelize = require('../src/Database/postgres/sequelize');
   await sequelize.query(`
-    DROP SCHEMA IF EXISTS contenido, documental, semilleros, institucional, auditoria, seguridad CASCADE;
+    DROP SCHEMA IF EXISTS academico, contenido, documental, semilleros, institucional, auditoria, seguridad CASCADE;
     DROP TABLE IF EXISTS public.migraciones, public.seeders;
   `);
   const { migrator, seeder } = require('../src/Database/migrator');
