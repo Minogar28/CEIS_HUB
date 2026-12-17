@@ -5,7 +5,7 @@ import type {
   UpdateDriveItemPayload,
   UploadPayload,
 } from '@/types/documents.types';
-import { request, requestBlob, upload } from './http';
+import { request, requestBlob, saveBlob, upload } from './http';
 
 /**
  * Gestión documental.
@@ -83,12 +83,5 @@ export async function downloadDocument(item: DriveItem): Promise<void> {
     timeout: 120000,
   });
 
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = item.name;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+  saveBlob(blob, item.name);
 }

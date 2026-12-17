@@ -4,6 +4,7 @@ import {
   CalendarDays,
   FileText,
   FlaskConical,
+  GraduationCap,
   Inbox,
   Landmark,
   LayoutDashboard,
@@ -104,6 +105,8 @@ const CeisBoard = lazy(() => import('@/pages/ceis'));
 const NewsAdmin = lazy(() => import('@/pages/news/admin/NewsAdmin'));
 const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
 const ContactInbox = lazy(() => import('@/pages/contact'));
+const CurriculaAdmin = lazy(() => import('@/pages/curricula'));
+const CurriculumEditor = lazy(() => import('@/pages/curricula/Editor'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
 
 export const ADMIN_ROUTES: GuardedRouteDef[] = [
@@ -179,6 +182,17 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     page: CeisBoard,
     permission: PERMISSIONS.CEIS_MEMBERS_READ,
     menu: { section: 'Institucional', label: 'Mesa Directiva', icon: Landmark },
+  },
+  {
+    path: ROUTES.adminCurricula,
+    page: CurriculaAdmin,
+    anyPermission: [PERMISSIONS.CURRICULA_CREATE, PERMISSIONS.CURRICULA_UPDATE, PERMISSIONS.CURRICULA_DELETE],
+    menu: { section: 'Institucional', label: 'Pensum', icon: GraduationCap },
+  },
+  {
+    path: ROUTES.adminCurriculumEdit,
+    page: CurriculumEditor,
+    anyPermission: [PERMISSIONS.CURRICULA_CREATE, PERMISSIONS.CURRICULA_UPDATE, PERMISSIONS.CURRICULA_DELETE],
   },
 
   // Seguridad

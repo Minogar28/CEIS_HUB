@@ -1,11 +1,14 @@
 import React from 'react';
-import { Monitor, Palette, Plug } from 'lucide-react';
+import { Monitor, Palette, PanelBottom, Plug } from 'lucide-react';
+import { Can } from '@/components/auth/Can';
+import { PERMISSIONS } from '@/helpers/permissions';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useSettings } from './hooks/useSettings';
 import { apiDisplayUrl } from './helpers/settings';
 import { Section } from './components/Section';
+import { FooterEditor } from './components/FooterEditor';
 
 export const Settings: React.FC = () => {
   const { theme, resolvedTheme, health, isCheckingHealth } = useSettings();
@@ -89,8 +92,18 @@ export const Settings: React.FC = () => {
             </div>
           </dl>
         </Section>
+        <Can do={PERMISSIONS.SETTINGS_UPDATE}>
+          <div className="lg:col-span-2">
+            <Section
+              icon={<PanelBottom className="w-5 h-5" />}
+              title="Pie de página del sitio"
+              description="Texto, dirección y enlaces que aparecen al final de todas las páginas públicas."
+            >
+              <FooterEditor />
+            </Section>
+          </div>
+        </Can>
       </div>
-
     </>
   );
 };

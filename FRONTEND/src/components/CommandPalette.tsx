@@ -21,7 +21,8 @@ import { normalizeSearchText, cn, formatDate, formatDateRange } from '@/helpers/
 import { ROUTES, buildPath } from '@/routes/routes';
 import { listSeedbeds } from '@/services/seedbed.service';
 import { loadAllEvents, loadAllNews } from '@/helpers/publicContent';
-import { SUBJECTS_DATA } from '@/data/curriculum';
+import { getCurriculum, listCurricula } from '@/services/curriculum.service';
+import type { Subject } from '@/types/curriculum.types';
 import type { Seedbed } from '@/types/seedbeds.types';
 import type { NewsArticle } from '@/types/news.types';
 import type { AcademicEvent } from '@/types/events.types';
@@ -30,9 +31,17 @@ interface PaletteData {
   seedbeds: Seedbed[];
   news: NewsArticle[];
   events: AcademicEvent[];
+  /** Asignaturas del pensum vigente más reciente. */
+  subjects: Subject[];
 }
 
-const EMPTY_DATA: PaletteData = { seedbeds: [], news: [], events: [] };
+const EMPTY_DATA: PaletteData = { seedbeds: [], news: [], events: [], subjects: [] };
+
+/** Asignaturas del pensum vigente más reciente (la paleta no elige versión). */
+const loadCurrentSubjects = async (): Promise<Subject[]> => {
+  const [latest] = (await listCurricula({ current: true })).sort((a, b) => b.year - a.year);
+  return latest ? ((await getCurriculum(latest.id)).subjects ?? []) : [];
+};
 
 export type SearchCategory = 'navigation' | 'seedbed' | 'curriculum' | 'news' | 'event';
 
@@ -135,7 +144,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [data, setData] = useState<PaletteData | null>(null);
-  const { seedbeds, news, events } = data ?? EMPTY_DATA;
+  const { seedbeds, news, events, subjects } = data ?? EMPTY_DATA;
 
   useBodyScrollLock(open);
   useEscapeKey(onClose, open);
@@ -150,8 +159,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       safe(listSeedbeds({ limit: 100 }).then((r) => r.data)),
       safe(loadAllNews()),
       safe(loadAllEvents()),
-    ]).then(([seedbedList, newsList, eventList]) => {
-      if (mounted) setData({ seedbeds: seedbedList, news: newsList, events: eventList });
+      safe(loadCurrentSubjects()),
+    ]).then(([seedbedList, newsList, eventList, subjectList]) => {
+      if (mounted) setData({ seedbeds: seedbedList, news: newsList, events: eventList, subjects: subjectList });
     });
     return () => {
       mounted = false;
@@ -252,7 +262,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       }));
 
     // 5. Asignaturas del Pensum
-    const curriculumMatches: SearchResultItem[] = SUBJECTS_DATA.filter(
+    const curriculumMatches: SearchResultItem[] = subjects.filter(
       (subj) =>
         normalizeSearchText(subj.name).includes(normQuery) ||
         normalizeSearchText(subj.code).includes(normQuery) ||
@@ -277,7 +287,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       ...newsMatches,
       ...eventMatches,
     ];
-  }, [query, seedbeds, news, events]);
+  }, [query, seedbeds, news, events, subjects]);
 
   const activeIndex =
     filteredResults.length > 0

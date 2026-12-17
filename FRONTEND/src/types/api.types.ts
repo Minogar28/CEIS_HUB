@@ -28,4 +28,6 @@ export interface ApiErrorBody {
   code?: string;
   /** Errores por campo en validaciones: { email: "Ya está registrado" }. */
   fields?: Record<string, string>;
+  /** Información estructurada extra, p. ej. { errors: ImportRowError[] } en importaciones. */
+  details?: Record<string, unknown>;
 }

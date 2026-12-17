@@ -70,6 +70,10 @@ export const PERMISSIONS = {
   CEIS_MEMBERS_CREATE: 'ceis_members.create',
   CEIS_MEMBERS_UPDATE: 'ceis_members.update',
   CEIS_MEMBERS_DELETE: 'ceis_members.delete',
+
+  CURRICULA_CREATE: 'curricula.create',
+  CURRICULA_UPDATE: 'curricula.update',
+  CURRICULA_DELETE: 'curricula.delete',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -189,6 +193,16 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
       { key: PERMISSIONS.CEIS_MEMBERS_CREATE, label: 'Crear', description: 'Añadir nuevos integrantes' },
       { key: PERMISSIONS.CEIS_MEMBERS_UPDATE, label: 'Editar', description: 'Modificar datos de un integrante' },
       { key: PERMISSIONS.CEIS_MEMBERS_DELETE, label: 'Eliminar', description: 'Quitar un integrante de la mesa directiva' },
+    ],
+  },
+  {
+    module: 'curricula',
+    label: 'Pensum',
+    description: 'Versiones del plan de estudios y sus asignaturas',
+    permissions: [
+      { key: PERMISSIONS.CURRICULA_CREATE, label: 'Crear', description: 'Crear nuevas versiones del pensum' },
+      { key: PERMISSIONS.CURRICULA_UPDATE, label: 'Editar', description: 'Editar asignaturas e importarlas desde Excel' },
+      { key: PERMISSIONS.CURRICULA_DELETE, label: 'Eliminar', description: 'Eliminar una versión del pensum' },
     ],
   },
 ];

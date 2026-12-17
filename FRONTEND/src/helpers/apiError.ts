@@ -5,13 +5,21 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly fields?: Record<string, string>;
+  readonly details?: Record<string, unknown>;
 
-  constructor(message: string, status: number, code?: string, fields?: Record<string, string>) {
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    fields?: Record<string, string>,
+    details?: Record<string, unknown>
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.details = details;
   }
 
   /** true cuando el servidor no respondió (caído, CORS, sin red). */
@@ -41,7 +49,8 @@ export function apiErrorFromResponse(status: number, body?: ApiErrorBody): ApiEr
     body?.message || FALLBACK_BY_STATUS[status] || 'Ocurrió un error inesperado.',
     status,
     body?.code,
-    body?.fields
+    body?.fields,
+    body?.details
   );
 }
 
