@@ -515,3 +515,47 @@ Fase 0 ──► Fase 1 (P0) ──┬─► Fase 2 (piloto) ─► Fase 3 ─�
 
 Primer entregable sugerido: **Fase 0 + Fase 1**, porque cierran el hueco de seguridad
 actual y dejan la plantilla de capas lista para que el resto de módulos sea repetitivo.
+
+---
+
+## Estado al 2026-12-17 · Qué falta, riesgos y deuda técnica
+
+### Hecho en esta etapa
+- Fotos y adjuntos (PDF/Office) en Mesa Directiva, semilleros, noticias y eventos; paginación en todas las tablas; estilo "Cristal sereno"; solo íconos lucide.
+- Pensum con varias versiones (varias vigentes), alta manual y carga masiva desde Excel (todo o nada, errores por fila), plantilla y exportación.
+- Pie de página editable por el superadministrador (`/api/site/footer`).
+- Mesa Directiva por periodos (uno vigente), integrantes activos/inactivos, representantes por semestre 1-10 diurna/nocturna con foto.
+- Registro público siempre con rol `estudiante`; el sitio se navega como visitante sin sesión.
+- Pruebas: Jest 86/86, Vitest 17/17, Playwright 46/46.
+
+### Pendiente de implementar (pedido por el usuario)
+1. **Calendario** de eventos y noticias próximas (vista mes/semana) en el sitio público y el panel.
+2. **Varias vistas** (cuadrícula, lista, calendario) en noticias, eventos y semilleros, recordando la preferencia.
+3. **Analítica de visitas por rol** (visitante, estudiante, tutor, admin…): endpoint de registro de vistas (sin datos personales, con límite por sesión), agregados diarios y panel para el superadministrador.
+4. **Personalización de módulos**: textos, títulos, secciones visibles y orden de cada módulo público (inicio, sobre el CEIS, semilleros…) guardados en `institucional.configuracion_sitio`, con editor en Configuración. Hoy siguen fijos en código `data/ceisInfo.ts` (comités, direcciones, documentos), `pages/about/helpers` (pilares) y el carrusel del inicio.
+5. Actualizar `docs/API_CONTRACT.md` y los README con pensum, pie de página, periodos y representantes (swagger ya está regenerado).
+
+### Riesgos de seguridad a revisar
+- **Tokens JWT en `localStorage`**: expuestos ante cualquier XSS. Pasar a cookie `HttpOnly` + `SameSite` con refresh token.
+- **Sin límite de peticiones** en `/api/files` (subidas) ni en `/api/curricula/:id/import`: añadir rate limit por usuario.
+- **Validación de imágenes solo por MIME/extensión**: comprobar la firma (magic bytes) y re-codificar o eliminar metadatos EXIF (ubicación) de las fotos de perfil.
+- **Archivos públicos por id secuencial** (`/api/files/:id`): se pueden enumerar. Usar `id_externo` aleatorio en la URL.
+- **Enlaces del pie de página**: se validan como `/ruta`, `https://` o `mailto:`, pero se debería añadir `rel="noopener"` explícito y revisar la lista de dominios permitidos si se requiere.
+- **Excel**: se limita a 2 MB/500 filas, pero exceljs descomprime en memoria; aplicar límite de tamaño descomprimido para evitar "zip bombs".
+- **Auditoría**: los cambios de periodos y del pie de página se registran; falta una pantalla para consultar `auditoria`.
+- Revisar CORS y cabeceras CSP del frontend en producción (hoy solo el endpoint de archivos define CSP).
+
+### Integración pendiente / inconsistencias
+- `data/ceisInfo.ts` (comités, direcciones, estatutos) sigue en el frontend: no hay API; los documentos de estatutos deberían salir del módulo de Gestión documental.
+- El dashboard no cuenta pensums, periodos ni representantes.
+- La paleta de comandos solo busca en el pensum vigente más reciente.
+- `BACKEND` no tiene configuración de ESLint (el lint del backend no corre).
+- Las pruebas E2E dependen de que no quede un backend viejo en el puerto 8191 (`reuseExistingServer`); en CI se reinicia, en local puede reutilizar una BD sucia.
+
+### Código duplicado a consolidar
+- `normalize()` sin tildes repetido en `pages/curriculum/helpers`, `pages/curricula/hooks/useCurriculumEditor.ts`, `CommandPalette` (`normalizeSearchText`) y `BACKEND/src/Shared/curriculum.js` → un único helper `helpers/text.ts`.
+- Hooks CRUD casi idénticos (`useNewsAdmin`, `useEventsAdmin`, `useBoardMembers`, `useBoardPeriods`, `useRepresentatives`, `useCurriculaAdmin`): estado editing/creating/pendingDelete/remove → extraer `useCrudResource`.
+- Filtros por chips del pensum público y del panel duplican la clase de botón: extraer componente `FilterChip`.
+- `BoardMemberFormModal` usa estado manual y validación propia mientras el resto usa react-hook-form + zod: migrarlo.
+- Lógica de visibilidad "activos del periodo vigente" repetida en `Services/BoardMember` y `Services/SemesterRepresentative` → helper común.
+- Listas `AREAS` del pensum definidas en backend (`Shared/curriculum.js`) y frontend (`data/curriculum.ts`): exponerlas desde la API o generar una desde la otra.
