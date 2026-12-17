@@ -5,9 +5,8 @@ import type {
   UpdateDriveItemPayload,
   UploadPayload,
 } from '@/types/documents.types';
-import api, { request } from './http';
+import { request, requestBlob, upload } from './http';
 import { withMock } from './mockGate';
-import { toApiError } from '@/helpers/apiError';
 import { documentsMock } from '@/mocks/handlers/documents';
 
 /**
@@ -73,21 +72,7 @@ export async function uploadDocument(
       if (payload.category) form.append('category', payload.category);
       if (payload.description) form.append('description', payload.description);
 
-      try {
-        const response = await api.post<DriveItem>('/documents/upload', form, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-          // Las subidas grandes necesitan más margen que el timeout por defecto
-          timeout: 120000,
-          onUploadProgress: (event) => {
-            if (!onProgress) return;
-            const total = event.total ?? payload.file.size;
-            if (total) onProgress(Math.round((event.loaded * 100) / total));
-          },
-        });
-        return response.data;
-      } catch (error) {
-        throw toApiError(error);
-      }
+      return upload<DriveItem>('/documents/upload', form, onProgress);
     },
     () => documentsMock.upload(payload, onProgress)
   );
@@ -120,15 +105,11 @@ export function deleteDocument(id: string): Promise<void> {
 export async function downloadDocument(item: DriveItem): Promise<void> {
   const blob = await withMock(
     async () => {
-      try {
-        const response = await api.get<Blob>(`/documents/${item.id}/download`, {
-          responseType: 'blob',
-          timeout: 120000,
-        });
-        return response.data;
-      } catch (error) {
-        throw toApiError(error);
-      }
+      return requestBlob({
+        method: 'GET',
+        url: `/documents/${item.id}/download`,
+        timeout: 120000,
+      });
     },
     async () => {
       // Sin backend no hay binario real: se entrega un marcador de posición

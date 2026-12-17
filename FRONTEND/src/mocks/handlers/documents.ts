@@ -103,7 +103,7 @@ export const documentsMock = {
     });
   },
 
-  /** Simula la subida reportando progreso, igual que hará onUploadProgress de axios. */
+  /** Simula la subida reportando progreso, igual que hará el upload de services/http. */
   async upload(payload: UploadPayload, onProgress?: (percent: number) => void): Promise<DriveItem> {
     for (let percent = 0; percent <= 100; percent += 20) {
       onProgress?.(percent);

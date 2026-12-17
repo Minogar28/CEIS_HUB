@@ -30,6 +30,8 @@ type LazyPage = LazyExoticComponent<ComponentType>;
 export interface RouteDef {
   path: string;
   page: LazyPage;
+  /** Si exige sesión (ProtectedRoute). El resto de públicas queda abierto. */
+  requiresAuth?: boolean;
 }
 
 export interface MenuItemMeta {
@@ -61,7 +63,8 @@ const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
 
 export const PUBLIC_ROUTES: RouteDef[] = [
-  { path: ROUTES.home, page: Home },
+  // La entrada de la app es el login: '/' exige sesión y vuelve aquí tras entrar.
+  { path: ROUTES.home, page: Home, requiresAuth: true },
   { path: ROUTES.news, page: News },
   { path: ROUTES.events, page: Events },
   { path: ROUTES.curriculum, page: Curriculum },
