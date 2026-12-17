@@ -10,9 +10,11 @@
 const bcrypt = require('bcryptjs');
 const config = require('../src/Config');
 const sequelize = require('../src/Database/postgres/sequelize');
-const { User, Role, Permission, RolePermission, UserRole, Seedbed, SeedbedMember, SeedbedProject, SeedbedApplication, BoardMember, News, Event } = require('../src/Models');
+const { User, Role, Permission, RolePermission, UserRole, Seedbed, SeedbedMember, SeedbedProject, SeedbedApplication, BoardMember, BoardPeriod, News, Event } = require('../src/Models');
 const seedbedService = require('../src/Services/Seedbed');
 const boardService = require('../src/Services/BoardMember');
+const periodService = require('../src/Services/BoardPeriod');
+const representativeService = require('../src/Services/SemesterRepresentative');
 const newsService = require('../src/Services/News');
 const eventService = require('../src/Services/Event');
 const { Curriculum, CurriculumSubject } = require('../src/Models');
@@ -93,6 +95,22 @@ const run = async () => {
   const userIds = await seedUsers();
   await seedSeedbeds(userIds);
   await seedApplications();
+
+  // Periodo vigente de la mesa directiva y representantes de ejemplo (1-10, diurna y nocturna)
+  const DEMO_PERIOD = { name: '2025-2026', startDate: '2025-02-01', endDate: '2026-12-31', isCurrent: true, description: 'Mesa directiva elegida para el periodo 2025-2026.' };
+  if (!(await BoardPeriod.findOne({ where: { companyId: config.companyId } }))) {
+    await periodService.create(DEMO_PERIOD, actor);
+    log(`periodo ${DEMO_PERIOD.name}`);
+    for (const shift of ['day', 'night']) {
+      for (let semester = 1; semester <= 10; semester++) {
+        await representativeService.create(
+          { semester, shift, name: `Representante ${semester}° ${shift === 'day' ? 'diurna' : 'nocturna'}`, isActive: true },
+          actor
+        );
+      }
+    }
+    log('representantes por semestre (20)');
+  }
 
   for (const m of data.boardMembers) {
     if (!(await BoardMember.findOne({ where: { email: m.email, companyId: config.companyId } }))) {

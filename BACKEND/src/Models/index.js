@@ -7,6 +7,8 @@ const models = {
   PasswordReset: require('./PasswordReset'),
   AuditLog: require('./AuditLog'),
   BoardMember: require('./BoardMember'),
+  BoardPeriod: require('./BoardPeriod'),
+  SemesterRepresentative: require('./SemesterRepresentative'),
   Seedbed: require('./Seedbed'),
   SeedbedTutor: require('./SeedbedTutor'),
   SeedbedMember: require('./SeedbedMember'),

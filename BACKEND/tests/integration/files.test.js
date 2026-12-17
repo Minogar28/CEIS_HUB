@@ -61,9 +61,11 @@ describe('archivos públicos: fotos y adjuntos', () => {
 
   it('la Mesa Directiva usa foto de perfil y al reemplazarla se libera la anterior', async () => {
     const first = await uploadImage(boardEditor.token);
+    const period = await api().post('/api/ceis/board-periods').set(auth(boardEditor.token))
+      .send({ name: `Periodo ${unique()}`, startDate: '2025-01-01' });
     const member = await api().post('/api/ceis/board-members').set(auth(boardEditor.token)).send({
       name: `Integrante ${unique()}`, role: 'Vocal', semester: 5, email: `vocal.${unique()}@unicartagena.edu.co`,
-      bio: 'Biografía breve del integrante.', avatar: first.body.url, isExecutive: false,
+      bio: 'Biografía breve del integrante.', avatar: first.body.url, isExecutive: false, periodId: period.body.id,
     });
     expect(member.status).toBe(201);
     expect(member.body.avatar).toBe(first.body.url);

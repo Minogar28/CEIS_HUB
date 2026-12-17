@@ -15,6 +15,8 @@ const BoardMember = sequelize.define(
     linkedinUrl: { type: DataTypes.TEXT, field: 'linkedin_url' },
     isExecutive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'es_ejecutivo' },
     order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'orden' },
+    periodId: { type: DataTypes.INTEGER, allowNull: false, field: 'periodo_id' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'activo' },
     ...audit(),
   },
   { schema: 'institucional', tableName: 'integrantes_mesa' }

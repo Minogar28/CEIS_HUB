@@ -2,8 +2,8 @@ const service = require('../../Services/BoardMember');
 
 const findAll = async (req, res) => {
   // #swagger.tags = ['Mesa Directiva']
-  // #swagger.summary = 'Integrantes de la mesa directiva (público, sin paginar)'
-  res.json(await service.list(req.user));
+  // #swagger.summary = 'Integrantes de un periodo (público: solo activos del periodo vigente)'
+  res.json(await service.list(req.valid.query, req.user));
 };
 
 const findById = async (req, res) => {

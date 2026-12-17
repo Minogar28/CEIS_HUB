@@ -464,12 +464,129 @@
         ]
       }
     },
+    "/api/ceis/board-periods": {
+      "get": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Periodos de la mesa directiva (vigente primero) con conteos",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "2025-2026",
+                "startDate": "2025-02-01",
+                "endDate": "2026-01-31",
+                "isCurrent": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ceis/board-periods/current": {
+      "get": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Periodo vigente con integrantes y representantes activos (público)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ceis/board-periods/{id}": {
+      "patch": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Elimina el periodo con sus integrantes y representantes",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/ceis/board-members": {
       "get": {
         "tags": [
           "Mesa Directiva"
         ],
-        "summary": "Integrantes de la mesa directiva (público, sin paginar)",
+        "summary": "Integrantes de un periodo (público: solo activos del periodo vigente)",
         "description": "",
         "responses": {
           "200": {
@@ -570,6 +687,103 @@
           "Mesa Directiva"
         ],
         "summary": "Eliminar integrante",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/ceis/semester-representatives": {
+      "get": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Representantes por semestre y jornada (público: activos del periodo vigente)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "semester": 3,
+                "shift": "night",
+                "name": "Ana Pérez",
+                "photo": "/api/files/12"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ceis/semester-representatives/{id}": {
+      "patch": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Mesa Directiva"
+        ],
         "description": "",
         "parameters": [
           {
