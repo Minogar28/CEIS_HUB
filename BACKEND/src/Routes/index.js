@@ -11,5 +11,6 @@ router.get('/health', (req, res) => {
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./users.routes'));
 router.use('/roles', require('./roles.routes'));
+router.use('/ceis', require('./ceis.routes'));
 
 module.exports = router;

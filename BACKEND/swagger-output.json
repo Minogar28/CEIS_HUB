@@ -463,6 +463,135 @@
           }
         ]
       }
+    },
+    "/api/ceis/board-members": {
+      "get": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Integrantes de la mesa directiva (público, sin paginar)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Crear integrante",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Manuel Amell",
+                "role": "Presidente",
+                "semester": 7,
+                "email": "mamellg@unicartagena.edu.co",
+                "bio": "...",
+                "isExecutive": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ceis/board-members/{id}": {
+      "get": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Detalle de un integrante",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Editar integrante",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Mesa Directiva"
+        ],
+        "summary": "Eliminar integrante",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
