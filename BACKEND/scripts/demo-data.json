@@ -550,5 +550,26 @@
       ],
       "startDate": "2026-07-12"
     }
+  ],
+  "applications": [
+    {
+      "seedbedAcronym": "SIDCA",
+      "applicantName": "Ana Rodríguez",
+      "applicantEmail": "arodriguez@unicartagena.edu.co",
+      "studentCode": "0222010145",
+      "semester": 2,
+      "motivation": "Quiero profundizar en arquitectura de software y participar en proyectos reales del programa.",
+      "status": "pendiente"
+    },
+    {
+      "seedbedAcronym": "GIA",
+      "applicantName": "Carlos Pérez",
+      "applicantEmail": "cperez@unicartagena.edu.co",
+      "studentCode": "0222010101",
+      "semester": 4,
+      "motivation": "Tengo experiencia previa con Python y me interesa la línea de visión por computador.",
+      "status": "aprobada",
+      "reviewedAt": "2025-11-05T09:15:00.000Z"
+    }
   ]
 }

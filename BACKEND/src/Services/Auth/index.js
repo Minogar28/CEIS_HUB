@@ -119,24 +119,40 @@ const me = async (principal) => {
 const FORGOT_MESSAGE = 'Si el correo corresponde a una cuenta registrada, recibirás las instrucciones.';
 
 /** Siempre responde igual, exista o no la cuenta (no permite enumerar correos). */
+/** Emite un token de un solo uso (invalida los anteriores) y envía el enlace por correo. */
+const sendPasswordLink = async (user, { subject, intro, ttlMinutes = config.auth.passwordResetTtlMinutes }) => {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+  await sequelize.transaction(async (transaction) => {
+    await passwordResetRepository.invalidateForUser(user.id, { transaction });
+    await passwordResetRepository.create({ userId: user.id, tokenHash: hashToken(token), expiresAt }, { transaction });
+  });
+  const link = `${config.mail.appUrl}/restablecer-clave?token=${encodeURIComponent(token)}`;
+  await mail.send({
+    to: user.email,
+    subject,
+    text: `Hola ${user.firstName || ''},\n\n${intro}\n${link}\n\nEl enlace vence en ${ttlMinutes} minutos.`,
+  });
+};
+
 const forgotPassword = async ({ email }) => {
   const user = await userRepository.findByEmail(email, config.companyId);
   if (user && user.isActive) {
-    const token = crypto.randomBytes(32).toString('base64url');
-    const expiresAt = new Date(Date.now() + config.auth.passwordResetTtlMinutes * 60 * 1000);
-    await sequelize.transaction(async (transaction) => {
-      await passwordResetRepository.invalidateForUser(user.id, { transaction });
-      await passwordResetRepository.create({ userId: user.id, tokenHash: hashToken(token), expiresAt }, { transaction });
-    });
-    const link = `${config.mail.appUrl}/restablecer-clave?token=${encodeURIComponent(token)}`;
-    await mail.send({
-      to: user.email,
+    await sendPasswordLink(user, {
       subject: 'Restablece tu contraseña de CEIS HUB',
-      text: `Hola ${user.firstName || ''},\n\nPara crear una nueva contraseña entra a:\n${link}\n\nEl enlace vence en ${config.auth.passwordResetTtlMinutes} minutos. Si no lo solicitaste, ignora este correo.`,
+      intro: 'Para crear una nueva contraseña entra al siguiente enlace (si no lo solicitaste, ignora este correo):',
     });
   }
   return { message: FORGOT_MESSAGE };
 };
+
+/** Cuenta creada desde el panel sin contraseña: invitación para definirla (vale 72 h). */
+const sendAccountInvitation = (user) =>
+  sendPasswordLink(user, {
+    subject: 'Tu cuenta de CEIS HUB está lista',
+    intro: 'Se creó una cuenta para ti en CEIS HUB. Define tu contraseña en el siguiente enlace:',
+    ttlMinutes: 72 * 60,
+  });
 
 const resetPassword = async ({ token, password }) => {
   const reset = await passwordResetRepository.findValidByHash(hashToken(token));
@@ -153,4 +169,4 @@ const resetPassword = async ({ token, password }) => {
   return { message: 'Tu contraseña fue restablecida correctamente.' };
 };
 
-module.exports = { login, register, me, forgotPassword, resetPassword, loadPrincipal, hashToken };
+module.exports = { login, register, me, forgotPassword, resetPassword, loadPrincipal, hashToken, sendAccountInvitation };

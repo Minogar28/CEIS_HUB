@@ -10,6 +10,8 @@ const { PERMISSIONS } = require('../../Shared/permissions');
 const userRepository = require('../../Repositories/User');
 const roleRepository = require('../../Repositories/Role');
 const { toUserAccountDto, isSuperadmin } = require('../../Mappers/security');
+const logger = require('../../Shared/logger');
+const authService = require('../Auth');
 
 const SORTABLE = {
   name: 'firstName',
@@ -111,7 +113,14 @@ const create = async (payload, actor) => {
     return user.id;
   });
 
-  return toUserAccountDto(await userRepository.findByIdWithSecurity(id));
+  const created = await userRepository.findByIdWithSecurity(id);
+  if (!payload.password && created.isActive) {
+    // El fallo del correo no deshace la cuenta: el admin puede pedir "olvidé mi contraseña"
+    await authService.sendAccountInvitation(created).catch((error) =>
+      logger.error(`No se pudo enviar la invitación a ${created.email}: ${error.message}`)
+    );
+  }
+  return toUserAccountDto(created);
 };
 
 const update = async (id, payload, actor) => {

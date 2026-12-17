@@ -52,6 +52,10 @@ describe('gestión de usuarios', () => {
       .send({ firstName: 'Juan', lastName: 'Pérez', email, studentCode: '0222010001', semester: 3, roleIds: [String(estudiante.id)], status: 'active' });
     expect(created.status).toBe(201);
     expect(created.body.name).toBe('Juan Pérez');
+    // Sin contraseña: recibe una invitación para definirla
+    const invitation = require('../../src/Integrations/mail').outbox.filter((m) => m.to === email).pop();
+    expect(invitation.subject).toMatch(/cuenta/i);
+    expect(invitation.text).toMatch(/restablecer-clave\?token=/);
 
     const updated = await api().patch(`/api/users/${created.body.id}`).set(auth(token)).send({ status: 'inactive', semester: 4 });
     expect(updated.status).toBe(200);

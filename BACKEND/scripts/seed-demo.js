@@ -10,7 +10,7 @@
 const bcrypt = require('bcryptjs');
 const config = require('../src/Config');
 const sequelize = require('../src/Database/postgres/sequelize');
-const { User, Role, Permission, RolePermission, UserRole, Seedbed, SeedbedMember, SeedbedProject, BoardMember, News, Event } = require('../src/Models');
+const { User, Role, Permission, RolePermission, UserRole, Seedbed, SeedbedMember, SeedbedProject, SeedbedApplication, BoardMember, News, Event } = require('../src/Models');
 const seedbedService = require('../src/Services/Seedbed');
 const boardService = require('../src/Services/BoardMember');
 const newsService = require('../src/Services/News');
@@ -76,11 +76,22 @@ const seedSeedbeds = async (userIds) => {
   }
 };
 
+const seedApplications = async () => {
+  for (const { seedbedAcronym, ...a } of data.applications || []) {
+    const seedbed = await Seedbed.findOne({ where: { acronym: seedbedAcronym, companyId: config.companyId } });
+    if (!seedbed) continue;
+    if (await SeedbedApplication.findOne({ where: { seedbedId: seedbed.id, studentCode: a.studentCode } })) continue;
+    await SeedbedApplication.create({ ...a, seedbedId: seedbed.id, companyId: config.companyId });
+    log(`postulación ${a.applicantName} → ${seedbedAcronym}`);
+  }
+};
+
 const run = async () => {
   if (config.isProduction) throw new Error('seed-demo no se ejecuta en producción');
   await ensureEditorRole();
   const userIds = await seedUsers();
   await seedSeedbeds(userIds);
+  await seedApplications();
 
   for (const m of data.boardMembers) {
     if (!(await BoardMember.findOne({ where: { email: m.email, companyId: config.companyId } }))) {

@@ -20,7 +20,7 @@ const writePortFile = (port) => {
 
 const listen = (app, port, attemptsLeft) => {
   const server = app.listen(port, config.server.host, () => {
-    writePortFile(port);
+    if (!config.isTest) writePortFile(port); // los arranques de prueba no deben mover el proxy de dev
     if (port !== BASE_PORT) logger.warn(`Puerto ${BASE_PORT} ocupado, usando ${port}`);
     logger.info(`API en http://localhost:${port}/api (${config.env})`);
     if (!config.isProduction) logger.info(`Swagger en http://localhost:${port}/swagger`);

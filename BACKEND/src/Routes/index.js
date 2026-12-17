@@ -1,11 +1,12 @@
 const { Router } = require('express');
+const config = require('../Config');
 
 /** Punto único de montaje: cada módulo declara sus rutas en su propio archivo. */
 const router = Router();
 
 router.get('/health', (req, res) => {
   // #swagger.tags = ['Health']
-  res.json({ status: 'ok' });
+  res.json({ status: 'ok', storage: config.storage.driver });
 });
 
 router.use('/auth', require('./auth.routes'));
