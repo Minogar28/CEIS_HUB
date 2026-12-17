@@ -1,50 +1,42 @@
-const express = require("express");
-const cors = require("cors");
-const config = require("./Config");
-const routes = require("./Routes")();
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const config = require('./Config');
+const logger = require('./Shared/logger');
+const routes = require('./Routes');
+const { errorHandler, notFound } = require('./Middlewares');
+
 const app = express();
 
-// Swagger UI (generar con: npm run swagger)
-try {
-  const swaggerUi = require("swagger-ui-express");
-  const swaggerDocument = require("../swagger-output.json");
-  app.use("/swagger", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-} catch (e) {
-  console.log("Swagger no disponible, ejecuta: npm run swagger");
+app.disable('x-powered-by');
+// Detrás de un proxy (nginx, Render, etc.) para que el rate-limit vea la IP real
+if (config.isProduction) app.set('trust proxy', 1);
+
+app.use(helmet());
+app.use(cors(config.cors));
+app.use(express.json({ limit: '1mb' }));
+
+if (!config.isTest) {
+  app.use((req, res, next) => {
+    const started = Date.now();
+    res.on('finish', () => logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - started}ms`));
+    next();
+  });
 }
 
-// CORS middleware - permitir peticiones del frontend (configurable via .env)
-app.use(cors(config.cors));
-
-// Basic middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Logging middleware - ver todas las peticiones
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url} - Origin: ${req.headers.origin}`);
-  next();
-});
-
-// Load api routes
-app.use("/api", routes);
-
-//Handling errors
-app.use(async (error, req, res, next) => {
-  console.error(`${req.method} ${req.url} ${error.message} ${error.stack}`);
-
+// Swagger solo fuera de producción
+if (!config.isProduction) {
   try {
-    await console.error(
-      `Error:\n*${req.method} ${req.url} \n*Stack Traze: * ${error.message} ${error.stack}`,
-    );
-  } catch (error) {
-    console.error(error);
+    const swaggerUi = require('swagger-ui-express'); // eslint-disable-line global-require
+    const swaggerDocument = require('../swagger-output.json'); // eslint-disable-line global-require
+    app.use('/swagger', helmet({ contentSecurityPolicy: false }), swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+  } catch {
+    logger.warn('Swagger no disponible: ejecuta npm run swagger');
   }
-  try {
-    return res.status(500).send({ errors: [{ message: error.message }] });
-  } catch (error) {
-    return next(error);
-  }
-});
+}
+
+app.use('/api', routes);
+app.use('/api', notFound);
+app.use(errorHandler);
 
 module.exports = app;

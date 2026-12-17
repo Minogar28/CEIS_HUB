@@ -1,0 +1,23 @@
+const sequelize = require('../../Database/postgres/sequelize');
+const { id, audit, DataTypes } = require('../attributes');
+
+const BoardMember = sequelize.define(
+  'BoardMember',
+  {
+    id: id(),
+    name: { type: DataTypes.STRING(120), allowNull: false, field: 'nombre' },
+    role: { type: DataTypes.STRING(120), allowNull: false, field: 'cargo' },
+    semester: { type: DataTypes.SMALLINT, allowNull: false, field: 'semestre' },
+    email: { type: DataTypes.STRING(255), allowNull: false },
+    bio: { type: DataTypes.TEXT, allowNull: false, defaultValue: '', field: 'biografia' },
+    avatarUrl: { type: DataTypes.TEXT, field: 'avatar_url' },
+    githubUrl: { type: DataTypes.TEXT, field: 'github_url' },
+    linkedinUrl: { type: DataTypes.TEXT, field: 'linkedin_url' },
+    isExecutive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'es_ejecutivo' },
+    order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'orden' },
+    ...audit(),
+  },
+  { schema: 'institucional', tableName: 'integrantes_mesa' }
+);
+
+module.exports = BoardMember;

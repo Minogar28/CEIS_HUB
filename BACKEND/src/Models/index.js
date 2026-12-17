@@ -1,22 +1,24 @@
-const Usuario = require('./Usuario');
-const Rol = require('./Rol');
-const Permiso = require('./Permiso');
-const Modulo = require('./Modulo');
-const UsuarioRol = require('./UsuarioRol');
-const RolPermiso = require('./RolPermiso');
-const RolModulo = require('./RolModulo');
-
 const models = {
-  Usuario,
-  Rol,
-  Permiso,
-  Modulo,
-  UsuarioRol,
-  RolPermiso,
-  RolModulo,
+  User: require('./User'),
+  Role: require('./Role'),
+  Permission: require('./Permission'),
+  UserRole: require('./UserRole'),
+  RolePermission: require('./RolePermission'),
+  PasswordReset: require('./PasswordReset'),
+  AuditLog: require('./AuditLog'),
+  BoardMember: require('./BoardMember'),
+  Seedbed: require('./Seedbed'),
+  SeedbedTutor: require('./SeedbedTutor'),
+  SeedbedMember: require('./SeedbedMember'),
+  SeedbedProject: require('./SeedbedProject'),
+  SeedbedApplication: require('./SeedbedApplication'),
+  Document: require('./Document'),
+  News: require('./News'),
+  Event: require('./Event'),
+  EventRegistration: require('./EventRegistration'),
+  ContactMessage: require('./ContactMessage'),
 };
 
-// Registrar asociaciones de cada modelo
 Object.values(models).forEach((model) => {
   if (typeof model.associate === 'function') model.associate(models);
 });

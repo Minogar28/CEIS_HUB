@@ -34,3 +34,7 @@ build/
 
 # Runtime: puerto real usado por el server (lo lee el proxy de Vite)
 .backend-port
+
+# Almacenamiento local de documentos
+storage/
+storage-test/

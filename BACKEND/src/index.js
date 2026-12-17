@@ -1,64 +1,53 @@
-const fs = require("fs");
-const path = require("path");
-const config = require("./Config");
-const NODE_ENV = config.env;
-const BASE_PORT = Number(config.server.port) || 8090;
-const MAX_PORT_ATTEMPTS = 10;
-const postgres = require("./Database/postgres/sequelize");
-// Inicializa modelos y sus asociaciones (belongsToMany de seguridad)
-require("./Models");
+const fs = require('fs');
+const path = require('path');
+const config = require('./Config');
+const logger = require('./Shared/logger');
+const postgres = require('./Database/postgres/sequelize');
+const { migrator } = require('./Database/migrator');
+require('./Models');
 
-// El frontend lee este archivo para apuntar su proxy al puerto real
+const BASE_PORT = config.server.port;
+const MAX_PORT_ATTEMPTS = config.isProduction ? 0 : 10;
+
+// El proxy de Vite lee este archivo para apuntar al puerto real del backend
 const writePortFile = (port) => {
   try {
-    fs.writeFileSync(path.join(__dirname, "..", ".backend-port"), String(port), "utf-8");
-  } catch (err) {
-    console.warn("No se pudo escribir .backend-port:", err.message);
+    fs.writeFileSync(path.join(__dirname, '..', '.backend-port'), String(port), 'utf-8');
+  } catch (error) {
+    logger.warn(`No se pudo escribir .backend-port: ${error.message}`);
   }
 };
 
-const startServer = (app, port, attemptsLeft) => {
+const listen = (app, port, attemptsLeft) => {
   const server = app.listen(port, config.server.host, () => {
     writePortFile(port);
-    if (port !== BASE_PORT) {
-      console.log(` Puerto ${BASE_PORT} ocupado, usando ${port}`);
-    }
-    console.log(`Listening on port ${port} running ${NODE_ENV} environment`);
-
-    if (postgres.isConnected()) {
-      console.log(
-        `Postgres isConnected:${postgres.isConnected()} on ${NODE_ENV} environment`,
-      );
-    }
-
-    console.log(` API Base URL: http://localhost:${port}/api/`);
-    console.log(` Swagger Docs: http://localhost:${port}/swagger`);
+    if (port !== BASE_PORT) logger.warn(`Puerto ${BASE_PORT} ocupado, usando ${port}`);
+    logger.info(`API en http://localhost:${port}/api (${config.env})`);
+    if (!config.isProduction) logger.info(`Swagger en http://localhost:${port}/swagger`);
   });
 
-  server.on("error", (err) => {
-    if (err.code === "EADDRINUSE" && attemptsLeft > 0) {
-      startServer(app, port + 1, attemptsLeft - 1);
-      return;
-    }
-    console.error(
-      attemptsLeft === 0
-        ? `No hay puerto libre en ${BASE_PORT}-${port}`
-        : `Error al iniciar el servidor: ${err.message}`,
-    );
-    process.exit(1);
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE' && attemptsLeft > 0) return listen(app, port + 1, attemptsLeft - 1);
+    logger.error(`No se pudo iniciar el servidor: ${error.message}`);
+    return process.exit(1);
   });
+
+  const shutdown = () => server.close(() => postgres.close().then(() => process.exit(0)));
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 };
 
-postgres
-  .connect()
-  .then((res) => {
-    if (res) {
-      //Express Server
-      const app = require("./app");
-      startServer(app, BASE_PORT, MAX_PORT_ATTEMPTS);
-    }
-  })
-  .catch((err) => {
-    console.log(" Error de conexión a la base de datos:", err);
-    process.exit(1);
-  });
+const start = async () => {
+  await postgres.connect();
+  const pending = await migrator.pending();
+  if (pending.length) {
+    logger.warn(`Hay ${pending.length} migración(es) pendiente(s): ejecuta npm run db:migrate`);
+  }
+  const app = require('./app'); // eslint-disable-line global-require
+  listen(app, BASE_PORT, MAX_PORT_ATTEMPTS);
+};
+
+start().catch((error) => {
+  logger.error(`Error al arrancar: ${error.message}`);
+  process.exit(1);
+});

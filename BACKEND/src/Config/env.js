@@ -1,0 +1,81 @@
+const path = require('path');
+const { z } = require('zod');
+
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
+
+const bool = (fallback) =>
+  z
+    .enum(['true', 'false'])
+    .default(fallback ? 'true' : 'false')
+    .transform((v) => v === 'true');
+
+/**
+ * Esquema de variables de entorno. Se valida UNA vez al arrancar: si falta algo
+ * obligatorio el proceso termina con un mensaje claro en vez de fallar en la
+ * primera petición (p. ej. JWT_SECRET vacío rompía el primer login).
+ */
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['dev', 'development', 'test', 'production']).default('dev'),
+    HOST: z.string().default('0.0.0.0'),
+    PORT: z.coerce.number().int().positive().default(8090),
+
+    DB_HOST: z.string().default('localhost'),
+    DB_PORT: z.coerce.number().int().positive().default(5432),
+    DB_NAME: z.string().min(1),
+    DB_USER: z.string().min(1),
+    DB_PASSWORD: z.string().default(''),
+    TEST_DB_NAME: z.string().optional(),
+    DB_LOGGING: bool(false),
+
+    JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
+    JWT_EXPIRES_IN: z.string().default('8h'),
+    BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+    REGISTER_EMAIL_DOMAIN: z.string().default(''),
+    COMPANY_ID: z.coerce.number().int().positive().default(1),
+
+    CORS_ORIGIN: z.string().default(''),
+
+    RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
+    RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+
+    APP_URL: z.string().default('http://localhost:5173'),
+    SMTP_HOST: z.string().default(''),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_USER: z.string().default(''),
+    SMTP_PASSWORD: z.string().default(''),
+    MAIL_FROM: z.string().default('CEIS HUB <no-reply@unicartagena.edu.co>'),
+    CONTACT_INBOX: z.string().default(''),
+
+    STORAGE_DRIVER: z.enum(['local', 'drive']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().default('storage'),
+    GOOGLE_APPLICATION_CREDENTIALS: z.string().default(''),
+    GOOGLE_DRIVE_ROOT_FOLDER_ID: z.string().default(''),
+    MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(25 * 1024 * 1024),
+
+    SEED_ADMIN_EMAIL: z.string().default(''),
+    SEED_ADMIN_PASSWORD: z.string().default(''),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    if (env.JWT_SECRET.length < 32) {
+      ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'En producción debe tener 32+ caracteres' });
+    }
+    if (!env.CORS_ORIGIN) {
+      ctx.addIssue({ code: 'custom', path: ['CORS_ORIGIN'], message: 'Obligatorio en producción' });
+    }
+    if (env.STORAGE_DRIVER === 'drive' && !env.GOOGLE_DRIVE_ROOT_FOLDER_ID) {
+      ctx.addIssue({ code: 'custom', path: ['GOOGLE_DRIVE_ROOT_FOLDER_ID'], message: 'Obligatorio con STORAGE_DRIVER=drive' });
+    }
+  });
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  const detail = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+  // eslint-disable-next-line no-console
+  console.error(`Configuración inválida en .env:\n${detail}`);
+  process.exit(1);
+}
+
+module.exports = parsed.data;
