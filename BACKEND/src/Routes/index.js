@@ -14,5 +14,9 @@ router.use('/roles', require('./roles.routes'));
 router.use('/ceis', require('./ceis.routes'));
 router.use('/seedbeds', require('./seedbeds.routes'));
 router.use('/documents', require('./documents.routes'));
+router.use('/news', require('./news.routes'));
+router.use('/events', require('./events.routes'));
+router.use('/contact', require('./contact.routes'));
+router.use('/dashboard', require('./dashboard.routes'));
 
 module.exports = router;

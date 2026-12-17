@@ -8,3 +8,13 @@ const slugify = (value = '') =>
     .replace(/^-+|-+$/g, '');
 
 module.exports = slugify;
+
+/** Slug único: añade -2, -3… si ya está tomado (`isTaken(slug)` devuelve promesa). */
+const uniqueSlug = async (base, isTaken) => {
+  const root = slugify(base).slice(0, 200) || 'item';
+  let candidate = root;
+  for (let n = 2; await isTaken(candidate); n += 1) candidate = `${root}-${n}`;
+  return candidate;
+};
+
+module.exports.uniqueSlug = uniqueSlug;
