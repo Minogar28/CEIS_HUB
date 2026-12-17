@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "CEIS HUB API",
-    "version": "1.0.0",
-    "description": "Documentación automática de la API"
+    "version": "2.0.0",
+    "description": "API REST del Consejo Estudiantil de Ingeniería de Sistemas. Ver API_CONTRACT.md."
   },
   "servers": [
     {
@@ -13,6 +13,9 @@
   "paths": {
     "/api/health": {
       "get": {
+        "tags": [
+          "Health"
+        ],
         "description": "",
         "responses": {
           "200": {
@@ -26,24 +29,14 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Iniciar sesión y obtener JWT con roles y permisos",
+        "summary": "Iniciar sesión (correo o usuario + contraseña)",
         "description": "",
         "responses": {
           "200": {
-            "description": "Login exitoso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Faltan credenciales"
+            "description": "OK"
           },
           "401": {
-            "description": "Credenciales inválidas o usuario inactivo"
+            "description": "Credenciales inválidas"
           }
         },
         "requestBody": {
@@ -51,8 +44,8 @@
           "content": {
             "application/json": {
               "example": {
-                "email": "admin@ceis.com",
-                "password": "Admin123*"
+                "email": "admin@unicartagena.edu.co",
+                "password": "Clave1234"
               }
             }
           }
@@ -64,27 +57,14 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Registrar un usuario nuevo y devolver su JWT",
+        "summary": "Registro de estudiante (rol estudiante por defecto)",
         "description": "",
         "responses": {
           "201": {
-            "description": "Registro exitoso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Datos inválidos"
-          },
-          "404": {
-            "description": "Rol no encontrado o inactivo"
+            "description": "Created"
           },
           "409": {
-            "description": "El correo o nombre de usuario ya existe"
+            "description": "EMAIL_TAKEN"
           }
         },
         "requestBody": {
@@ -92,89 +72,149 @@
           "content": {
             "application/json": {
               "example": {
-                "email": "jperez@mail.com",
-                "password": "Clave123*",
-                "nombre_usuario": "jperez",
-                "nombres": "Juan",
-                "apellidos": "Pérez",
-                "tipo_identificacion": "CC",
-                "numero_identificacion": "123456",
-                "fecha_nacimiento": "2000-01-15",
-                "telefono": "3001234567",
-                "id_empresa": 1,
-                "rol_id": 1
+                "firstName": "Ana",
+                "lastName": "Rodríguez",
+                "email": "arodriguez@unicartagena.edu.co",
+                "studentCode": "0222010145",
+                "semester": 2,
+                "password": "Secreta123"
               }
             }
           }
         }
       }
     },
-    "/api/usuarios": {
+    "/api/auth/me": {
       "get": {
         "tags": [
-          "Usuario"
+          "Auth"
         ],
-        "summary": "Listar usuarios",
+        "summary": "Usuario autenticado con permisos vigentes",
         "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Lista de usuarios"
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Solicitar enlace de restablecimiento (siempre 200)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "usuario@unicartagena.edu.co"
+              }
+            }
           }
         }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Restablecer contraseña con el token del correo",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "INVALID_TOKEN"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "token": "...",
+                "password": "NuevaClave123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Listar usuarios (paginado). Filtros: status, roleId, search",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "Usuario"
+          "Users"
         ],
-        "summary": "Crear usuario",
+        "summary": "Crear usuario (roleIds requiere users.assign_roles)",
         "description": "",
         "responses": {
           "201": {
-            "description": "Usuario creado"
+            "description": "Created"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "example": {
-                "nombre_usuario": "jperez",
-                "email": "jperez@mail.com",
-                "password_hash": "hash",
-                "nombres": "Juan",
-                "apellidos": "Pérez",
-                "tipo_identificacion": "CC",
-                "numero_identificacion": "123456",
-                "telefono": "3001234567",
-                "id_empresa": 1
+                "firstName": "Juan",
+                "lastName": "Pérez",
+                "email": "jperez@unicartagena.edu.co",
+                "studentCode": "0222010001",
+                "semester": 3,
+                "roleIds": [
+                  "3"
+                ],
+                "status": "active"
               }
             }
           }
         }
       }
     },
-    "/api/usuarios/{id}": {
+    "/api/users/{id}": {
       "get": {
         "tags": [
-          "Usuario"
+          "Users"
         ],
-        "summary": "Obtener usuario por id",
+        "summary": "Obtener usuario",
         "description": "",
         "parameters": [
           {
@@ -188,61 +228,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Usuario encontrado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Usuario"
-        ],
-        "summary": "Actualizar usuario",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Usuario actualizado"
-          },
-          "404": {
-            "description": "No encontrado"
+            "description": "OK"
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre_usuario": "jperez",
-                "email": "jperez@mail.com",
-                "password_hash": "hash",
-                "nombres": "Juan",
-                "apellidos": "Pérez",
-                "tipo_identificacion": "CC",
-                "numero_identificacion": "123456",
-                "telefono": "3001234567",
-                "id_empresa": 1
-              }
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Editar usuario (parcial)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
-        }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "Usuario"
+          "Users"
         ],
-        "summary": "Desactivar usuario (borrado lógico)",
+        "summary": "Eliminar usuario (borrado lógico). 403 si es superadmin",
         "description": "",
         "parameters": [
           {
@@ -255,63 +281,100 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Usuario desactivado"
-          },
-          "404": {
-            "description": "No encontrado"
+          "204": {
+            "description": "No Content"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
-    "/api/roles": {
+    "/api/roles/all": {
       "get": {
         "tags": [
-          "Rol"
+          "Roles"
         ],
-        "summary": "Listar roles",
+        "summary": "Todos los roles activos, sin paginar (para selects)",
         "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Lista de roles"
+            "description": "OK"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/roles/permissions": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Catálogo de permisos activos",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/roles/": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Listar roles (paginado)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "Rol"
+          "Roles"
         ],
         "summary": "Crear rol",
         "description": "",
         "responses": {
           "201": {
-            "description": "Rol creado"
+            "description": "Created"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "example": {
-                "nombre": "Administrador",
-                "descripcion": "Acceso total",
-                "id_empresa": 1
+                "name": "Editor",
+                "description": "Publica noticias",
+                "permissions": [
+                  "news.read",
+                  "news.create"
+                ]
               }
             }
           }
@@ -321,9 +384,9 @@
     "/api/roles/{id}": {
       "get": {
         "tags": [
-          "Rol"
+          "Roles"
         ],
-        "summary": "Obtener rol por id",
+        "summary": "Obtener rol",
         "description": "",
         "parameters": [
           {
@@ -337,55 +400,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Rol encontrado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Rol"
-        ],
-        "summary": "Actualizar rol",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Rol actualizado"
-          },
-          "404": {
-            "description": "No encontrado"
+            "description": "OK"
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre": "Administrador",
-                "descripcion": "Acceso total",
-                "id_empresa": 1
-              }
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Editar rol (los de sistema no cambian de nombre)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
-        }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "Rol"
+          "Roles"
         ],
-        "summary": "Desactivar rol (borrado lógico)",
+        "summary": "Eliminar rol. 403 si es de sistema, 409 si tiene usuarios",
         "description": "",
         "parameters": [
           {
@@ -398,1585 +453,24 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Rol desactivado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      }
-    },
-    "/api/permisos": {
-      "get": {
-        "tags": [
-          "Permiso"
-        ],
-        "summary": "Listar permisos",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "modulo",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de permisos"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Permiso"
-        ],
-        "summary": "Crear permiso",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Permiso creado"
+          "204": {
+            "description": "No Content"
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre": "Crear usuario",
-                "codigo": "USR_CREATE",
-                "descripcion": "Permite crear usuarios",
-                "modulo": "usuarios",
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/permisos/{id}": {
-      "get": {
-        "tags": [
-          "Permiso"
-        ],
-        "summary": "Obtener permiso por id",
-        "description": "",
-        "parameters": [
+        "security": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
+            "bearerAuth": []
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "Permiso encontrado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Permiso"
-        ],
-        "summary": "Actualizar permiso",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Permiso actualizado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre": "Crear usuario",
-                "codigo": "USR_CREATE",
-                "descripcion": "Permite crear usuarios",
-                "modulo": "usuarios",
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Permiso"
-        ],
-        "summary": "Desactivar permiso (borrado lógico)",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Permiso desactivado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      }
-    },
-    "/api/modulos": {
-      "get": {
-        "tags": [
-          "Modulo"
-        ],
-        "summary": "Listar módulos",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "estado",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "tipo",
-            "in": "query",
-            "description": "item | parent",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "parent_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de módulos"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Modulo"
-        ],
-        "summary": "Crear módulo",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Módulo creado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre_modulo": "Seguridad",
-                "parent_id": null,
-                "tipo": "parent",
-                "ruta": "/seguridad",
-                "icono": "fa-lock",
-                "orden": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/modulos/{id}": {
-      "get": {
-        "tags": [
-          "Modulo"
-        ],
-        "summary": "Obtener módulo por id",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Módulo encontrado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Modulo"
-        ],
-        "summary": "Actualizar módulo",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Módulo actualizado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "nombre_modulo": "Seguridad",
-                "parent_id": null,
-                "tipo": "parent",
-                "ruta": "/seguridad",
-                "icono": "fa-lock",
-                "orden": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Modulo"
-        ],
-        "summary": "Desactivar módulo (borrado lógico)",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Módulo desactivado"
-          },
-          "404": {
-            "description": "No encontrado"
-          }
-        }
-      }
-    },
-    "/api/usuario-rol": {
-      "get": {
-        "tags": [
-          "UsuarioRol"
-        ],
-        "summary": "Listar asignaciones usuario-rol",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "usuario_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "rol_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "estado_activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de asignaciones"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "UsuarioRol"
-        ],
-        "summary": "Asignar rol a usuario",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Rol asignado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "usuario_id": 1,
-                "rol_id": 1,
-                "asignado_por": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/usuario-rol/{id}": {
-      "get": {
-        "tags": [
-          "UsuarioRol"
-        ],
-        "summary": "Obtener asignación por id",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación encontrada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "UsuarioRol"
-        ],
-        "summary": "Actualizar asignación usuario-rol",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación actualizada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "usuario_id": 1,
-                "rol_id": 1,
-                "asignado_por": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "UsuarioRol"
-        ],
-        "summary": "Desactivar asignación usuario-rol",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación desactivada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
-      }
-    },
-    "/api/rol-permiso": {
-      "get": {
-        "tags": [
-          "RolPermiso"
-        ],
-        "summary": "Listar asignaciones rol-permiso",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "rol_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "permiso_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "estado_activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de asignaciones"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "RolPermiso"
-        ],
-        "summary": "Asignar permiso a rol",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Permiso asignado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "rol_id": 1,
-                "permiso_id": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/rol-permiso/{id}": {
-      "get": {
-        "tags": [
-          "RolPermiso"
-        ],
-        "summary": "Obtener asignación por id",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación encontrada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "RolPermiso"
-        ],
-        "summary": "Actualizar asignación rol-permiso",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación actualizada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "rol_id": 1,
-                "permiso_id": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "RolPermiso"
-        ],
-        "summary": "Desactivar asignación rol-permiso",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación desactivada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
-      }
-    },
-    "/api/rol-modulo": {
-      "get": {
-        "tags": [
-          "RolModulo"
-        ],
-        "summary": "Listar asignaciones rol-módulo",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id_empresa",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "rol_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "modulo_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "estado_activo",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de asignaciones"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "RolModulo"
-        ],
-        "summary": "Asignar módulo a rol",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "Módulo asignado"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "rol_id": 1,
-                "modulo_id": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/rol-modulo/{id}": {
-      "get": {
-        "tags": [
-          "RolModulo"
-        ],
-        "summary": "Obtener asignación por id",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación encontrada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "RolModulo"
-        ],
-        "summary": "Actualizar asignación rol-módulo",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación actualizada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "example": {
-                "rol_id": 1,
-                "modulo_id": 1,
-                "id_empresa": 1
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "RolModulo"
-        ],
-        "summary": "Desactivar asignación rol-módulo",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Asignación desactivada"
-          },
-          "404": {
-            "description": "No encontrada"
-          }
-        }
+        ]
       }
     }
   },
   "components": {
-    "schemas": {
-      "Usuario": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "nombre_usuario": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "jperez"
-                  }
-                }
-              },
-              "email": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "jperez@mail.com"
-                  }
-                }
-              },
-              "password_hash": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "hash"
-                  }
-                }
-              },
-              "nombres": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Juan"
-                  }
-                }
-              },
-              "apellidos": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Pérez"
-                  }
-                }
-              },
-              "tipo_identificacion": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "CC"
-                  }
-                }
-              },
-              "numero_identificacion": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "123456"
-                  }
-                }
-              },
-              "telefono": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "3001234567"
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "Rol": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "nombre": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Administrador"
-                  }
-                }
-              },
-              "descripcion": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Acceso total"
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "Permiso": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "nombre": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Crear usuario"
-                  }
-                }
-              },
-              "codigo": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "USR_CREATE"
-                  }
-                }
-              },
-              "descripcion": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Permite crear usuarios"
-                  }
-                }
-              },
-              "modulo": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "usuarios"
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "Modulo": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "nombre_modulo": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Seguridad"
-                  }
-                }
-              },
-              "parent_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {}
-                }
-              },
-              "tipo": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "enum": {
-                    "type": "array",
-                    "example": [
-                      "item",
-                      "parent"
-                    ],
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "parent"
-                  }
-                }
-              },
-              "ruta": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "/seguridad"
-                  }
-                }
-              },
-              "icono": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "fa-lock"
-                  }
-                }
-              },
-              "orden": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "UsuarioRol": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "usuario_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "rol_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "asignado_por": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "RolPermiso": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "rol_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "permiso_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "RolModulo": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "rol_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "modulo_id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              },
-              "id_empresa": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "integer"
-                  },
-                  "example": {
-                    "type": "number",
-                    "example": 1
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "RoleInfo": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "1"
-                  }
-                }
-              },
-              "slug": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "administrador"
-                  }
-                }
-              },
-              "name": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Administrador"
-                  }
-                }
-              },
-              "description": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Acceso total"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "AuthUser": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "1"
-                  }
-                }
-              },
-              "name": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "Juan Pérez"
-                  }
-                }
-              },
-              "email": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "jperez@mail.com"
-                  }
-                }
-              },
-              "studentCode": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "123456"
-                  }
-                }
-              },
-              "roles": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "array"
-                  },
-                  "items": {
-                    "$ref": "#/components/schemas/RoleInfo"
-                  }
-                }
-              },
-              "permissions": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "array"
-                  },
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "type": {
-                        "type": "string",
-                        "example": "string"
-                      }
-                    }
-                  },
-                  "example": {
-                    "type": "array",
-                    "example": [
-                      "users.read",
-                      "roles.read"
-                    ],
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "isSuperadmin": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "boolean"
-                  },
-                  "example": {
-                    "type": "boolean",
-                    "example": false
-                  }
-                }
-              },
-              "status": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "active"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "AuthResponse": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "object"
-          },
-          "properties": {
-            "type": "object",
-            "properties": {
-              "token": {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "example": "string"
-                  },
-                  "example": {
-                    "type": "string",
-                    "example": "eyJhbGciOiJIUzI1NiIs..."
-                  }
-                }
-              },
-              "user": {
-                "$ref": "#/components/schemas/AuthUser"
-              }
-            }
-          }
-        }
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
