@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalImageSchema } from '@/helpers/media';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Selecciona una fecha');
 const optionalUrl = z
@@ -21,6 +22,7 @@ export const eventFormSchema = z
     virtualLink: optionalUrl,
     description: z.string().trim().min(10, 'Describe el evento (mín. 10 caracteres)').max(400),
     fullDescription: z.string().trim().max(20000),
+    imageUrl: optionalImageSchema,
     /** Vacío = sin límite de cupos. */
     capacity: z
       .string()

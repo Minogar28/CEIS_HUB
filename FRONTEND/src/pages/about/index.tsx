@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Download, Mail, MapPin, Shield } from 'lucide-react';
+import { CheckCircle2, Download, Mail, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -23,11 +23,6 @@ export const AboutCeis: React.FC = () => {
         <section className="relative rounded-3xl bg-gradient-to-br from-ceis-dark via-ceis-primary to-udec-blue text-white p-8 sm:p-14 overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold">
-              <Shield className="w-3.5 h-3.5 text-amber-300" />
-              <span>Representación Oficial Estudiantil</span>
-            </div>
-
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
               Consejo Estudiantil de Ingeniería de Sistemas (CEIS)
             </h1>
@@ -217,10 +212,6 @@ export const AboutCeis: React.FC = () => {
             {/* Info de Ubicación */}
             <div className="space-y-6">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ceis-primary/20 text-ceis-secondary text-xs font-semibold">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>Atención Presencial & Virtual</span>
-                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold">Oficina del CEIS en Campus</h2>
                 <p className="text-xs sm:text-sm text-fg-subtle leading-relaxed">
                   Visítanos en la oficina estudiantil de la Facultad de Ingeniería o escríbenos

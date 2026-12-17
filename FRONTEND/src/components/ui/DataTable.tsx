@@ -157,7 +157,7 @@ export function DataTable<T>({
         <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
       )}
 
-      {footer && <div className="p-4 border-t border-border">{footer}</div>}
+      {footer && <div className="p-4 border-t border-border empty:hidden">{footer}</div>}
     </div>
   );
 }

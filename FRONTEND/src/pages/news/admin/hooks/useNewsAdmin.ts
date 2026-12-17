@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { uploadPendingAttachments } from '@/services/media.service';
 import { createNews, deleteNews, listNews, updateNews, type ListNewsParams } from '@/services/news.service';
 import { ApiError } from '@/helpers/apiError';
 import { splitList } from '@/helpers/formErrors';
@@ -10,7 +11,7 @@ import type { NewsArticle, NewsPayload } from '@/types/news.types';
 const toPayload = (values: NewsFormValues): NewsPayload => ({
   title: values.title,
   category: values.category,
-  author: { name: values.author.name, role: values.author.role },
+  author: { name: values.author.name, role: values.author.role, avatar: values.author.avatar || undefined },
   excerpt: values.excerpt,
   content: values.content,
   imageUrl: values.imageUrl || undefined,
@@ -36,15 +37,21 @@ export function useNewsAdmin() {
     setIsCreating(false);
   };
 
-  const submit = async (values: NewsFormValues) => {
+  const submit = async (values: NewsFormValues, pendingFiles: File[] = []) => {
     const payload = toPayload(values);
     if (editing) {
-      // imageUrl vacío al editar = quitar la imagen
-      await updateNews(editing.id, { ...payload, imageUrl: values.imageUrl || '' });
+      // Vacío al editar = quitar la imagen
+      await updateNews(editing.id, {
+        ...payload,
+        imageUrl: values.imageUrl || '',
+        author: { ...payload.author, avatar: values.author.avatar || '' },
+      });
       toast.success('Noticia actualizada');
     } else {
-      await createNews(payload);
-      toast.success('Noticia publicada');
+      const created = await createNews(payload);
+      const failed = pendingFiles.length ? await uploadPendingAttachments('news', created.id, pendingFiles) : 0;
+      if (failed) toast.warning(`Noticia publicada, pero ${failed} adjunto(s) no se pudieron subir. Edítala para reintentar.`);
+      else toast.success('Noticia publicada');
     }
     closeForm();
     list.refresh();

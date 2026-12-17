@@ -1,3 +1,5 @@
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPagination } from '@/hooks/useClientPagination';
 import React from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -33,6 +35,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
     saveProject,
     deleteProject,
   } = useSeedbedProjects({ seedbedId, onChange });
+  const pagination = useClientPagination(projects, 5);
 
   return (
     <Card className="p-5 sm:p-6">
@@ -58,7 +61,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
         <EmptyState icon={<FolderKanban className="w-6 h-6" />} title="Sin proyectos todavía" className="py-8" />
       ) : (
         <div className="space-y-2">
-          {projects.map((project) => (
+          {pagination.pageItems.map((project) => (
             <div key={project.id} className="p-3 rounded-xl bg-surface-2 border border-border">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -96,6 +99,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
               </div>
             </div>
           ))}
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />
         </div>
       )}
 

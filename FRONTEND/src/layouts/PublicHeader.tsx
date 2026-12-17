@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  GraduationCap,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -10,6 +9,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { BrandMark } from '@/components/ui/BrandMark';
 import { cn } from '@/helpers/utils';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -37,24 +37,14 @@ export const PublicHeader: React.FC = () => {
     <>
       <header
         className={cn(
-          'sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border shadow-xs transition-transform duration-300',
+          'sticky top-0 z-50 glass-bar transition-transform duration-300',
           isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Logo */}
-          <Link to={ROUTES.home} className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-ceis-primary to-ceis-accent flex items-center justify-center text-white shadow-md shadow-ceis-primary/20 group-hover:scale-105 transition-transform">
-              <GraduationCap className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-ceis-dark to-ceis-primary dark:from-ceis-secondary dark:to-ceis-accent bg-clip-text text-transparent">
-                CEIS HUB
-              </span>
-              <span className="hidden sm:block text-[10px] font-medium text-fg-muted tracking-wider uppercase -mt-1">
-                Ingeniería de Sistemas · UdeC
-              </span>
-            </div>
+          <Link to={ROUTES.home} className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ceis-primary/40">
+            <BrandMark subtitle="Ingeniería de Sistemas · UdeC" />
           </Link>
 
           {/* Nav Links Desktop */}

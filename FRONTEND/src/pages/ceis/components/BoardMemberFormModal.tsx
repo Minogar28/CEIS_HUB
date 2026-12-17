@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { ImageUploadField } from '@/components/media/ImageUploadField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -14,6 +15,8 @@ export interface BoardMemberFormValues {
   semester: number;
   email: string;
   bio: string;
+  /** Foto de perfil (`/api/files/:id` o URL). Vacío = sin foto. */
+  avatar: string;
   githubUrl: string;
   linkedinUrl: string;
   isExecutive: boolean;
@@ -32,6 +35,7 @@ const EMPTY: BoardMemberFormValues = {
   semester: 1,
   email: '',
   bio: '',
+  avatar: '',
   githubUrl: '',
   linkedinUrl: '',
   isExecutive: false,
@@ -54,6 +58,7 @@ export const BoardMemberFormModal: React.FC<BoardMemberFormModalProps> = ({
           semester: member.semester,
           email: member.email,
           bio: member.bio,
+          avatar: member.avatar ?? '',
           githubUrl: member.githubUrl ?? '',
           linkedinUrl: member.linkedinUrl ?? '',
           isExecutive: member.isExecutive ?? false,
@@ -115,6 +120,15 @@ export const BoardMemberFormModal: React.FC<BoardMemberFormModalProps> = ({
       }
     >
       <div className="space-y-4">
+        <ImageUploadField
+          label="Foto de perfil"
+          value={values.avatar}
+          onChange={(avatar) => setValues((prev) => ({ ...prev, avatar }))}
+          name={values.name}
+          error={errors.avatar}
+          hint="Cuadrada y de frente se ve mejor. PNG, JPG o WebP, máximo 5 MB."
+          disabled={isSubmitting}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="Nombre completo"

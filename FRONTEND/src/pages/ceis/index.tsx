@@ -1,7 +1,10 @@
 import React from 'react';
-import { Mail, Pencil, Plus, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Mail, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPagination } from '@/hooks/useClientPagination';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
@@ -29,6 +32,7 @@ export const BoardMembers: React.FC = () => {
     remove,
     closeForm,
   } = useBoardMembers();
+  const pagination = useClientPagination(members, 10, search);
 
   const columns: Column<BoardMember>[] = [
     {
@@ -36,9 +40,7 @@ export const BoardMembers: React.FC = () => {
       header: 'Integrante',
       render: (member) => (
         <div className="flex items-start gap-3">
-          <div className="shrink-0 w-9 h-9 rounded-xl bg-ceis-primary/10 text-ceis-primary flex items-center justify-center">
-            <Users className="w-4 h-4" />
-          </div>
+          <Avatar name={member.name} src={member.avatar} size="sm" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-fg">{member.name}</span>
@@ -127,7 +129,10 @@ export const BoardMembers: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={members}
+        data={pagination.pageItems}
+        footer={
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />
+        }
         rowKey={(member) => member.id}
         isLoading={isLoading}
         emptyTitle="Sin integrantes registrados"

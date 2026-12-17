@@ -17,6 +17,7 @@ export interface AcademicEvent {
   virtualLink?: string;
   description: string;
   fullDescription: string;
+  imageUrl?: string;
   capacity?: number;
   registeredCount: number;
   speaker?: {
@@ -55,6 +56,7 @@ export interface EventPayload {
   virtualLink?: string;
   description: string;
   fullDescription: string;
+  imageUrl?: string;
   capacity?: number | null;
   speaker?: { name: string; role: string; organization?: string } | null;
   requirements: string[];

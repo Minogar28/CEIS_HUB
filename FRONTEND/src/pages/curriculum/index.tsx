@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, GraduationCap, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { GraduationCap, ListChecks, RotateCcw, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
@@ -39,10 +39,6 @@ export const Curriculum: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ceis-primary/10 text-ceis-primary text-xs font-semibold">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Malla Curricular Oficial · Universidad de Cartagena</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">
               Pensum Interactivo de Ingeniería de Sistemas
             </h1>
@@ -56,7 +52,7 @@ export const Curriculum: React.FC = () => {
           <div className="flex items-center gap-3 bg-surface p-3 rounded-2xl border border-border shadow-xs self-start md:self-auto">
             <div className="flex flex-col text-right">
               <span className="text-xs font-bold text-fg flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Simulador de Progreso
+                <ListChecks className="w-3.5 h-3.5 text-ceis-primary" /> Simulador de progreso
               </span>
               <span className="text-[10px] text-fg-muted">Marca materias aprobadas</span>
             </div>

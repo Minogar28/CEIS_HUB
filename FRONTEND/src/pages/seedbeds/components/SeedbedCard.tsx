@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, FlaskConical, MapPin, Users } from 'lucide-react';
+import { ArrowRight, Clock, MapPin, Users } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { buildPath, ROUTES } from '@/routes/routes';
@@ -9,15 +10,9 @@ import { STATUS_VARIANT } from '../helpers/seedbeds';
 /** Tarjeta de un semillero en la vitrina pública. */
 export const SeedbedCard: React.FC<{ seedbed: Seedbed }> = ({ seedbed }) => (
   <Link to={buildPath(ROUTES.seedbedDetail, { slug: seedbed.slug })} className="group">
-    <Card className="p-6 h-full flex flex-col hover:border-ceis-primary/40 hover:-translate-y-0.5 transition-all">
+    <Card className="p-6 h-full flex flex-col group-hover:border-ceis-primary/35 group-hover:-translate-y-0.5 group-hover:shadow-[0_16px_36px_-18px_rgb(15_76_129/0.35)]">
       <div className="flex items-start justify-between gap-3 mb-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-ceis-primary to-ceis-accent flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
-          {seedbed.logoUrl ? (
-            <img src={seedbed.logoUrl} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <FlaskConical className="w-6 h-6" />
-          )}
-        </div>
+        <Avatar name={seedbed.acronym} src={seedbed.logoUrl} size="lg" shape="rounded" />
         <Badge variant={STATUS_VARIANT[seedbed.status]}>
           {SEEDBED_STATUS_LABEL[seedbed.status]}
         </Badge>

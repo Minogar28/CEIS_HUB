@@ -33,6 +33,8 @@ export function useBoardMembers() {
       semester: values.semester,
       email: values.email,
       bio: values.bio,
+      // Vacío = quitar la foto
+      avatar: values.avatar,
       githubUrl: values.githubUrl || undefined,
       linkedinUrl: values.linkedinUrl || undefined,
       isExecutive: values.isExecutive,

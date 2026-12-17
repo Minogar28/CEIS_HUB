@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalImageSchema } from '@/helpers/media';
 import { RESEARCH_LINES } from '@/types/seedbeds.types';
 
 const optionalUrl = z
@@ -53,7 +54,7 @@ export const seedbedSchema = z.object({
   instagram: optionalUrl,
   github: optionalUrl,
   website: optionalUrl,
-  logoUrl: optionalUrl,
+  logoUrl: optionalImageSchema,
 
   /** Separadas por coma; se convierten a arreglo al enviar. */
   tags: z.string().trim().optional(),

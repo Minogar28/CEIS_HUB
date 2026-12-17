@@ -1,7 +1,10 @@
-import { Ticket, X } from 'lucide-react';
-import { formatDateRange } from '@/helpers/utils';
+import { Calendar, CheckCircle2, Clock, MapPin, Mic, Ticket, Video } from 'lucide-react';
+import { AttachmentList } from '@/components/media/AttachmentList';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { mediaUrl } from '@/helpers/media';
+import { formatDateRange } from '@/helpers/utils';
 import type { AcademicEvent } from '@/types/events.types';
 
 interface EventDetailModalProps {
@@ -10,71 +13,75 @@ interface EventDetailModalProps {
   onRegister: (event: AcademicEvent) => void;
 }
 
-/** Modal con el detalle completo de un evento. */
-export const EventDetailModal: React.FC<EventDetailModalProps> = ({
-  event: evt,
-  onClose,
-  onRegister,
-}) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-    <div className="bg-surface w-full max-w-xl rounded-3xl shadow-2xl border border-border overflow-hidden flex flex-col max-h-[90vh]">
-      <div className="p-6 border-b border-border flex items-start justify-between">
-        <div>
-          <Badge variant="primary" className="mb-2">
-            {evt.type}
-          </Badge>
-          <h2 className="text-xl font-bold text-fg">{evt.title}</h2>
-        </div>
-        <button onClick={onClose} className="p-1 text-fg-subtle hover:text-fg rounded-full">
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-      <div className="p-6 overflow-y-auto space-y-4 text-sm text-fg whitespace-pre-line leading-relaxed">
-        <div className="bg-surface-2 p-4 rounded-2xl border border-border space-y-1 text-xs">
-          <p>
-            <strong>📅 Fecha:</strong> {formatDateRange(evt.startDate, evt.endDate)}
-          </p>
-          <p>
-            <strong>⏰ Horario:</strong> {evt.time}
-          </p>
-          <p>
-            <strong>📍 Lugar:</strong> {evt.location}
-          </p>
-          {evt.speaker && (
-            <p>
-              <strong>🎙️ Ponente/Organizador:</strong> {evt.speaker.name} ({evt.speaker.role})
-            </p>
+/** Detalle completo de un evento: portada, datos clave, descripción, requisitos y documentos. */
+export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, onClose, onRegister }) => {
+  const facts = [
+    { icon: Calendar, label: 'Fecha', value: formatDateRange(evt.startDate, evt.endDate) },
+    { icon: Clock, label: 'Horario', value: evt.time },
+    { icon: evt.isVirtual ? Video : MapPin, label: evt.isVirtual ? 'Modalidad' : 'Lugar', value: evt.isVirtual ? 'Virtual' : evt.location },
+    ...(evt.speaker
+      ? [{ icon: Mic, label: 'Ponente', value: [evt.speaker.name, evt.speaker.role, evt.speaker.organization].filter(Boolean).join(' · ') }]
+      : []),
+  ].filter((f) => f.value);
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={evt.title}
+      footer={
+        <>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Cerrar
+          </Button>
+          {evt.status === 'open' && (
+            <Button variant="primary" size="sm" leftIcon={<Ticket className="h-3.5 w-3.5" />} onClick={() => onRegister(evt)}>
+              Inscribirme ahora
+            </Button>
           )}
-        </div>
-        <div>{evt.fullDescription}</div>
-        {evt.requirements && (
-          <div className="pt-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-fg-muted mb-2">
-              Requisitos para Asistir:
-            </h4>
-            <ul className="list-disc list-inside space-y-1 text-xs text-fg-muted">
-              {evt.requirements.map((req, i) => (
-                <li key={i}>{req}</li>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        {evt.imageUrl && (
+          <img src={mediaUrl(evt.imageUrl)} alt="" className="w-full aspect-[16/8] rounded-xl border border-border object-cover" />
+        )}
+        <Badge variant={evt.type === 'Hackathon' ? 'warning' : 'primary'}>{evt.type}</Badge>
+
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {facts.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ceis-primary" />
+              <div className="min-w-0">
+                <dt className="text-xs text-fg-muted">{label}</dt>
+                <dd className="text-sm font-medium text-fg">{value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+
+        {evt.fullDescription && (
+          <div className="max-w-[68ch] whitespace-pre-line text-sm leading-7 text-fg">{evt.fullDescription}</div>
+        )}
+
+        {evt.requirements && evt.requirements.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-fg">Requisitos para asistir</h3>
+            <ul className="space-y-1.5">
+              {evt.requirements.map((req) => (
+                <li key={req} className="flex items-start gap-2 text-sm text-fg-muted">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ceis-primary" /> {req}
+                </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
+
+        <div className="border-t border-border pt-4 empty:hidden">
+          <AttachmentList entity="events" entityId={evt.id} />
+        </div>
       </div>
-      <div className="p-4 bg-surface-2 border-t border-border flex justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={onClose}>
-          Cerrar
-        </Button>
-        {evt.status === 'open' && (
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={<Ticket className="w-3.5 h-3.5" />}
-            onClick={() => onRegister(evt)}
-          >
-            Inscribirme Ahora
-          </Button>
-        )}
-      </div>
-    </div>
-  </div>
-);
+    </Modal>
+  );
+};

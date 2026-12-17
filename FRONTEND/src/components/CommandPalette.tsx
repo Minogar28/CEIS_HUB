@@ -55,7 +55,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Inicio',
     subtitle: 'Página principal de CEIS HUB',
     path: ROUTES.home,
-    icon: <Home className="w-4 h-4 text-ceis-primary" />,
+    icon: <Home className="w-4 h-4" />,
   },
   {
     id: 'nav-news',
@@ -64,7 +64,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Noticias y Comunicados',
     subtitle: 'Boletín oficial, adiciones, cancelaciones y convocatorias',
     path: ROUTES.news,
-    icon: <Newspaper className="w-4 h-4 text-ceis-accent" />,
+    icon: <Newspaper className="w-4 h-4" />,
   },
   {
     id: 'nav-events',
@@ -73,7 +73,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Eventos y Actividades',
     subtitle: 'Semana de Sistemas, Hackathons y Talleres',
     path: ROUTES.events,
-    icon: <Calendar className="w-4 h-4 text-amber-500" />,
+    icon: <Calendar className="w-4 h-4" />,
   },
   {
     id: 'nav-seedbeds',
@@ -82,7 +82,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Semilleros de Investigación',
     subtitle: 'Grupos estudiantiles y líneas de investigación',
     path: ROUTES.seedbeds,
-    icon: <FlaskConical className="w-4 h-4 text-emerald-500" />,
+    icon: <FlaskConical className="w-4 h-4" />,
   },
   {
     id: 'nav-curriculum',
@@ -91,7 +91,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Pensum Interactivo',
     subtitle: 'Malla curricular de 10 semestres y simulador de créditos',
     path: ROUTES.curriculum,
-    icon: <BookOpen className="w-4 h-4 text-indigo-500" />,
+    icon: <BookOpen className="w-4 h-4" />,
   },
   {
     id: 'nav-about',
@@ -100,7 +100,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Sobre el CEIS',
     subtitle: 'Mesa directiva, comités de trabajo, estatutos y contacto',
     path: ROUTES.aboutCeis,
-    icon: <Info className="w-4 h-4 text-teal-500" />,
+    icon: <Info className="w-4 h-4" />,
   },
   {
     id: 'nav-register',
@@ -109,7 +109,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Registro de Estudiante',
     subtitle: 'Crea tu cuenta institucional en CEIS HUB',
     path: ROUTES.register,
-    icon: <UserPlus className="w-4 h-4 text-emerald-600" />,
+    icon: <UserPlus className="w-4 h-4" />,
   },
   {
     id: 'nav-login',
@@ -118,7 +118,7 @@ const STATIC_NAV_ITEMS: SearchResultItem[] = [
     title: 'Iniciar Sesión',
     subtitle: 'Acceso a la plataforma con tu correo institucional',
     path: ROUTES.login,
-    icon: <LogIn className="w-4 h-4 text-blue-600" />,
+    icon: <LogIn className="w-4 h-4" />,
   },
 ];
 
@@ -209,7 +209,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         title: `${s.acronym} — ${s.name}`,
         subtitle: `${s.researchLine} · ${s.members.length} integrantes`,
         path: buildPath(ROUTES.seedbedDetail, { slug: s.slug }),
-        icon: <FlaskConical className="w-4 h-4 text-emerald-500" />,
+        icon: <FlaskConical className="w-4 h-4" />,
       }));
 
     // 3. Noticias
@@ -228,7 +228,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         title: n.title,
         subtitle: `${n.category} · ${formatDate(n.publishedAt)}`,
         path: ROUTES.news,
-        icon: <Newspaper className="w-4 h-4 text-ceis-accent" />,
+        icon: <Newspaper className="w-4 h-4" />,
       }));
 
     // 4. Eventos
@@ -248,7 +248,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         title: e.title,
         subtitle: `${e.type} · ${formatDateRange(e.startDate, e.endDate)} (${e.isVirtual ? 'Virtual' : 'Presencial'})`,
         path: ROUTES.events,
-        icon: <Calendar className="w-4 h-4 text-amber-500" />,
+        icon: <Calendar className="w-4 h-4" />,
       }));
 
     // 5. Asignaturas del Pensum
@@ -267,7 +267,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         title: `${subj.name} (${subj.code})`,
         subtitle: `Semestre ${subj.semester} · ${subj.credits} créditos · ${subj.areaLabel}`,
         path: ROUTES.curriculum,
-        icon: <GraduationCap className="w-4 h-4 text-indigo-500" />,
+        icon: <GraduationCap className="w-4 h-4" />,
       }));
 
     return [
@@ -310,14 +310,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   return createPortal(
     <div
-      className="fixed inset-0 z-100 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-overlay backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-100 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-overlay backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Búsqueda global en CEIS HUB"
-        className="w-full max-w-2xl bg-surface border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl glass-strong rounded-2xl overflow-hidden flex flex-col max-h-[80vh] animate-glass-in"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >

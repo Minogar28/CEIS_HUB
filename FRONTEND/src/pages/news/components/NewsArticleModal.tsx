@@ -1,7 +1,11 @@
-import { ExternalLink, Share2, X } from 'lucide-react';
-import { formatDate } from '@/helpers/utils';
+import { Calendar, Clock, ExternalLink, Link2, Share2 } from 'lucide-react';
+import { AttachmentList } from '@/components/media/AttachmentList';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { mediaUrl } from '@/helpers/media';
+import { formatDate } from '@/helpers/utils';
 import type { NewsArticle } from '@/types/news.types';
 
 interface NewsArticleModalProps {
@@ -10,81 +14,79 @@ interface NewsArticleModalProps {
   onShare: (article: NewsArticle) => void;
 }
 
-/** Modal de lectura completa de un comunicado. */
-export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
-  article,
-  onClose,
-  onShare,
-}) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-    <div className="bg-surface w-full max-w-2xl rounded-3xl shadow-2xl border border-border max-h-[90vh] flex flex-col overflow-hidden">
-      {/* Modal Header */}
-      <div className="p-6 border-b border-border flex items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <Badge variant="primary">{article.category}</Badge>
-          <h2 className="text-lg sm:text-xl font-bold text-fg leading-snug">{article.title}</h2>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-fg-subtle">
-            <span>📅 {formatDate(article.publishedAt)}</span>
-            <span>⏱️ {article.readTime} de lectura</span>
-            <span>
-              ✍️ {article.author.name} ({article.author.role})
-            </span>
-          </div>
-        </div>
-        <button
-          onClick={onClose}
-          className="p-1.5 rounded-full text-fg-subtle hover:text-fg hover:bg-surface-3 transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Modal Body */}
-      <div className="p-6 overflow-y-auto space-y-4 text-sm text-fg leading-relaxed whitespace-pre-line">
-        <p className="font-medium text-fg text-base leading-relaxed bg-surface-2 p-4 rounded-2xl border border-border">
-          {article.excerpt}
-        </p>
-
-        <div>{article.content}</div>
-
-        {/* Links adicionales si existen */}
-        {article.links && article.links.length > 0 && (
-          <div className="pt-4 border-t border-border space-y-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-fg-muted">
-              Enlaces y Documentos Adjuntos
-            </h4>
-            <div className="flex flex-col gap-2">
-              {article.links.map((lnk) => (
-                <a
-                  key={lnk.label}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-ceis-primary hover:underline"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  {lnk.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Modal Footer */}
-      <div className="p-4 bg-surface-2 border-t border-border flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          leftIcon={<Share2 className="w-4 h-4" />}
-          onClick={() => onShare(article)}
-        >
+/** Lectura completa de un comunicado: portada, autor, cuerpo, enlaces y documentos. */
+export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onClose, onShare }) => (
+  <Modal
+    open
+    onClose={onClose}
+    size="xl"
+    title={article.title}
+    footer={
+      <>
+        <Button variant="ghost" size="sm" leftIcon={<Share2 className="w-4 h-4" />} onClick={() => onShare(article)}>
           Compartir
         </Button>
         <Button variant="primary" size="sm" onClick={onClose}>
           Cerrar
         </Button>
+      </>
+    }
+  >
+    <div className="space-y-5">
+      {article.imageUrl && (
+        <img
+          src={mediaUrl(article.imageUrl)}
+          alt=""
+          className="w-full aspect-[16/8] object-cover rounded-xl border border-border"
+        />
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-muted">
+        <Badge variant="primary">{article.category}</Badge>
+        <span className="flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5" /> {formatDate(article.publishedAt)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5" /> {article.readTime} de lectura
+        </span>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Avatar name={article.author.name} src={article.author.avatar} size="sm" />
+        <div className="leading-tight">
+          <p className="text-sm font-semibold text-fg">{article.author.name}</p>
+          {article.author.role && <p className="text-xs text-fg-muted">{article.author.role}</p>}
+        </div>
+      </div>
+
+      <p className="text-base font-medium leading-relaxed text-fg">{article.excerpt}</p>
+      <div className="max-w-[68ch] whitespace-pre-line text-sm leading-7 text-fg">{article.content}</div>
+
+      {article.links && article.links.length > 0 && (
+        <section className="space-y-2.5 border-t border-border pt-4">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
+            <Link2 className="h-4 w-4 text-fg-muted" /> Enlaces
+          </h3>
+          <ul className="flex flex-col gap-2">
+            {article.links.map((lnk) => (
+              <li key={`${lnk.label}-${lnk.url}`}>
+                <a
+                  href={lnk.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-ceis-primary hover:underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> {lnk.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="border-t border-border pt-4 empty:hidden">
+        <AttachmentList entity="news" entityId={article.id} />
       </div>
     </div>
-  </div>
+  </Modal>
 );

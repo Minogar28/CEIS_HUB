@@ -1,3 +1,7 @@
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Pagination } from '@/components/ui/Pagination';
+import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
+import { useClientPagination } from '@/hooks/useClientPagination';
 import React from 'react';
 import { CardGridState } from '@/components/ui/CardGridState';
 import { Calendar as CalendarIcon } from 'lucide-react';
@@ -27,29 +31,21 @@ export const Events: React.FC = () => {
     submitRegistration,
     startRegistration,
   } = useEvents();
+  const pagination = useClientPagination(filteredEvents, 9, `${activeTab}|${selectedType}`);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
-      {/* Header */}
-      <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ceis-primary/10 text-ceis-primary text-xs font-semibold">
-          <CalendarIcon className="w-3.5 h-3.5" />
-          <span>Agenda Académica & Cultural</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">
-          Eventos, Talleres y Hackathons
-        </h1>
-        <p className="text-fg-muted text-sm sm:text-base max-w-2xl">
-          Participa en las actividades formativas, torneos de programación, congresos y asambleas
-          organizadas por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).
-        </p>
-      </div>
+      <PublicPageHeader
+        title="Eventos, talleres y hackathons"
+        description="Actividades formativas, torneos de programación, congresos y asambleas organizadas por el Consejo Estudiantil de Ingeniería de Sistemas."
+      />
 
       {/* Tabs & Type Filters */}
       <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-b border-border pb-4">
         {/* Próximos vs Pasados */}
         <div className="flex items-center gap-2 bg-surface-3 p-1 rounded-2xl">
           <button
+            type="button"
             onClick={() => setActiveTab('upcoming')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'upcoming'
@@ -57,9 +53,10 @@ export const Events: React.FC = () => {
                 : 'text-fg-muted hover:text-fg'
             }`}
           >
-            Próximos Eventos ({openCount})
+            Próximos ({openCount})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('past')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'past'
@@ -67,7 +64,7 @@ export const Events: React.FC = () => {
                 : 'text-fg-muted hover:text-fg'
             }`}
           >
-            Eventos Pasados ({pastCount})
+            Pasados ({pastCount})
           </button>
         </div>
 
@@ -95,8 +92,9 @@ export const Events: React.FC = () => {
       {/* Event Cards Grid */}
       <CardGridState isLoading={isLoading} error={error} onRetry={reload}>
         {filteredEvents.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEvents.map((evt) => (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {pagination.pageItems.map((evt) => (
               <EventCard
                 key={evt.id}
                 event={evt}
@@ -104,15 +102,23 @@ export const Events: React.FC = () => {
                 onRegister={setRegisteringEvent}
               />
             ))}
+            </div>
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              total={pagination.total}
+              onPageChange={(p) => {
+                pagination.setPage(p);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           </div>
         ) : (
-          <div className="text-center py-16 bg-surface rounded-3xl border border-border p-8">
-            <CalendarIcon className="w-12 h-12 text-fg-subtle mx-auto mb-3" />
-            <h3 className="font-bold text-fg text-base">No hay eventos en esta categoría</h3>
-            <p className="text-xs text-fg-muted mt-1">
-              Pronto anunciaremos nuevas fechas y actividades académicas.
-            </p>
-          </div>
+          <EmptyState
+            icon={<CalendarIcon className="w-6 h-6" />}
+            title="No hay eventos en esta categoría"
+            description="Pronto anunciaremos nuevas fechas y actividades académicas."
+          />
         )}
       </CardGridState>
 

@@ -15,7 +15,7 @@ import { PublicFooter } from './PublicFooter';
  */
 export const DefaultLayout: React.FC = () => (
   <ScrollProvider>
-    <div className="min-h-screen flex flex-col bg-surface-2 text-fg">
+    <div className="min-h-screen flex flex-col text-fg">
       <SkipToContent />
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">

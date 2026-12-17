@@ -9,6 +9,7 @@ import {
   type ListEventsParams,
 } from '@/services/event.service';
 import { ApiError } from '@/helpers/apiError';
+import { uploadPendingAttachments } from '@/services/media.service';
 import { splitList } from '@/helpers/formErrors';
 import type { EventFormValues } from '@/helpers/validations/event.schema';
 import type { AcademicEvent, EventPayload } from '@/types/events.types';
@@ -25,6 +26,7 @@ const toPayload = (v: EventFormValues): EventPayload => ({
   virtualLink: v.isVirtual ? v.virtualLink : '',
   description: v.description,
   fullDescription: v.fullDescription,
+  imageUrl: v.imageUrl,
   capacity: v.capacity ? Number(v.capacity) : null,
   speaker: v.speakerName
     ? { name: v.speakerName, role: v.speakerRole, organization: v.speakerOrganization || undefined }
@@ -55,14 +57,16 @@ export function useEventsAdmin() {
     setIsCreating(false);
   };
 
-  const submit = async (values: EventFormValues) => {
+  const submit = async (values: EventFormValues, pendingFiles: File[] = []) => {
     const payload = toPayload(values);
     if (editing) {
       await updateEvent(editing.id, payload);
       toast.success('Evento actualizado');
     } else {
-      await createEvent(payload);
-      toast.success('Evento creado');
+      const created = await createEvent(payload);
+      const failed = pendingFiles.length ? await uploadPendingAttachments('events', created.id, pendingFiles) : 0;
+      if (failed) toast.warning(`Evento creado, pero ${failed} adjunto(s) no se pudieron subir. Edítalo para reintentar.`);
+      else toast.success('Evento creado');
     }
     closeForm();
     list.refresh();

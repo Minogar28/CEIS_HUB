@@ -97,7 +97,8 @@ export function toPayload(values: SeedbedFormValues, tutors: SeedbedTutor[]): Se
       github: values.github || undefined,
       website: values.website || undefined,
     },
-    logoUrl: values.logoUrl || undefined,
+    // Vacío = quitar el logo
+    logoUrl: values.logoUrl ?? '',
     tags: (values.tags ?? '')
       .split(',')
       .map((tag) => tag.trim())

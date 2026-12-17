@@ -1,10 +1,5 @@
 import { z } from 'zod';
-
-const optionalUrl = z
-  .string()
-  .trim()
-  .max(500)
-  .refine((v) => v === '' || /^https?:\/\/\S+$/i.test(v), 'Ingresa una URL válida (https://…)');
+import { optionalImageSchema } from '@/helpers/media';
 
 /** Mismas reglas que BACKEND/src/Validators/content.js (news). */
 export const newsFormSchema = z.object({
@@ -13,10 +8,11 @@ export const newsFormSchema = z.object({
   author: z.object({
     name: z.string().trim().min(3, 'Indica el autor').max(120),
     role: z.string().trim().max(120),
+    avatar: optionalImageSchema,
   }),
   excerpt: z.string().trim().min(20, 'El resumen debe tener al menos 20 caracteres').max(400),
   content: z.string().trim().min(20, 'El contenido debe tener al menos 20 caracteres').max(50000),
-  imageUrl: optionalUrl,
+  imageUrl: optionalImageSchema,
   isFeatured: z.boolean(),
   /** Separadas por comas. */
   tags: z.string().max(800),

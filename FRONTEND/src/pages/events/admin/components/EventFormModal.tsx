@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AttachmentsField } from '@/components/media/AttachmentsField';
+import { ImageUploadField } from '@/components/media/ImageUploadField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -16,7 +18,7 @@ export interface EventFormModalProps {
   /** null = creación. */
   event: AcademicEvent | null;
   onClose: () => void;
-  onSubmit: (values: EventFormValues) => Promise<void>;
+  onSubmit: (values: EventFormValues, pendingFiles: File[]) => Promise<void>;
 }
 
 const toFormValues = (e: AcademicEvent | null): EventFormValues => ({
@@ -31,6 +33,7 @@ const toFormValues = (e: AcademicEvent | null): EventFormValues => ({
   virtualLink: e?.virtualLink ?? '',
   description: e?.description ?? '',
   fullDescription: e?.fullDescription ?? '',
+  imageUrl: e?.imageUrl ?? '',
   capacity: e?.capacity ? String(e.capacity) : '',
   speakerName: e?.speaker?.name ?? '',
   speakerRole: e?.speaker?.role ?? '',
@@ -51,10 +54,11 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
     formState: { errors, isSubmitting },
   } = form;
   const isVirtual = useWatch({ control, name: 'isVirtual' });
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   const submit = async (values: EventFormValues) => {
     try {
-      await onSubmit(values);
+      await onSubmit(values, pendingFiles);
     } catch (error) {
       applyServerErrors(form, error, 'No se pudo guardar el evento');
     }
@@ -80,6 +84,20 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>
+        <Controller
+          control={control}
+          name="imageUrl"
+          render={({ field }) => (
+            <ImageUploadField
+              variant="cover"
+              label="Imagen del evento"
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.imageUrl?.message}
+              hint="Póster o foto de portada. PNG, JPG o WebP, máximo 5 MB."
+            />
+          )}
+        />
         <Input label="Título" error={errors.title?.message} {...register('title')} />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Select label="Tipo" options={EVENT_TYPE_OPTIONS} {...register('type')} />
@@ -139,6 +157,13 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
           {...register('requirements')}
         />
         <Input label="Etiquetas" placeholder="Separadas por comas" error={errors.tags?.message} {...register('tags')} />
+        <AttachmentsField
+          entity="events"
+          entityId={event?.id}
+          pending={pendingFiles}
+          onPendingChange={setPendingFiles}
+          disabled={isSubmitting}
+        />
       </form>
     </Modal>
   );

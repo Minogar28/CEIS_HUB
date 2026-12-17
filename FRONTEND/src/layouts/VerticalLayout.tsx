@@ -11,7 +11,7 @@ export const VerticalLayout: React.FC = () => {
   const { currentTitle } = useAppMenu();
 
   return (
-    <div className="min-h-screen bg-surface-2 text-fg flex">
+    <div className="min-h-screen text-fg flex">
       <SkipToContent />
       <LeftSideBar open={sidebar.isOpen} onClose={sidebar.close} />
 

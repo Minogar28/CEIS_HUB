@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { createSeedbed, getSeedbed, updateSeedbed } from '@/services/seedbed.service';
+import { uploadPendingAttachments } from '@/services/media.service';
 import { seedbedSchema, type SeedbedFormValues } from '@/helpers/validations/seedbed.schema';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useSeedbedPolicy } from '@/hooks/useSeedbedPolicy';
@@ -23,6 +24,8 @@ export function useSeedbedForm() {
   const isEditing = Boolean(id);
   const [isLoading, setIsLoading] = useState(isEditing);
   const [seedbed, setSeedbed] = useState<Seedbed | null>(null);
+  /** Adjuntos elegidos antes de crear el semillero; se suben al guardar. */
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [tutors, setTutors] = useState<SeedbedTutor[]>([]);
 
   const { hasPermission } = usePermissions();
@@ -66,8 +69,10 @@ export function useSeedbedForm() {
         await updateSeedbed(id, payload);
         toast.success('Semillero actualizado');
       } else {
-        await createSeedbed(payload);
-        toast.success('Semillero creado');
+        const created = await createSeedbed(payload);
+        const failed = pendingFiles.length ? await uploadPendingAttachments('seedbeds', created.id, pendingFiles) : 0;
+        if (failed) toast.warning(`Semillero creado, pero ${failed} adjunto(s) no se pudieron subir. Edítalo para reintentar.`);
+        else toast.success('Semillero creado');
       }
       navigate(ROUTES.adminSeedbeds);
     } catch (error) {
@@ -93,5 +98,7 @@ export function useSeedbedForm() {
     canEditTutors,
     form,
     submit,
+    pendingFiles,
+    setPendingFiles,
   };
 }

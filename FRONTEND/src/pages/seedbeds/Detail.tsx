@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
-  FlaskConical,
   Code2,
   GraduationCap,
   AtSign,
@@ -15,6 +14,11 @@ import {
   UserCircle,
   Users,
 } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import type { Seedbed } from '@/types/seedbeds.types';
+import { AttachmentList } from '@/components/media/AttachmentList';
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPagination } from '@/hooks/useClientPagination';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -64,13 +68,7 @@ export const SeedbedDetail: React.FC = () => {
 
       {/* Encabezado */}
       <div className="flex flex-col lg:flex-row lg:items-start gap-6 mb-8">
-        <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-ceis-primary to-ceis-accent flex items-center justify-center text-white shadow-lg shrink-0 overflow-hidden">
-          {seedbed.logoUrl ? (
-            <img src={seedbed.logoUrl} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <FlaskConical className="w-8 h-8" />
-          )}
-        </div>
+        <Avatar name={seedbed.acronym} src={seedbed.logoUrl} size="xl" shape="rounded" />
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -126,58 +124,9 @@ export const SeedbedDetail: React.FC = () => {
             )}
           </Card>
 
-          {seedbed.projects.length > 0 && (
-            <Card className="p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-fg mb-4">Proyectos</h2>
-              <div className="space-y-3">
-                {seedbed.projects.map((project) => (
-                  <div key={project.id} className="p-4 rounded-2xl bg-surface-2 border border-border">
-                    <div className="flex items-start justify-between gap-3 mb-1.5">
-                      <h3 className="text-sm font-bold text-fg">{project.title}</h3>
-                      <Badge
-                        variant={project.status === 'finalizado' ? 'secondary' : 'success'}
-                        className="shrink-0"
-                      >
-                        {PROJECT_STATUS_LABEL[project.status] ?? project.status}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-fg-muted">{project.description}</p>
-                    <p className="text-xs text-fg-subtle mt-2">{project.year}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-
-          {seedbed.members.length > 0 && (
-            <Card className="p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-fg mb-4">
-                Integrantes{' '}
-                <span className="text-sm font-normal text-fg-muted">
-                  ({seedbed.members.length}
-                  {seedbed.capacity !== null && ` de ${seedbed.capacity}`})
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {seedbed.members.map((member) => (
-                  <div
-                    key={member.id}
-                    className="flex items-center gap-3 p-3 rounded-2xl bg-surface-2 border border-border"
-                  >
-                    <div className="shrink-0 w-9 h-9 rounded-xl bg-ceis-primary/10 text-ceis-primary flex items-center justify-center text-xs font-bold">
-                      {member.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
-                      <p className="text-xs text-fg-muted truncate">
-                        {member.role} · Semestre {member.semester}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
+          <AttachmentCard seedbedId={seedbed.id} />
+          {seedbed.projects.length > 0 && <ProjectsCard projects={seedbed.projects} />}
+          {seedbed.members.length > 0 && <MembersCard members={seedbed.members} capacity={seedbed.capacity} />}
         </div>
 
         {/* Barra lateral */}
@@ -320,3 +269,65 @@ export const SeedbedDetail: React.FC = () => {
 };
 
 export default SeedbedDetail;
+
+/** Documentos públicos del semillero; no se muestra si no hay. */
+const AttachmentCard: React.FC<{ seedbedId: string }> = ({ seedbedId }) => (
+  <Card className="p-6 sm:p-8 has-[section]:block hidden">
+    <AttachmentList entity="seedbeds" entityId={seedbedId} />
+  </Card>
+);
+
+const ProjectsCard: React.FC<{ projects: Seedbed['projects'] }> = ({ projects }) => {
+  const pagination = useClientPagination(projects, 4);
+  return (
+    <Card className="p-6 sm:p-8">
+      <h2 className="text-lg font-bold text-fg mb-4">
+        Proyectos <span className="text-sm font-normal text-fg-muted tabular-nums">({projects.length})</span>
+      </h2>
+      <div className="space-y-3">
+        {pagination.pageItems.map((project) => (
+          <div key={project.id} className="p-4 rounded-xl bg-surface-2 border border-border">
+            <div className="flex items-start justify-between gap-3 mb-1.5">
+              <h3 className="text-sm font-semibold text-fg">{project.title}</h3>
+              <Badge variant={project.status === 'finalizado' ? 'secondary' : 'success'} className="shrink-0">
+                {PROJECT_STATUS_LABEL[project.status] ?? project.status}
+              </Badge>
+            </div>
+            <p className="text-sm text-fg-muted">{project.description}</p>
+            <p className="text-xs text-fg-subtle mt-2 tabular-nums">{project.year}</p>
+          </div>
+        ))}
+      </div>
+      <Pagination className="mt-4" page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
+    </Card>
+  );
+};
+
+const MembersCard: React.FC<{ members: Seedbed['members']; capacity: number | null }> = ({ members, capacity }) => {
+  const pagination = useClientPagination(members, 8);
+  return (
+    <Card className="p-6 sm:p-8">
+      <h2 className="text-lg font-bold text-fg mb-4">
+        Integrantes{' '}
+        <span className="text-sm font-normal text-fg-muted tabular-nums">
+          ({members.length}
+          {capacity !== null && ` de ${capacity}`})
+        </span>
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {pagination.pageItems.map((member) => (
+          <div key={member.id} className="flex items-center gap-3 p-3 rounded-xl bg-surface-2 border border-border">
+            <Avatar name={member.name} size="sm" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
+              <p className="text-xs text-fg-muted truncate">
+                {member.role} · Semestre {member.semester}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Pagination className="mt-4" page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
+    </Card>
+  );
+};

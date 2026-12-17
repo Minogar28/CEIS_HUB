@@ -17,7 +17,7 @@ export const SubjectDetailModal: React.FC<SubjectDetailModalProps> = ({
   onTogglePassed,
   onClose,
 }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
     <div className="bg-surface w-full max-w-lg rounded-3xl shadow-2xl border border-border p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
       {/* Header Modal */}
       <div className="flex items-start justify-between">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, FlaskConical, Pause, Play, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Newspaper, Pause, Play } from 'lucide-react';
+import { mediaUrl } from '@/helpers/media';
 import { cn, formatDate } from '@/helpers/utils';
 import { useCarousel } from '@/hooks/useCarousel';
 import type { NewsArticle } from '@/types/news.types';
@@ -18,15 +19,17 @@ export interface HeroSlideCta {
 
 export interface HeroSlide {
   id: string;
-  /** Pill superior con estrella, p. ej. "Portal Oficial Estudiantil". */
+  /** Contexto corto bajo el título, p. ej. "Universidad de Cartagena". */
   eyebrow?: string;
   /** Etiqueta de categoría, p. ej. "CONVOCATORIA 2025". */
   badge?: string;
   /** Metadatos cortos bajo el badge, p. ej. "20 de Agosto, 2026 · 3 min de lectura". */
   meta?: string;
   title: string;
-  /** Fragmento del título resaltado con degradado ámbar/teal. */
+  /** Fragmento del título resaltado en el color secundario de la marca. */
   titleHighlight?: string;
+  /** Foto de fondo (portada de la noticia). Se oscurece para que el texto se lea. */
+  imageUrl?: string;
   description: string;
   ctas: HeroSlideCta[];
   /** Icono decorativo grande, se muestra atenuado a la derecha en pantallas grandes. */
@@ -83,13 +86,28 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       onBlur={hasControls ? resume : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'relative rounded-3xl bg-gradient-to-br from-ceis-dark via-ceis-primary to-udec-blue text-white overflow-hidden shadow-2xl',
+        'relative rounded-2xl bg-gradient-to-br from-ceis-dark via-ceis-primary to-udec-blue text-white overflow-hidden shadow-[0_24px_60px_-28px_rgb(15_76_129/0.6)]',
         className
       )}
     >
-      {/* Background shapes */}
+      {/* Luz de marca; con foto, la portada de la diapositiva activa ocupa el fondo */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-ceis-secondary/20 rounded-full blur-2xl pointer-events-none" />
+      {slides.map((slide, index) =>
+        slide.imageUrl ? (
+          <div
+            key={`bg-${slide.id}`}
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-0 transition-opacity duration-700 ease-out',
+              index === activeIndex ? 'opacity-100' : 'opacity-0'
+            )}
+          >
+            <img src={mediaUrl(slide.imageUrl)} alt="" className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ceis-dark/95 via-ceis-dark/80 to-ceis-dark/40" />
+          </div>
+        ) : null
+      )}
 
       {/* Controles superiores: contador + play/pausa + flechas */}
       {hasControls && (
@@ -144,21 +162,14 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
               )}
             >
               <div className="relative z-10 max-w-3xl space-y-4">
-                {slide.eyebrow && (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>{slide.eyebrow}</span>
-                  </div>
-                )}
-
                 {(slide.badge || slide.meta) && (
                   <div className="flex flex-wrap items-center gap-2.5">
                     {slide.badge && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-xs font-bold uppercase tracking-wide">
+                      <span className="glass px-2.5 py-0.5 rounded-lg !bg-white/15 !border-white/25 text-xs font-semibold text-white">
                         {slide.badge}
                       </span>
                     )}
-                    {slide.meta && <span className="text-xs text-slate-300">{slide.meta}</span>}
+                    {slide.meta && <span className="text-xs text-white/75">{slide.meta}</span>}
                   </div>
                 )}
 
@@ -167,16 +178,17 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   {slide.titleHighlight && (
                     <>
                       {' '}
-                      <span className="bg-gradient-to-r from-amber-300 to-teal-200 bg-clip-text text-transparent">
+                      <span className="text-ceis-secondary">
                         {slide.titleHighlight}
                       </span>
                     </>
                   )}
                 </h2>
 
-                <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-lg text-white/85 leading-relaxed max-w-2xl">
                   {slide.description}
                 </p>
+                {slide.eyebrow && <p className="text-sm text-white/70">{slide.eyebrow}</p>}
 
                 {slide.ctas.length > 0 && (
                   <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -265,6 +277,7 @@ export function newsToHeroSlide(
     title: article.title,
     description: article.excerpt,
     ctas: [cta],
-    decorIcon: <FlaskConical className="w-56 h-56 stroke-[0.5]" />,
+    imageUrl: article.imageUrl,
+    decorIcon: article.imageUrl ? undefined : <Newspaper className="w-56 h-56 stroke-[0.5]" />,
   };
 }

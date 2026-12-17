@@ -10,7 +10,7 @@ interface LeftSideBarProps {
 /** Wrapper responsive del menú lateral: fijo en desktop, drawer en móvil. */
 export const LeftSideBar: React.FC<LeftSideBarProps> = ({ open, onClose }) => (
   <>
-    <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-surface border-r border-border p-4 sticky top-0 h-screen">
+    <aside className="hidden lg:flex w-64 shrink-0 flex-col glass rounded-2xl m-3 mr-0 p-4 sticky top-3 h-[calc(100vh-1.5rem)]">
       <LogoBox />
       <AppMenu />
     </aside>
@@ -22,7 +22,7 @@ export const LeftSideBar: React.FC<LeftSideBarProps> = ({ open, onClose }) => (
           onClick={onClose}
           aria-hidden="true"
         />
-        <aside className="relative w-72 max-w-[85vw] flex flex-col bg-surface border-r border-border p-4 h-full">
+        <aside className="relative w-72 max-w-[85vw] flex flex-col glass-strong rounded-r-2xl border-l-0 p-4 h-full">
           <button
             type="button"
             onClick={onClose}

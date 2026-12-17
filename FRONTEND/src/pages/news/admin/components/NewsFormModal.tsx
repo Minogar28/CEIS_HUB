@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AttachmentsField } from '@/components/media/AttachmentsField';
+import { ImageUploadField } from '@/components/media/ImageUploadField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -16,7 +18,7 @@ export interface NewsFormModalProps {
   /** null = creación. */
   article: NewsArticle | null;
   onClose: () => void;
-  onSubmit: (values: NewsFormValues) => Promise<void>;
+  onSubmit: (values: NewsFormValues, pendingFiles: File[]) => Promise<void>;
 }
 
 const CATEGORY_OPTIONS = NEWS_CATEGORIES.filter((c) => c !== 'Todas').map((c) => ({
@@ -29,7 +31,7 @@ const toFormValues = (article: NewsArticle | null): NewsFormValues =>
     ? {
         title: article.title,
         category: article.category === 'Todas' ? 'CEIS' : article.category,
-        author: { name: article.author.name, role: article.author.role },
+        author: { name: article.author.name, role: article.author.role, avatar: article.author.avatar ?? '' },
         excerpt: article.excerpt,
         content: article.content,
         imageUrl: article.imageUrl ?? '',
@@ -40,7 +42,7 @@ const toFormValues = (article: NewsArticle | null): NewsFormValues =>
     : {
         title: '',
         category: 'CEIS',
-        author: { name: '', role: '' },
+        author: { name: '', role: '', avatar: '' },
         excerpt: '',
         content: '',
         imageUrl: '',
@@ -54,6 +56,7 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
     resolver: zodResolver(newsFormSchema),
     defaultValues: toFormValues(article),
   });
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const {
     register,
     control,
@@ -63,7 +66,7 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
 
   const submit = async (values: NewsFormValues) => {
     try {
-      await onSubmit(values);
+      await onSubmit(values, pendingFiles);
     } catch (error) {
       applyServerErrors(form, error, 'No se pudo guardar la noticia');
     }
@@ -107,11 +110,32 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
         </div>
         <Textarea label="Resumen" rows={2} error={errors.excerpt?.message} {...register('excerpt')} />
         <Textarea label="Contenido" rows={8} error={errors.content?.message} {...register('content')} />
-        <Input
-          label="Imagen de portada (URL)"
-          placeholder="https://…"
-          error={errors.imageUrl?.message}
-          {...register('imageUrl')}
+        <Controller
+          control={control}
+          name="imageUrl"
+          render={({ field }) => (
+            <ImageUploadField
+              variant="cover"
+              label="Imagen de portada"
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.imageUrl?.message}
+              hint="Se muestra en la tarjeta y en el detalle. PNG, JPG o WebP, máximo 5 MB."
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="author.avatar"
+          render={({ field }) => (
+            <ImageUploadField
+              label="Foto del autor"
+              value={field.value}
+              onChange={field.onChange}
+              name={form.getValues('author.name')}
+              error={errors.author?.avatar?.message}
+            />
+          )}
         />
         <Input
           label="Etiquetas"
@@ -125,6 +149,13 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
           placeholder={'Uno por línea:\nFormulario de inscripción | https://…'}
           error={errors.links?.message}
           {...register('links')}
+        />
+        <AttachmentsField
+          entity="news"
+          entityId={article?.id}
+          pending={pendingFiles}
+          onPendingChange={setPendingFiles}
+          disabled={isSubmitting}
         />
         <Controller
           control={control}
