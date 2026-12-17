@@ -24,7 +24,7 @@ const log = (msg) => console.log(`[demo] ${msg}`); // eslint-disable-line no-con
 const ensureEditorRole = async () => {
   let role = await Role.findOne({ where: { slug: 'editor', companyId: config.companyId } });
   if (!role) {
-    role = await Role.create({ name: 'Editor', slug: 'editor', description: 'Publica noticias y eventos', companyId: config.companyId });
+    role = await Role.create({ name: 'Editor de contenidos', slug: 'editor', description: 'Publica noticias y eventos', companyId: config.companyId });
     const perms = await Permission.findAll({ where: { key: ['news.read', 'news.create', 'news.update', 'events.read', 'events.create', 'events.update'] } });
     await RolePermission.bulkCreate(perms.map((p) => ({ roleId: role.id, permissionId: p.id, companyId: config.companyId })));
     log('rol editor creado');
