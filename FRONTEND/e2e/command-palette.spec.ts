@@ -10,7 +10,8 @@ const SEARCH_INPUT = 'input[placeholder*="Escribe para buscar"]';
  * corrió) antes de disparar el atajo. Sin esto, presionar Ctrl+K inmediatamente
  * después de goto() es una carrera contra el montaje de React.
  */
-async function gotoAndWaitReady(page: import('@playwright/test').Page, path = '/') {
+async function gotoAndWaitReady(page: import('@playwright/test').Page, path = '/noticias') {
+  // '/' exige sesión: la paleta se prueba en una página pública
   await page.goto(path);
   await page.waitForSelector(SEARCH_HINT, { state: 'attached' });
 }
@@ -18,7 +19,8 @@ async function gotoAndWaitReady(page: import('@playwright/test').Page, path = '/
 test.describe('Paleta de comandos (Ctrl+K)', () => {
   test('abre con Ctrl+K cuando no hay un input enfocado', async ({ page }) => {
     await gotoAndWaitReady(page);
-    await page.locator('body').click();
+    // Sin foco en ningún input (clicar el body podía caer sobre un enlace)
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press('Control+k');
     await expect(page.locator(PALETTE)).toBeVisible();
   });
@@ -89,6 +91,7 @@ test.describe('Paleta de comandos (Ctrl+K)', () => {
   }) => {
     await gotoAndWaitReady(page);
     await page.keyboard.press('Control+k');
+    await expect(page.locator(SEARCH_INPUT)).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(page.locator(PALETTE)).toBeHidden();

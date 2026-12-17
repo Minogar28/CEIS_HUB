@@ -46,7 +46,8 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
   }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
     await page.goto(`/admin/semilleros/${await seedbedId(page, 'sidca')}/editar`);
-    await expect(page.getByText('Ing. Jorge Salgado')).toBeVisible();
+    // (la propia sesión es Jorge Salgado; Patricia Núñez solo aparece como co-tutora)
+    await expect(page.getByText('Patricia Núñez')).toBeVisible();
     // Sin permiso global: no hay buscador para añadir/quitar tutores
     await expect(
       page.getByPlaceholder('Buscar por nombre o correo institucional…')
@@ -98,7 +99,7 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
   }) => {
     await page.goto('/semilleros/sidca');
     await expect(page.getByText('Docentes tutores')).toBeVisible();
-    await expect(page.getByText('Ing. Jorge Salgado')).toBeVisible();
-    await expect(page.getByText('Ing. Patricia Núñez')).toBeVisible();
+    await expect(page.getByText('Jorge Salgado')).toBeVisible();
+    await expect(page.getByText('Patricia Núñez')).toBeVisible();
   });
 });

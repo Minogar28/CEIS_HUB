@@ -65,8 +65,8 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
 
   test('Inscripción a eventos: honeypot presente', async ({ page }) => {
     await page.goto('/eventos');
+    // Los datos demo siempre incluyen eventos con inscripciones abiertas
     const firstEvent = page.getByRole('button', { name: 'Inscribirme', exact: true }).first();
-    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en los datos demo');
     await firstEvent.click();
     await expect(page.locator('#website')).toHaveCount(1);
   });
@@ -86,13 +86,36 @@ test.describe('Validación de formularios (Zod + correo institucional)', () => {
 
   test('Inscripción a eventos exige correo institucional', async ({ page }) => {
     await page.goto('/eventos');
+    // Los datos demo siempre incluyen eventos con inscripciones abiertas
     const firstEvent = page.getByRole('button', { name: 'Inscribirme', exact: true }).first();
-    test.skip((await firstEvent.count()) === 0, 'No hay eventos abiertos en los datos demo');
     await firstEvent.click();
     await page.fill('input[placeholder*="Manuel Francisco"]', 'Estudiante Prueba');
     await page.fill('input[placeholder*="usuario@unicartagena"]', 'externo@gmail.com');
     await page.fill('input[placeholder="0222010045"]', '0222010045');
     await page.click('button:has-text("Confirmar Inscripción")');
     await expect(page.getByText(/debes usar tu correo institucional/i)).toBeVisible();
+  });
+});
+
+test.describe('Envíos reales contra el backend', () => {
+  test('inscripción a un evento: confirma y actualiza el cupo', async ({ page }) => {
+    await page.goto('/eventos');
+    await page.getByRole('button', { name: 'Inscribirme', exact: true }).first().click();
+    const code = `0222${Date.now().toString().slice(-6)}`;
+    await page.fill('input[placeholder*="Manuel Francisco"]', 'Estudiante E2E');
+    await page.fill('input[placeholder*="usuario@unicartagena"]', 'e2e.evento@unicartagena.edu.co');
+    await page.fill('input[placeholder="0222010045"]', code);
+    await page.click('button:has-text("Confirmar Inscripción")');
+    await expect(page.getByText(/Inscripción confirmada/i)).toBeVisible();
+  });
+
+  test('contacto: el mensaje llega al backend', async ({ page }) => {
+    await page.goto('/ceis');
+    await page.locator('input[placeholder="Tu Nombre Completo"]').fill('Ana Prueba');
+    await page.locator('input[placeholder*="Correo Institucional"]').fill('ana.e2e@unicartagena.edu.co');
+    await page.locator('input[placeholder*="Asunto"]').fill('Consulta E2E');
+    await page.locator('textarea').fill('Mensaje real enviado desde la prueba de punta a punta.');
+    await page.click('button:has-text("Enviar Mensaje")');
+    await expect(page.getByText(/Mensaje enviado al Consejo Estudiantil/i)).toBeVisible();
   });
 });

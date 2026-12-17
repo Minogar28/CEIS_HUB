@@ -7,7 +7,10 @@ import { defineConfig, devices } from '@playwright/test';
  *  1. El backend en :8191 sobre una BD propia (<DB_NAME>_E2E), recreada en cada
  *     arranque con migraciones, seeders y los datos demo (BACKEND/scripts/e2e.js).
  *     Requiere PostgreSQL accesible con las credenciales de BACKEND/.env.
- *  2. Vite en :5183 con el proxy /api apuntando a ese backend.
+ *  2. El build de producción servido con `vite preview` en :5183, con el proxy
+ *     /api apuntando a ese backend. Se usa el build y no `vite dev` porque el dev
+ *     server recarga la página al descubrir dependencias en el primer acceso, y
+ *     eso borra foco y scroll en mitad de una prueba.
  *
  * Las cuentas demo (superadmin@, tutor.sidca@…) usan la contraseña Secreta123.
  */
@@ -35,10 +38,10 @@ export default defineConfig({
       env: { E2E_PORT: String(BACKEND_PORT) },
     },
     {
-      command: 'npm run dev -- --port 5183 --strictPort',
+      command: 'npm run build && npx vite preview --port 5183 --strictPort',
       url: 'http://localhost:5183',
       reuseExistingServer: !process.env.CI,
-      timeout: 30_000,
+      timeout: 120_000,
       env: { VITE_BACKEND_PORT: String(BACKEND_PORT) },
     },
   ],
