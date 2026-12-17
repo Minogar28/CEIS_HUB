@@ -42,6 +42,15 @@ describe('POST /api/auth/register', () => {
     expect(res.body.fields.email).toBeDefined();
   });
 
+  it('no confunde un usuario de otro dominio con la misma parte local', async () => {
+    const local = `pedro${unique()}`;
+    const { User } = require('../../src/Models');
+    await User.create({ username: local, email: `${local}@otro.com`, passwordHash: 'x', companyId: 1 });
+    const res = await api().post('/api/auth/register').send({ ...registerPayload(), email: `${local}@unicartagena.edu.co` });
+    expect(res.status).toBe(201);
+    expect(res.body.user.username).toBe(`${local}2`);
+  });
+
   it('422 con fields si la contraseña no cumple la política', async () => {
     const res = await api().post('/api/auth/register').send({ ...registerPayload(), password: 'corta' });
     expect(res.status).toBe(422);

@@ -71,8 +71,7 @@ const assertEmailDomain = (email) => {
 
 const register = async ({ firstName, lastName, email, studentCode, semester, password }) => {
   assertEmailDomain(email);
-  const username = email.split('@')[0];
-  const conflict = await userRepository.findConflict({ email, username, companyId: config.companyId });
+  const conflict = await userRepository.findConflict({ email, companyId: config.companyId });
   if (conflict) {
     throw AppError.conflict('Ya existe una cuenta con ese correo.', 'EMAIL_TAKEN', {
       email: 'Ya existe una cuenta con ese correo institucional.',
@@ -83,6 +82,7 @@ const register = async ({ firstName, lastName, email, studentCode, semester, pas
   if (!defaultRole) throw new AppError(500, 'No se pudo asignar el rol por defecto.', 'DEFAULT_ROLE_MISSING');
 
   const userId = await sequelize.transaction(async (transaction) => {
+    const username = await userRepository.uniqueUsername(email.split('@')[0], config.companyId);
     const user = await userRepository.create(
       {
         username,

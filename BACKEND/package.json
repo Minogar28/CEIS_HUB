@@ -14,7 +14,8 @@
     "db:status": "node scripts/db.js status",
     "db:setup": "node scripts/db.js create-db && node scripts/db.js migrate && node scripts/db.js seed",
     "test": "jest --runInBand",
-    "test:watch": "jest --runInBand --watch"
+    "test:watch": "jest --runInBand --watch",
+    "db:seed:demo": "node scripts/seed-demo.js"
   },
   "keywords": [],
   "author": "",

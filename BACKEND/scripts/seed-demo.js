@@ -1,0 +1,111 @@
+/**
+ * Datos de demostración (los mismos que usaba la capa mock del frontend).
+ * Idempotente: no duplica lo que ya existe (por correo, sigla, slug o título).
+ *
+ *   DEMO_USERS_PASSWORD=Demo1234 npm run db:seed:demo
+ *
+ * Sin DEMO_USERS_PASSWORD no se crean cuentas demo y los semilleros quedan sin tutores.
+ * NUNCA ejecutar en producción.
+ */
+const bcrypt = require('bcryptjs');
+const config = require('../src/Config');
+const sequelize = require('../src/Database/postgres/sequelize');
+const { User, Role, Permission, RolePermission, UserRole, Seedbed, SeedbedMember, SeedbedProject, BoardMember, News, Event } = require('../src/Models');
+const seedbedService = require('../src/Services/Seedbed');
+const boardService = require('../src/Services/BoardMember');
+const newsService = require('../src/Services/News');
+const eventService = require('../src/Services/Event');
+const userRepository = require('../src/Repositories/User');
+const data = require('./demo-data.json');
+
+const actor = { id: null, companyId: config.companyId, isSuperadmin: true, permissions: new Set() };
+const log = (msg) => console.log(`[demo] ${msg}`); // eslint-disable-line no-console
+
+const ensureEditorRole = async () => {
+  let role = await Role.findOne({ where: { slug: 'editor', companyId: config.companyId } });
+  if (!role) {
+    role = await Role.create({ name: 'Editor', slug: 'editor', description: 'Publica noticias y eventos', companyId: config.companyId });
+    const perms = await Permission.findAll({ where: { key: ['news.read', 'news.create', 'news.update', 'events.read', 'events.create', 'events.update'] } });
+    await RolePermission.bulkCreate(perms.map((p) => ({ roleId: role.id, permissionId: p.id, companyId: config.companyId })));
+    log('rol editor creado');
+  }
+};
+
+const seedUsers = async () => {
+  const userIds = {};
+  const password = process.env.DEMO_USERS_PASSWORD;
+  for (const u of data.users) {
+    let user = await User.findOne({ where: { email: u.email, companyId: config.companyId } });
+    if (!user && password) {
+      user = await User.create({
+        username: await userRepository.uniqueUsername(u.email.split('@')[0], config.companyId),
+        email: u.email,
+        passwordHash: await bcrypt.hash(password, config.auth.bcryptRounds),
+        firstName: u.firstName,
+        lastName: u.lastName,
+        studentCode: u.studentCode || null,
+        semester: u.semester || null,
+        isActive: u.status !== 'inactive',
+        companyId: config.companyId,
+      });
+      const roles = await Role.findAll({ where: { slug: u.roles, companyId: config.companyId } });
+      await UserRole.bulkCreate(roles.map((r) => ({ userId: user.id, roleId: r.id, companyId: config.companyId })));
+      log(`usuario ${u.email}`);
+    }
+    if (user) userIds[u.key] = user.id;
+  }
+  if (!password) log('DEMO_USERS_PASSWORD vacío: no se crean cuentas demo');
+  return userIds;
+};
+
+const seedSeedbeds = async (userIds) => {
+  for (const s of data.seedbeds) {
+    if (await Seedbed.findOne({ where: { acronym: s.acronym, companyId: config.companyId } })) continue;
+    const tutors = s.tutors.filter((t) => userIds[t.userKey]);
+    const created = await seedbedService.create(
+      {
+        ...s,
+        tutorUserIds: tutors.map((t) => userIds[t.userKey]),
+        tutorDepartments: Object.fromEntries(tutors.map((t) => [String(userIds[t.userKey]), t.department])),
+      },
+      actor
+    );
+    await SeedbedMember.bulkCreate(s.members.map((m) => ({ ...m, seedbedId: Number(created.id) })));
+    await SeedbedProject.bulkCreate(s.projects.map((p) => ({ ...p, seedbedId: Number(created.id) })));
+    log(`semillero ${s.acronym}`);
+  }
+};
+
+const run = async () => {
+  if (config.isProduction) throw new Error('seed-demo no se ejecuta en producción');
+  await ensureEditorRole();
+  const userIds = await seedUsers();
+  await seedSeedbeds(userIds);
+
+  for (const m of data.boardMembers) {
+    if (!(await BoardMember.findOne({ where: { email: m.email, companyId: config.companyId } }))) {
+      await boardService.create(m, actor);
+      log(`mesa directiva ${m.name}`);
+    }
+  }
+  for (const n of data.news) {
+    if (!(await News.findOne({ where: { title: n.title, companyId: config.companyId } }))) {
+      await newsService.create(n, actor);
+      log(`noticia ${n.title.slice(0, 40)}…`);
+    }
+  }
+  for (const e of data.events) {
+    if (!(await Event.findOne({ where: { title: e.title, companyId: config.companyId } }))) {
+      await eventService.create(e, actor);
+      log(`evento ${e.title.slice(0, 40)}…`);
+    }
+  }
+};
+
+run()
+  .then(() => log('listo'))
+  .catch((error) => {
+    console.error(error); // eslint-disable-line no-console
+    process.exitCode = 1;
+  })
+  .finally(() => sequelize.close());

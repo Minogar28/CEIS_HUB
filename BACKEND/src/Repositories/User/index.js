@@ -60,6 +60,14 @@ const findConflict = async ({ email, username, companyId, excludeId }) => {
   });
 };
 
+/** Nombre de usuario libre a partir de una base ('ana.perez' → 'ana.perez2' si ya existe). */
+const uniqueUsername = async (base, companyId, options = {}) => {
+  const root = (base || 'usuario').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 90) || 'usuario';
+  let candidate = root;
+  for (let n = 2; await findConflict({ username: candidate, companyId, ...options }); n += 1) candidate = `${root}${n}`;
+  return candidate;
+};
+
 const SEARCH_COLUMNS = ['User.nombres', 'User.apellidos', 'User.email', 'User.codigo_estudiante', 'User.nombre_usuario'];
 
 /** Listado paginado; el filtro por rol va en subconsulta para no recortar los roles devueltos. */
@@ -125,6 +133,7 @@ const count = (where) => User.count({ where });
 
 module.exports = {
   findForLogin,
+  uniqueUsername,
   findByIdWithSecurity,
   findById,
   findByEmail,

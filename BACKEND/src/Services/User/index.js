@@ -70,10 +70,11 @@ const list = async (query, actor) => {
 const get = async (id, actor) => toUserAccountDto(await getOrFail(id, actor));
 
 const create = async (payload, actor) => {
-  const username = payload.username || payload.email.split('@')[0];
-  if (await userRepository.findConflict({ email: payload.email, username, companyId: actor.companyId })) {
-    throw EMAIL_TAKEN();
+  if (await userRepository.findConflict({ email: payload.email, companyId: actor.companyId })) throw EMAIL_TAKEN();
+  if (payload.username && (await userRepository.findConflict({ username: payload.username, companyId: actor.companyId }))) {
+    throw AppError.conflict('Ese nombre de usuario ya está en uso.', 'USERNAME_TAKEN', { username: 'Ese nombre de usuario ya está en uso.' });
   }
+  const username = payload.username || (await userRepository.uniqueUsername(payload.email.split('@')[0], actor.companyId));
 
   const id = await sequelize.transaction(async (transaction) => {
     let roleIds = payload.roleIds || [];

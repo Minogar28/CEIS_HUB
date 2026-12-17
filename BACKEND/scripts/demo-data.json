@@ -1,0 +1,554 @@
+{
+  "users": [
+    {
+      "key": "usr_superadmin",
+      "firstName": "Manuel",
+      "lastName": "Amell",
+      "email": "superadmin@unicartagena.edu.co",
+      "studentCode": "0222010045",
+      "semester": 8,
+      "status": "active",
+      "roles": [
+        "superadmin"
+      ]
+    },
+    {
+      "key": "usr_admin",
+      "firstName": "Directiva",
+      "lastName": "CEIS",
+      "email": "admin@unicartagena.edu.co",
+      "studentCode": "0222010012",
+      "semester": 9,
+      "status": "active",
+      "roles": [
+        "admin-ceis"
+      ]
+    },
+    {
+      "key": "usr_editor",
+      "firstName": "Laura",
+      "lastName": "Martínez",
+      "email": "editor@unicartagena.edu.co",
+      "studentCode": "0222010078",
+      "semester": 6,
+      "status": "active",
+      "roles": [
+        "editor"
+      ]
+    },
+    {
+      "key": "usr_estudiante",
+      "firstName": "Carlos",
+      "lastName": "Pérez",
+      "email": "estudiante@unicartagena.edu.co",
+      "studentCode": "0222010101",
+      "semester": 4,
+      "status": "active",
+      "roles": [
+        "estudiante"
+      ]
+    },
+    {
+      "key": "usr_pendiente",
+      "firstName": "Ana",
+      "lastName": "Rodríguez",
+      "email": "ana.rodriguez@unicartagena.edu.co",
+      "studentCode": "0222010145",
+      "semester": 2,
+      "status": "pending",
+      "roles": [
+        "estudiante"
+      ]
+    },
+    {
+      "key": "usr_tutor_sidca",
+      "firstName": "Jorge",
+      "lastName": "Salgado",
+      "email": "tutor.sidca@unicartagena.edu.co",
+      "status": "active",
+      "roles": [
+        "tutor"
+      ]
+    },
+    {
+      "key": "usr_tutor_sidca_2",
+      "firstName": "Patricia",
+      "lastName": "Núñez",
+      "email": "tutor.sidca2@unicartagena.edu.co",
+      "status": "active",
+      "roles": [
+        "tutor"
+      ]
+    },
+    {
+      "key": "usr_tutor_gia",
+      "firstName": "Marcela",
+      "lastName": "Guerrero",
+      "email": "tutor.gia@unicartagena.edu.co",
+      "status": "active",
+      "roles": [
+        "tutor"
+      ]
+    },
+    {
+      "key": "usr_tutor_cyber",
+      "firstName": "Roberto",
+      "lastName": "Díaz",
+      "email": "tutor.cyber@unicartagena.edu.co",
+      "status": "active",
+      "roles": [
+        "tutor"
+      ]
+    },
+    {
+      "key": "usr_tutor_datos",
+      "firstName": "Patricia",
+      "lastName": "Berrío",
+      "email": "tutor.datos@unicartagena.edu.co",
+      "status": "active",
+      "roles": [
+        "tutor"
+      ]
+    }
+  ],
+  "boardMembers": [
+    {
+      "name": "Manuel Francisco Amell Gil",
+      "role": "Presidente / Coordinador Tecnológico",
+      "semester": 7,
+      "email": "mamellg@unicartagena.edu.co",
+      "bio": "Estudiante de Ingeniería de Sistemas, apasionado por el desarrollo de software de alto impacto, arquitecturas cloud y la defensa de los derechos estudiantiles.",
+      "githubUrl": "https://github.com/ManuelAmell",
+      "linkedinUrl": "https://linkedin.com",
+      "isExecutive": true,
+      "order": 0
+    },
+    {
+      "name": "Valentina Restrepo Castro",
+      "role": "Vicepresidenta",
+      "semester": 8,
+      "email": "vrestrepoc@unicartagena.edu.co",
+      "bio": "Líder en gestión de proyectos estudiantiles, enlace con egresados y promotora de semilleros de investigación en Inteligencia Artificial.",
+      "linkedinUrl": "https://linkedin.com",
+      "isExecutive": true,
+      "order": 1
+    },
+    {
+      "name": "Camilo Andrés Torres",
+      "role": "Secretario General & Finanzas",
+      "semester": 6,
+      "email": "ctorres@unicartagena.edu.co",
+      "bio": "Encargado del registro de actas, archivo documental, presupuestos de eventos y rendición de cuentas del consejo estudiantil.",
+      "isExecutive": true,
+      "order": 2
+    },
+    {
+      "name": "Sofía Elena Mendoza",
+      "role": "Delegada ante Comité de Currículo",
+      "semester": 7,
+      "email": "smendozap@unicartagena.edu.co",
+      "bio": "Representante oficial de los estudiantes en las sesiones de actualización del plan de estudios y evaluación docente.",
+      "isExecutive": false,
+      "order": 3
+    },
+    {
+      "name": "David Alejandro Morales",
+      "role": "Delegado ante Consejo de Facultad",
+      "semester": 9,
+      "email": "dmorales@unicartagena.edu.co",
+      "bio": "Voz estudiantil en los debates de políticas académicas, normativas y presupuesto de la Facultad de Ingeniería.",
+      "isExecutive": false,
+      "order": 4
+    },
+    {
+      "name": "Mariana Paternina Díaz",
+      "role": "Coordinadora de Comunicaciones & Medios",
+      "semester": 5,
+      "email": "mpaterninad@unicartagena.edu.co",
+      "bio": "Diseñadora y estratega de contenido para las redes oficiales del CEIS, difusión de eventos y boletines académicos.",
+      "isExecutive": false,
+      "order": 5
+    }
+  ],
+  "seedbeds": [
+    {
+      "name": "Semillero de Ingeniería de Software y Calidad",
+      "acronym": "SIDCA",
+      "researchLine": "Ingeniería de Software",
+      "description": "Investigación aplicada en arquitecturas de software, calidad y prácticas ágiles de desarrollo.",
+      "fullDescription": "SIDCA reúne a estudiantes interesados en el diseño de sistemas mantenibles y en el aseguramiento de la calidad del software. Trabajamos con metodologías ágiles, pruebas automatizadas, integración continua y arquitecturas orientadas a servicios, articulando proyectos con empresas de la región.",
+      "leader": {
+        "name": "Manuel Amell",
+        "studentCode": "0222010045",
+        "email": "mamellg@unicartagena.edu.co"
+      },
+      "status": "activo",
+      "foundedAt": "2023-03-15",
+      "capacity": 20,
+      "meetingSchedule": "Miércoles 4:00 p.m. a 6:00 p.m.",
+      "meetingPlace": "Sala de Sistemas 2, Campus Piedra de Bolívar",
+      "contactEmail": "sidca@unicartagena.edu.co",
+      "socialLinks": {
+        "github": "https://github.com/sidca-udec"
+      },
+      "tags": [
+        "software",
+        "calidad",
+        "ágil"
+      ],
+      "tutors": [
+        {
+          "userKey": "usr_tutor_sidca",
+          "department": "Programa de Ingeniería de Sistemas"
+        },
+        {
+          "userKey": "usr_tutor_sidca_2",
+          "department": "Programa de Ingeniería de Sistemas"
+        }
+      ],
+      "members": [
+        {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "semester": 8,
+          "email": "mamellg@unicartagena.edu.co",
+          "role": "Líder",
+          "joinedAt": "2024-02-10T00:00:00.000Z"
+        },
+        {
+          "name": "Laura Martínez",
+          "studentCode": "0222010078",
+          "semester": 6,
+          "email": "lmartinez@unicartagena.edu.co",
+          "role": "Investigadora",
+          "joinedAt": "2024-08-01T00:00:00.000Z"
+        }
+      ],
+      "projects": [
+        {
+          "title": "Plataforma CEIS HUB",
+          "description": "Aplicativo web institucional del consejo estudiantil.",
+          "year": 2026,
+          "status": "en_curso"
+        }
+      ]
+    },
+    {
+      "name": "Grupo de Inteligencia Artificial Aplicada",
+      "acronym": "GIA",
+      "researchLine": "Inteligencia Artificial",
+      "description": "Modelos de aprendizaje automático aplicados a problemáticas sociales y productivas del Caribe.",
+      "fullDescription": "GIA explora el uso de aprendizaje automático y profundo en contextos locales: predicción de deserción académica, visión por computador para agricultura y procesamiento de lenguaje natural en español. El semillero prioriza la reproducibilidad y la publicación de resultados.",
+      "leader": {
+        "name": "Carlos Pérez",
+        "studentCode": "0222010101",
+        "email": "cperez@unicartagena.edu.co"
+      },
+      "status": "activo",
+      "foundedAt": "2022-08-20",
+      "capacity": 15,
+      "meetingSchedule": "Viernes 2:00 p.m. a 5:00 p.m.",
+      "meetingPlace": "Laboratorio de Cómputo, Bloque B",
+      "contactEmail": "gia@unicartagena.edu.co",
+      "tags": [
+        "machine learning",
+        "nlp",
+        "visión"
+      ],
+      "tutors": [
+        {
+          "userKey": "usr_tutor_gia",
+          "department": "Facultad de Ingeniería"
+        }
+      ],
+      "members": [],
+      "projects": [
+        {
+          "title": "Predicción de deserción académica",
+          "description": "Modelo de riesgo temprano para el programa de Ingeniería de Sistemas.",
+          "year": 2025,
+          "status": "finalizado"
+        }
+      ]
+    },
+    {
+      "name": "Semillero de Ciberseguridad y Redes",
+      "acronym": "CIBERNET",
+      "researchLine": "Ciberseguridad",
+      "description": "Seguridad ofensiva y defensiva, hardening de infraestructura y análisis forense.",
+      "fullDescription": "CIBERNET forma estudiantes en fundamentos de seguridad informática mediante laboratorios prácticos, participación en CTFs y auditorías autorizadas a la infraestructura del programa. Incluye una línea de trabajo en redes definidas por software.",
+      "leader": {
+        "name": "Ana Rodríguez",
+        "studentCode": "0222010145",
+        "email": "arodriguez@unicartagena.edu.co"
+      },
+      "status": "en_formacion",
+      "foundedAt": "2025-09-01",
+      "capacity": 12,
+      "meetingSchedule": "Jueves 6:00 p.m. a 8:00 p.m.",
+      "meetingPlace": "Aula 305, Campus Piedra de Bolívar",
+      "contactEmail": "cibernet@unicartagena.edu.co",
+      "tags": [
+        "seguridad",
+        "ctf",
+        "redes"
+      ],
+      "tutors": [
+        {
+          "userKey": "usr_tutor_cyber"
+        }
+      ],
+      "members": [],
+      "projects": []
+    },
+    {
+      "name": "Semillero de Ciencia de Datos del Caribe",
+      "acronym": "DATACARIBE",
+      "researchLine": "Ciencia de Datos",
+      "description": "Analítica de datos abiertos para la toma de decisiones en la región Caribe.",
+      "fullDescription": "DATACARIBE trabaja con datos abiertos de entidades públicas para construir tableros y estudios que apoyen decisiones locales. Cubre ingeniería de datos, visualización y comunicación de resultados.",
+      "leader": {
+        "name": "Laura Martínez",
+        "studentCode": "0222010078",
+        "email": "lmartinez@unicartagena.edu.co"
+      },
+      "status": "activo",
+      "foundedAt": "2024-02-01",
+      "capacity": null,
+      "meetingSchedule": "Martes 10:00 a.m. a 12:00 m.",
+      "meetingPlace": "Sala de Sistemas 1",
+      "contactEmail": "datacaribe@unicartagena.edu.co",
+      "tags": [
+        "datos abiertos",
+        "visualización"
+      ],
+      "tutors": [
+        {
+          "userKey": "usr_tutor_datos"
+        }
+      ],
+      "members": [],
+      "projects": []
+    }
+  ],
+  "news": [
+    {
+      "title": "Apertura del calendario oficial de adiciones y cancelaciones 2026-II",
+      "category": "Académico",
+      "author": {
+        "name": "Comité Curricular de Sistemas",
+        "role": "Dirección de Programa"
+      },
+      "isFeatured": true,
+      "excerpt": "El comité curricular informa a todos los estudiantes las fechas límites para solicitar inclusión o cancelación de asignaturas ante el consejo de facultad.",
+      "content": "El Comité de Currículo del Programa de Ingeniería de Sistemas de la Universidad de Cartagena se permite informar a toda la comunidad estudiantil que a partir del **22 de Agosto y hasta el 30 de Agosto de 2026** estará habilitada la plataforma para radicar solicitudes de modificaciones de matrícula (adiciones y cancelaciones de asignaturas).\n\n### Procedimiento Oficial:\n1. Diligenciar la solicitud a través del módulo de solicitudes del **CEIS HUB** o mediante el portal institucional SIA.\n2. Anexar el soporte de justificación académica o laboral en formato PDF si aplica cruce de horarios.\n3. Verificar que el número de créditos acumulados no exceda el límite permitido por el reglamento estudiantil.\n\n### Recomendaciones del Consejo Estudiantil:\nCualquier inquietud o caso excepcional puede ser comunicado a los delegados estudiantiles ante el comité curricular para el acompañamiento y revisión previa de los casos.",
+      "tags": [
+        "Matrícula",
+        "Comité Curricular",
+        "SIA",
+        "Adiciones"
+      ],
+      "links": [
+        {
+          "label": "Descargar Formato de Solicitud (PDF)",
+          "url": "#"
+        },
+        {
+          "label": "Ir al Portal SIA UdeC",
+          "url": "https://sia.unicartagena.edu.co"
+        }
+      ],
+      "publishedAt": "2026-08-20T12:00:00.000Z"
+    },
+    {
+      "title": "Convocatoria abierta para semilleros de investigación en IA y Sistemas Distribuidos",
+      "category": "Investigación",
+      "author": {
+        "name": "Grupo de Investigación GITIC",
+        "role": "Facultad de Ingeniería"
+      },
+      "isFeatured": false,
+      "excerpt": "Postulaciones abiertas para estudiantes a partir de 4to semestre interesados en Machine Learning, Visión por Computador y Cloud Computing.",
+      "content": "Los grupos de investigación de la Facultad de Ingeniería de la Universidad de Cartagena abren sus puertas para vincular nuevos estudiantes a sus semilleros de investigación formativa.\n\n### Líneas de Investigación Disponibles:\n- **Inteligencia Artificial Aplicada:** Detección de patrones biomédicos y procesamiento de lenguaje natural.\n- **Sistemas Distribuidos & Edge Computing:** Arquitecturas de microservicios y computación de borde.\n- **Ciberseguridad y Criptografía:** Protocolos seguros y análisis de vulnerabilidades en infraestructura crítica.\n\n### Requisitos:\n- Estar matriculado en el programa de Ingeniería de Sistemas (4to semestre en adelante).\n- Promedio acumulado igual o superior a 3.8.\n- Disponibilidad de 6 horas semanales para trabajo en laboratorio.",
+      "tags": [
+        "Semilleros",
+        "MinCiencias",
+        "Inteligencia Artificial",
+        "Investigación"
+      ],
+      "publishedAt": "2026-08-18T12:00:00.000Z"
+    },
+    {
+      "title": "Presentación del balance de gestión del CEIS correspondiente al primer semestre 2026",
+      "category": "CEIS",
+      "author": {
+        "name": "Mesa Directiva CEIS",
+        "role": "Consejo Estudiantil"
+      },
+      "isFeatured": false,
+      "excerpt": "Conoce los logros alcanzados: más de 80 asesorías académicas brindadas, renovación de laboratorios y jornadas de integración.",
+      "content": "La Mesa Directiva del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) presenta a toda la comunidad estudiantil el informe de rendición de cuentas del periodo 2026-I.\n\nEntre los principales hitos destacan:\n- **Acompañamiento a 120 estudiantes** en procesos de reclamación de notas y homologaciones ante consejo de facultad.\n- **Realización de 4 talleres técnicos gratuitos** en Docker, Git y React con más de 200 asistentes.\n- **Gestión exitosa para la actualización de licencias de software** en los laboratorios de Piedra de Bolívar.",
+      "tags": [
+        "Rendición de Cuentas",
+        "Mesa Directiva",
+        "Transparencia",
+        "CEIS"
+      ],
+      "publishedAt": "2026-08-15T12:00:00.000Z"
+    },
+    {
+      "title": "Renovación de Acreditación de Alta Calidad para el Programa de Ingeniería de Sistemas",
+      "category": "Facultad",
+      "author": {
+        "name": "Decanatura de Ingeniería",
+        "role": "Universidad de Cartagena"
+      },
+      "isFeatured": false,
+      "excerpt": "El Ministerio de Educación Nacional otorgó la renovación de la Acreditación de Alta Calidad por 6 años al programa.",
+      "content": "El Ministerio de Educación Nacional, mediante resolución oficial, ha otorgado la renovación de la **Acreditación de Alta Calidad por un periodo de 6 años** al programa de Ingeniería de Sistemas de la Universidad de Cartagena.\n\nEste reconocimiento es el resultado del esfuerzo conjunto entre docentes, directivos, egresados y el Consejo Estudiantil, destacando la excelencia académica, la producción investigativa y el impacto social de nuestros graduados en la región Caribe.",
+      "tags": [
+        "Acreditación",
+        "Calidad",
+        "Mineducación",
+        "OrgulloUdeC"
+      ],
+      "publishedAt": "2026-08-10T12:00:00.000Z"
+    },
+    {
+      "title": "Convocatoria a Monitores Académicos para Programación y Matemáticas",
+      "category": "Convocatorias",
+      "author": {
+        "name": "Coordinación Académica",
+        "role": "Facultad de Ingeniería"
+      },
+      "isFeatured": false,
+      "excerpt": "Gana experiencia docente y descuento de matrícula apoyando como monitor en las asignaturas troncales del programa.",
+      "content": "Se convoca a los estudiantes destacados que hayan aprobado las asignaturas de **Programación I y II, Estructuras de Datos, Cálculo Diferencial e Integral** con nota superior a 4.0 a postularse a la convocatoria de monitorías académicas para el periodo 2026-II.",
+      "tags": [
+        "Monitorías",
+        "Beca",
+        "Apoyo Académico"
+      ],
+      "publishedAt": "2026-08-05T12:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "title": "Semana de Ingeniería de Sistemas 2026",
+      "type": "Congreso",
+      "status": "open",
+      "time": "08:00 AM - 05:00 PM",
+      "location": "Auditorio Principal, Campus Piedra de Bolívar",
+      "isVirtual": false,
+      "description": "El evento académico insignia del programa: 5 días de conferencias magistrales internacionales, feria de proyectos de aula, retos de programación y networking.",
+      "fullDescription": "La **Semana de Ingeniería de Sistemas 2026** reúne a expertos internacionales de la industria tecnológica, egresados destacados, investigadores y estudiantes para debatir el futuro de la Inteligencia Artificial, la Ciberseguridad y la Computación en la Nube.\n\n### Agenda General:\n- **Día 1 (Lunes):** Conferencia Inaugural + Keynote sobre IA Generativa en la Ingeniería.\n- **Día 2 (Martes):** Torneo de Programación Competitiva (estilo ICPC).\n- **Día 3 (Miércoles):** Feria de Proyectos de Grado e Innovación Estudiantil.\n- **Día 4 (Jueves):** Talleres técnicos simultáneos en laboratorios.\n- **Día 5 (Viernes):** Panel con egresados en Big Tech + Clausura y Premiación.\n\n*Entrada libre para todos los estudiantes de la Universidad de Cartagena.*",
+      "capacity": 250,
+      "speaker": {
+        "name": "Dr. Alejandro Restrepo",
+        "role": "Staff AI Engineer",
+        "organization": "Google Cloud LatAm"
+      },
+      "requirements": [
+        "Carnet estudiantil vigente",
+        "Laptop para los talleres del día jueves"
+      ],
+      "tags": [
+        "SemanaDeSistemas",
+        "Innovación",
+        "UdeC",
+        "Inteligencia Artificial"
+      ],
+      "startDate": "2026-09-15",
+      "endDate": "2026-09-19"
+    },
+    {
+      "title": "Hackathon CEIS: Tecnología con Impacto Social para Cartagena",
+      "type": "Hackathon",
+      "status": "open",
+      "time": "09:00 AM (48 horas continuas)",
+      "location": "Laboratorios de Cómputo 3 y 4, Piedra de Bolívar",
+      "isVirtual": false,
+      "description": "48 horas continuas de desarrollo de software en equipos multidisciplinarios para resolver problemáticas de movilidad, turismo y educación en Cartagena.",
+      "fullDescription": "Participa en la **Hackathon CEIS 2026** y pon a prueba tus habilidades de desarrollo fullstack, diseño UI/UX y trabajo en equipo.\n\n### Retos Propuestos:\n1. **Turismo Seguro:** Plataforma de alertas y validación de prestadores turísticos.\n2. **Movilidad Urbana:** Monitoreo y optimización de rutas del sistema Transcaribe.\n3. **Educación Inclusiva:** Herramientas interactivas para escuelas públicas del departamento de Bolívar.\n\n### Premiación:\n- 🥇 **1er Lugar:** $2.000.000 COP + Asesoría para incubación de proyecto.\n- 🥈 **2do Lugar:** $1.000.000 COP + Licencias de JetBrains y cursos certificados.",
+      "capacity": 60,
+      "speaker": {
+        "name": "Comité de Innovación CEIS",
+        "role": "Mentores y Jurados"
+      },
+      "requirements": [
+        "Equipos de 3 a 4 estudiantes",
+        "Conocimientos básicos en Git y algún framework de frontend o backend"
+      ],
+      "tags": [
+        "Hackathon",
+        "Premios",
+        "OpenSource",
+        "Cartagena"
+      ],
+      "startDate": "2026-08-28",
+      "endDate": "2026-08-29"
+    },
+    {
+      "title": "Workshop Práctico: Docker, Linux Containers y CI/CD desde Cero",
+      "type": "Taller",
+      "status": "open",
+      "time": "02:00 PM - 06:00 PM",
+      "location": "Sala Virtual Google Meet (Enlace al registrarse)",
+      "isVirtual": true,
+      "virtualLink": "https://meet.google.com/ceis-tech-workshop",
+      "description": "Aprende a contenedorizar tus aplicaciones con Dockerfiles, orquestar con Docker Compose y crear pipelines automáticos con GitHub Actions.",
+      "fullDescription": "Un taller 100% práctico diseñado por el Comité Tecnológico del CEIS para preparar a los estudiantes en las herramientas estándar de la industria del software.\n\n### Lo que aprenderás:\n1. Conceptos de virtualización vs contenedores.\n2. Escritura de Dockerfiles multi-stage optimizados.\n3. Configuración de redes y volúmenes con Docker Compose.\n4. Despliegue automático a producción mediante GitHub Actions.",
+      "capacity": 100,
+      "speaker": {
+        "name": "Manuel Amell",
+        "role": "DevOps & Backend Engineer",
+        "organization": "Comité Tecnológico CEIS"
+      },
+      "requirements": [
+        "Docker Desktop instalado",
+        "Cuenta de GitHub activa"
+      ],
+      "tags": [
+        "Docker",
+        "DevOps",
+        "GitHub Actions",
+        "Taller"
+      ],
+      "startDate": "2026-09-04"
+    },
+    {
+      "title": "Asamblea General de Estudiantes de Ingeniería de Sistemas 2026-II",
+      "type": "Asamblea",
+      "status": "open",
+      "time": "10:00 AM - 12:30 PM",
+      "location": "Canchas Múltiples / Auditorio Piedra de Bolívar",
+      "isVirtual": false,
+      "description": "Espacio democrático para discutir el pliego de solicitudes sobre horarios de clase, estado de laboratorios y elección de delegados.",
+      "fullDescription": "Se convoca a toda la asamblea estudiantil de Ingeniería de Sistemas a participar en la sesión ordinaria de inicio de semestre.\n\n### Orden del Día:\n1. Informe de gestión de la Mesa Directiva del CEIS.\n2. Estado de la dotación de los laboratorios de computación.\n3. Propuestas sobre flexibilidad en horarios nocturnos para estudiantes trabajadores.\n4. Varios y proposiciones.",
+      "capacity": 300,
+      "tags": [
+        "Asamblea",
+        "DemocraciaEstudiantil",
+        "CEIS"
+      ],
+      "startDate": "2026-09-10"
+    },
+    {
+      "title": "Torneo Relámpago de Ajedrez y Programación Rápida",
+      "type": "Torneo",
+      "status": "closed",
+      "time": "03:00 PM - 07:00 PM",
+      "location": "Plazoleta Central Piedra de Bolívar",
+      "isVirtual": false,
+      "description": "Jornada de integración que combinó rondas de ajedrez suizo con resolución de acertijos algorítmicos en Python y C++.",
+      "fullDescription": "Torneo recreativo y académico de mitad de año donde compitieron más de 40 estudiantes de todos los semestres. Felicitamos a los ganadores de la jornada.",
+      "capacity": 50,
+      "tags": [
+        "Ajedrez",
+        "Integración",
+        "Algoritmos"
+      ],
+      "startDate": "2026-07-12"
+    }
+  ]
+}
