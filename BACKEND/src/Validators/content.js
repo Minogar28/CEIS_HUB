@@ -1,4 +1,4 @@
-const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, entityId, honeypotField } = require('./common');
+const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, honeypotField } = require('./common');
 
 const NEWS_CATEGORIES = ['Académico', 'CEIS', 'Convocatorias', 'Facultad', 'Investigación'];
 const EVENT_TYPES = ['Congreso', 'Hackathon', 'Taller', 'Asamblea', 'Torneo'];
@@ -15,10 +15,10 @@ const newsFields = {
   title: text(5, 200, 'El título'),
   category: z.enum(NEWS_CATEGORIES, { errorMap: () => ({ message: 'Selecciona una categoría' }) }),
   publishedAt: z.string().datetime({ offset: true, message: 'Fecha inválida' }).optional(),
-  author: z.object({ name: text(3, 120, 'El autor'), role: z.string().trim().max(120).default(''), avatar: optionalUrl }),
+  author: z.object({ name: text(3, 120, 'El autor'), role: z.string().trim().max(120).default(''), avatar: optionalImage }),
   excerpt: text(20, 400, 'El resumen'),
   content: text(20, 50000, 'El contenido'),
-  imageUrl: optionalUrl,
+  imageUrl: optionalImage,
   isFeatured: z.boolean().default(false),
   tags: tags.default([]),
   links: z.array(z.object({ label: text(1, 120, 'La etiqueta'), url: z.string().trim().url('URL inválida').max(500) })).max(10).default([]),
@@ -37,6 +37,7 @@ const eventFields = {
   virtualLink: optionalUrl,
   description: text(10, 400, 'La descripción'),
   fullDescription: z.string().trim().max(20000).default(''),
+  imageUrl: optionalImage,
   capacity: z.coerce.number().int().positive().max(100000).nullable().optional(),
   speaker: z
     .object({ name: text(2, 120, 'El nombre del ponente'), role: z.string().trim().max(120).default(''), organization: z.string().trim().max(120).optional() })

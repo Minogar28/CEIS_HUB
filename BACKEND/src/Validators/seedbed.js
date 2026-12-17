@@ -1,4 +1,4 @@
-const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, entityId, honeypotField } = require('./common');
+const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, honeypotField } = require('./common');
 
 const STATUS = ['activo', 'inactivo', 'en_formacion'];
 const PROJECT_STATUS = ['en_curso', 'finalizado', 'propuesto'];
@@ -36,7 +36,7 @@ const seedbedFields = {
     .default({})
     .transform((links) => Object.fromEntries(Object.entries(links).filter(([, v]) => v))),
   tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
-  logoUrl: optionalUrl,
+  logoUrl: optionalImage,
 };
 
 const seedbedParam = z.object({ id: entityId });

@@ -33,6 +33,7 @@ const toEventDto = (e) => ({
   virtualLink: e.virtualLink || undefined,
   description: e.description,
   fullDescription: e.fullDescription,
+  imageUrl: e.imageUrl || undefined,
   capacity: e.capacity ?? undefined,
   registeredCount: Number((e.get && e.get('registeredCount')) || 0),
   speaker: e.speaker || undefined,

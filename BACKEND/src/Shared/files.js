@@ -22,6 +22,12 @@ const ACCEPTED_MIME_TYPES = [
 const LEGACY_OFFICE = ['application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint'];
 const OOXML = ACCEPTED_MIME_TYPES.filter((m) => m.includes('openxmlformats'));
 const TEXT = ['text/plain', 'text/csv'];
+/** Fotos de perfil, logos y portadas. */
+const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Adjuntos de noticias, eventos y semilleros: PDF y documentos de Office. */
+const ATTACHMENT_MIME_TYPES = ACCEPTED_MIME_TYPES.filter((m) => m === 'application/pdf' || LEGACY_OFFICE.includes(m) || OOXML.includes(m));
+
 const PREVIEWABLE = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'text/csv'];
 
 /**
@@ -82,6 +88,9 @@ const verifyPreviewSignature = (id, exp, sig) => {
 module.exports = {
   ACCEPTED_MIME_TYPES,
   PREVIEWABLE,
+  IMAGE_MIME_TYPES,
+  MAX_IMAGE_BYTES,
+  ATTACHMENT_MIME_TYPES,
   detectMimeType,
   sanitizeFileName,
   contentDisposition,

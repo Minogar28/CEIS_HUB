@@ -2,6 +2,7 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const media = require('../MediaFile');
 const repository = require('../../Repositories/BoardMember');
 const { toBoardMemberDto } = require('../../Mappers/boardMember');
 
@@ -32,7 +33,9 @@ const create = async (payload, actor) =>
 const update = async (id, payload, actor) =>
   sequelize.transaction(async (transaction) => {
     const member = await getOrFail(id, actor.companyId, { transaction });
+    const previousAvatar = member.avatarUrl;
     await repository.update(member, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
+    await media.releaseImages([previousAvatar], [member.avatarUrl], transaction);
     await audit.log({ actor, action: 'ceis_members.update', entity: 'board_members', entityId: member.id, transaction });
     return toBoardMemberDto(member);
   });
@@ -41,6 +44,7 @@ const remove = async (id, actor) =>
   sequelize.transaction(async (transaction) => {
     const member = await getOrFail(id, actor.companyId, { transaction });
     await repository.destroy(member, { transaction });
+    await media.releaseImages([member.avatarUrl], [], transaction);
     await audit.log({
       actor,
       action: 'ceis_members.delete',

@@ -2,6 +2,7 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const media = require('../MediaFile');
 const slugify = require('../../Shared/slugify');
 const { hasPermission } = require('../../Shared/authorization');
 const { PERMISSIONS } = require('../../Shared/permissions');
@@ -125,7 +126,9 @@ const update = async (id, payload, actor) =>
       attrs.slug = slugify(payload.acronym);
       await assertSlugFree(attrs.slug, actor, seedbed.id, transaction);
     }
+    const previousLogo = seedbed.logoUrl;
     await seedbedRepository.update(seedbed, { ...attrs, updatedBy: actor.id }, { transaction });
+    await media.releaseImages([previousLogo], [seedbed.logoUrl], transaction);
 
     if (payload.tutorUserIds) {
       const tutors = await resolveTutors(payload.tutorUserIds, payload.tutorDepartments, actor, seedbed.id, transaction);
@@ -148,6 +151,8 @@ const remove = async (id, actor) =>
     const seedbed = await seedbedRepository.findById(id, actor.companyId, { transaction });
     if (!seedbed) throw NOT_FOUND();
     await seedbedRepository.destroy(seedbed, { transaction });
+    await media.releaseImages([seedbed.logoUrl], [], transaction);
+    await media.removeAttachmentsOf('seedbeds', seedbed.id, transaction);
     await audit.log({ actor, action: 'seedbeds.delete', entity: 'seedbeds', entityId: seedbed.id, metadata: { name: seedbed.name }, transaction });
   });
 

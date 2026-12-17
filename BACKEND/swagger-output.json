@@ -1416,6 +1416,108 @@
         ]
       }
     },
+    "/api/files/": {
+      "get": {
+        "tags": [
+          "Archivos"
+        ],
+        "summary": "Adjuntos públicos de una noticia, evento o semillero",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/files/images": {
+      "post": {
+        "tags": [
+          "Archivos"
+        ],
+        "summary": "Subir una foto (PNG/JPG/WebP, máx. 5 MB) → { url } para avatar, logoUrl o imageUrl",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/files/attachments": {
+      "post": {
+        "tags": [
+          "Archivos"
+        ],
+        "summary": "Adjuntar PDF/Word/Excel/PowerPoint (multipart: file, entity, entityId)",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/files/{id}": {
+      "get": {
+        "tags": [
+          "Archivos"
+        ],
+        "summary": "Binario público de una foto o adjunto (?download=1 fuerza descarga)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Archivos"
+        ],
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/dashboard/stats": {
       "get": {
         "tags": [

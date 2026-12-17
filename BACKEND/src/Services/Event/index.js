@@ -2,6 +2,7 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const media = require('../MediaFile');
 const { uniqueSlug } = require('../../Shared/slugify');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
 const repository = require('../../Repositories/Event');
@@ -66,7 +67,9 @@ const update = async (id, payload, actor) =>
   sequelize.transaction(async (transaction) => {
     const event = await findOrFail({ id, companyId: actor.companyId }, { transaction });
     assertDates({ startDate: payload.startDate || event.date, endDate: payload.endDate === undefined ? event.endDate : payload.endDate });
+    const previousImage = event.imageUrl;
     await repository.update(event, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
+    await media.releaseImages([previousImage], [event.imageUrl], transaction);
     await audit.log({ actor, action: 'events.update', entity: 'events', entityId: event.id, transaction });
     return toEventDto(await findOrFail({ id: event.id }, { transaction }));
   });
@@ -75,6 +78,8 @@ const remove = async (id, actor) =>
   sequelize.transaction(async (transaction) => {
     const event = await findOrFail({ id, companyId: actor.companyId }, { transaction });
     await repository.destroy(event, { transaction });
+    await media.releaseImages([event.imageUrl], [], transaction);
+    await media.removeAttachmentsOf('events', event.id, transaction);
     await audit.log({ actor, action: 'events.delete', entity: 'events', entityId: event.id, metadata: { title: event.title }, transaction });
   });
 

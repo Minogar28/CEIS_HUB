@@ -1,4 +1,4 @@
-const { z, idParam, email, semester, optionalUrl } = require('./common');
+const { z, idParam, email, semester, optionalUrl, optionalImage } = require('./common');
 
 const fields = {
   name: z.string({ required_error: 'El nombre es obligatorio' }).trim().min(3, 'El nombre es obligatorio').max(120),
@@ -6,7 +6,7 @@ const fields = {
   semester,
   email,
   bio: z.string().trim().max(1000).default(''),
-  avatar: optionalUrl,
+  avatar: optionalImage,
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   isExecutive: z.boolean().default(false),
@@ -19,7 +19,7 @@ const partial = z.object({
   semester,
   email,
   bio: z.string().trim().max(1000),
-  avatar: optionalUrl,
+  avatar: optionalImage,
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   isExecutive: z.boolean(),

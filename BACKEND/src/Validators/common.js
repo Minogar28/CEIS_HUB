@@ -46,6 +46,20 @@ const optionalUrl = z
   .nullable()
   .transform((v) => (v ? v : null));
 
+/**
+ * Imagen: URL externa o una foto subida a /api/files (ruta relativa a la API).
+ * Mismo criterio que FRONTEND/src/helpers/media.ts.
+ */
+const optionalImage = z
+  .union([
+    z.string().trim().url('Ingresa una URL válida').max(500),
+    z.string().trim().regex(/^\/api\/files\/\d+$/, 'Imagen inválida'),
+    z.literal(''),
+  ])
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null));
+
 /** Id numérico que puede llegar como string ("12") desde el frontend. */
 const entityId = z.coerce.number().int().positive();
 
@@ -62,6 +76,7 @@ module.exports = {
   semester,
   personName,
   optionalUrl,
+  optionalImage,
   entityId,
   honeypotField,
 };

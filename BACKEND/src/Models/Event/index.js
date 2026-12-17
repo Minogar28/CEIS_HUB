@@ -17,6 +17,7 @@ const Event = sequelize.define(
     virtualLink: { type: DataTypes.TEXT, field: 'enlace_virtual' },
     description: { type: DataTypes.STRING(400), allowNull: false, field: 'descripcion' },
     fullDescription: { type: DataTypes.TEXT, allowNull: false, defaultValue: '', field: 'descripcion_completa' },
+    imageUrl: { type: DataTypes.TEXT, field: 'imagen_url' },
     capacity: { type: DataTypes.INTEGER, field: 'cupos' },
     speaker: { type: DataTypes.JSONB, field: 'ponente' },
     requirements: { type: DataTypes.ARRAY(DataTypes.TEXT), allowNull: false, defaultValue: [], field: 'requisitos' },

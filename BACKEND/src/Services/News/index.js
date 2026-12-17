@@ -2,6 +2,7 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const media = require('../MediaFile');
 const { uniqueSlug } = require('../../Shared/slugify');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
 const repository = require('../../Repositories/News');
@@ -67,7 +68,9 @@ const create = async (payload, actor) =>
 const update = async (id, payload, actor) =>
   sequelize.transaction(async (transaction) => {
     const news = await getOrFail(id, actor, { transaction });
+    const previous = [news.imageUrl, news.authorAvatarUrl];
     await repository.update(news, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
+    await media.releaseImages(previous, [news.imageUrl, news.authorAvatarUrl], transaction);
     await audit.log({ actor, action: 'news.update', entity: 'news', entityId: news.id, transaction });
     return toNewsDto(news);
   });
@@ -76,6 +79,8 @@ const remove = async (id, actor) =>
   sequelize.transaction(async (transaction) => {
     const news = await getOrFail(id, actor, { transaction });
     await repository.destroy(news, { transaction });
+    await media.releaseImages([news.imageUrl, news.authorAvatarUrl], [], transaction);
+    await media.removeAttachmentsOf('news', news.id, transaction);
     await audit.log({ actor, action: 'news.delete', entity: 'news', entityId: news.id, metadata: { title: news.title }, transaction });
   });
 
