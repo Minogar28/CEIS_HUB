@@ -88,5 +88,6 @@ VITE_API_URL=/api        # el proxy de vite.config.ts lo manda al backend (:8090
 npm run dev        # desarrollo (http://localhost:5173)
 npm run build      # tsc + vite build
 npm run lint       # eslint
-npm run test:e2e   # playwright: levanta el backend (:8191, BD <DB_NAME>_E2E) y Vite (:5183)
+npm test           # vitest: funciones puras de src/helpers
+npm run test:e2e   # playwright: levanta el backend (:8191, BD <DB_NAME>_E2E) y el build con vite preview (:5183)
 ```

@@ -13,6 +13,25 @@
 
 ---
 
+## Estado de ejecución (actualizado 2026-12-17)
+
+| Fase | Estado | Notas |
+|---|---|---|
+| 0. Fundaciones | ✅ | Config validada con zod, migraciones/seeders con umzug, `AppError`, paginación, auditoría, Jest |
+| 1. Auth y seguridad | ✅ | `/auth/*` completo (me, recuperación, invitación por correo), `/users`, `/roles` con permisos y protecciones |
+| 2. Mesa Directiva | ✅ | Piloto del patrón por capas |
+| 3. Semilleros | ✅ | Tutores, integrantes, proyectos, postulaciones; política `manage_own` |
+| 4. Documentos | ✅ | Almacenamiento local o Google Drive, magic numbers, vista previa firmada |
+| 5. Contenido | ✅ | Noticias, eventos con inscripciones (sin sobrecupo concurrente), contacto |
+| 6. Dashboard | ✅ | `GET /dashboard/stats` según permisos. El reseteo de mocks de Configuración se retiró; ahora muestra el estado real de la API |
+| Frontend | ✅ | Campos estandarizados con la API, capa mock eliminada, panel de noticias/eventos/contacto, Vitest |
+| 7. Endurecimiento | ◐ | Hecho: helmet, rate limit, honeypot, CORS, E2E contra backend real. **Pendiente:** docker-compose y CI (Docker no estaba disponible para probarlo) |
+
+Verificación: backend 69 pruebas de integración · frontend 15 unitarias + 39 E2E · `lint` y `build` limpios.
+Datos de demostración: `npm run db:seed:demo` en `BACKEND/`.
+
+---
+
 ## 1. Resumen ejecutivo
 
 | Área | Estado | Comentario |
