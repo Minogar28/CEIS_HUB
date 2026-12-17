@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { RepresentativesGrid } from '@/components/ceis/RepresentativesGrid';
+import { mediaUrl } from '@/helpers/media';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { COMMITTEES, COUNCIL_DOCUMENTS, DIRECTORATES } from '@/data/ceisInfo';
 import { useAboutCeis } from './hooks/useAboutCeis';
@@ -13,7 +16,7 @@ import { BoardMemberCard } from './components/BoardMemberCard';
 import { ContactForm } from './components/ContactForm';
 
 export const AboutCeis: React.FC = () => {
-  const { boardMembers, isLoadingBoard, form, submitContact } = useAboutCeis();
+  const { period, boardMembers, representatives, isLoadingBoard, form, submitContact } = useAboutCeis();
 
   return (
     <>
@@ -67,10 +70,10 @@ export const AboutCeis: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-4">
             <div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-fg">
-                Mesa Directiva (Periodo 2025 - 2026)
+                Mesa Directiva{period ? ` · Periodo ${period.name}` : ''}
               </h2>
               <p className="text-xs sm:text-sm text-fg-muted mt-0.5">
-                Representantes elegidos democráticamente por la asamblea de estudiantes
+                {period?.description || 'Representantes elegidos democráticamente por la asamblea de estudiantes'}
               </p>
             </div>
             <Badge variant="primary" className="self-start sm:self-auto">
@@ -92,11 +95,39 @@ export const AboutCeis: React.FC = () => {
             </div>
           )}
 
+          {period?.groupPhoto && (
+            <figure className="overflow-hidden rounded-2xl border border-border">
+              <img
+                src={mediaUrl(period.groupPhoto)}
+                alt={`Mesa Directiva del periodo ${period.name}`}
+                className="aspect-[21/9] w-full object-cover"
+                loading="lazy"
+              />
+            </figure>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {!isLoadingBoard &&
               boardMembers.map((member) => <BoardMemberCard key={member.id} member={member} />)}
           </div>
+          {!isLoadingBoard && boardMembers.length === 0 && (
+            <EmptyState title="Mesa directiva en conformación" description="Pronto publicaremos a los integrantes del periodo vigente." />
+          )}
         </section>
+
+        {representatives.length > 0 && (
+          <section className="space-y-6" aria-labelledby="representantes">
+            <div className="border-b border-border pb-4">
+              <h2 id="representantes" className="text-2xl sm:text-3xl font-extrabold text-fg">
+                Representantes por semestre
+              </h2>
+              <p className="text-xs sm:text-sm text-fg-muted mt-0.5">
+                Tu voz ante el consejo: busca a quien representa tu semestre y jornada.
+              </p>
+            </div>
+            <RepresentativesGrid representatives={representatives} />
+          </section>
+        )}
 
         {/* Direcciones del CEIS */}
         <section className="space-y-6">

@@ -13,8 +13,15 @@ import { filterMembers } from '../helpers/ceis';
 import type { BoardMemberFormValues } from '../components/BoardMemberFormModal';
 
 /** Estado + operaciones CRUD de la Mesa Directiva. */
-export function useBoardMembers() {
-  const { data, isLoading, error, reload: refresh } = useAsyncResource(listBoardMembers, []);
+export function useBoardMembers(periodId: string | null, onChanged?: () => void) {
+  const { data, isLoading, error, reload } = useAsyncResource(
+    () => (periodId ? listBoardMembers({ periodId, includeInactive: true }) : Promise.resolve([])),
+    [periodId]
+  );
+  const refresh = () => {
+    reload();
+    onChanged?.();
+  };
   const [search, setSearch] = useState('');
 
   const [editing, setEditing] = useState<BoardMember | null>(null);
@@ -38,6 +45,8 @@ export function useBoardMembers() {
       githubUrl: values.githubUrl || undefined,
       linkedinUrl: values.linkedinUrl || undefined,
       isExecutive: values.isExecutive,
+      isActive: values.isActive,
+      periodId: periodId ?? undefined,
     };
 
     if (editing) {

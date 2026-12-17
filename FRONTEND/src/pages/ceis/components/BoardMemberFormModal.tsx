@@ -20,6 +20,8 @@ export interface BoardMemberFormValues {
   githubUrl: string;
   linkedinUrl: string;
   isExecutive: boolean;
+  /** Inactivo = se conserva en el periodo pero no aparece en la página pública. */
+  isActive: boolean;
 }
 
 export interface BoardMemberFormModalProps {
@@ -39,6 +41,7 @@ const EMPTY: BoardMemberFormValues = {
   githubUrl: '',
   linkedinUrl: '',
   isExecutive: false,
+  isActive: true,
 };
 
 /**
@@ -62,6 +65,7 @@ export const BoardMemberFormModal: React.FC<BoardMemberFormModalProps> = ({
           githubUrl: member.githubUrl ?? '',
           linkedinUrl: member.linkedinUrl ?? '',
           isExecutive: member.isExecutive ?? false,
+          isActive: member.isActive ?? true,
         }
       : EMPTY
   );
@@ -196,18 +200,20 @@ export const BoardMemberFormModal: React.FC<BoardMemberFormModalProps> = ({
           />
         </div>
 
-        <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-3">
-          <span>
-            <span className="block text-sm font-medium text-fg">Miembro ejecutivo</span>
-            <span className="block text-xs text-fg-muted">
-              Se resalta como parte del núcleo directivo (Presidencia, Vicepresidencia, Secretaría)
-            </span>
-          </span>
+        <div className="space-y-3 rounded-xl bg-surface-3 p-3">
           <Switch
             checked={values.isExecutive}
             onChange={(checked) => setValues((prev) => ({ ...prev, isExecutive: checked }))}
+            label="Miembro ejecutivo"
+            description="Se resalta como parte del núcleo directivo (Presidencia, Vicepresidencia, Secretaría)"
           />
-        </label>
+          <Switch
+            checked={values.isActive}
+            onChange={(checked) => setValues((prev) => ({ ...prev, isActive: checked }))}
+            label="Activo"
+            description="Solo los integrantes activos del periodo vigente aparecen en la página pública"
+          />
+        </div>
       </div>
     </Modal>
   );

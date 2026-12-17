@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { listBoardMembers } from '@/services/ceis.service';
+import { getCurrentBoard } from '@/services/ceis.service';
 import { sendContactMessage } from '@/services/contact.service';
 import { ApiError } from '@/helpers/apiError';
 import { contactSchema, type ContactFormValues } from '@/helpers/validations/contact.schema';
@@ -12,7 +12,7 @@ const SUCCESS_MESSAGE = '¡Mensaje enviado al Consejo Estudiantil! Te respondere
 
 /** Carga de la Mesa Directiva + formulario de contacto de la página Sobre el CEIS. */
 export function useAboutCeis() {
-  const { data, isLoading: isLoadingBoard, error } = useAsyncResource(listBoardMembers, []);
+  const { data, isLoading: isLoadingBoard, error } = useAsyncResource(getCurrentBoard, []);
 
   useEffect(() => {
     if (error) toast.error(error.message);
@@ -50,5 +50,12 @@ export function useAboutCeis() {
     }
   };
 
-  return { boardMembers: data ?? [], isLoadingBoard, form, submitContact };
+  return {
+    period: data?.period ?? null,
+    boardMembers: data?.members ?? [],
+    representatives: data?.representatives ?? [],
+    isLoadingBoard,
+    form,
+    submitContact,
+  };
 }
