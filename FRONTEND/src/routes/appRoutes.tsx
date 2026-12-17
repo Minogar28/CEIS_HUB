@@ -1,11 +1,14 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
+  CalendarDays,
   FileText,
   FlaskConical,
   Inbox,
   Landmark,
   LayoutDashboard,
+  Mail,
+  Newspaper,
   Settings,
   ShieldCheck,
   Users,
@@ -98,6 +101,9 @@ const DocumentManager = lazy(() => import('@/pages/documents'));
 const UsersPage = lazy(() => import('@/pages/users'));
 const RolesPage = lazy(() => import('@/pages/roles'));
 const CeisBoard = lazy(() => import('@/pages/ceis'));
+const NewsAdmin = lazy(() => import('@/pages/news/admin/NewsAdmin'));
+const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
+const ContactInbox = lazy(() => import('@/pages/contact'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
 
 export const ADMIN_ROUTES: GuardedRouteDef[] = [
@@ -145,6 +151,26 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     page: DocumentManager,
     permission: PERMISSIONS.DOCUMENTS_READ,
     menu: { section: 'Documentos', label: 'Gestión documental', icon: FileText },
+  },
+
+  // Contenido
+  {
+    path: ROUTES.adminNews,
+    page: NewsAdmin,
+    permission: PERMISSIONS.NEWS_READ,
+    menu: { section: 'Contenido', label: 'Noticias', icon: Newspaper },
+  },
+  {
+    path: ROUTES.adminEvents,
+    page: EventsAdmin,
+    permission: PERMISSIONS.EVENTS_READ,
+    menu: { section: 'Contenido', label: 'Eventos', icon: CalendarDays },
+  },
+  {
+    path: ROUTES.adminContact,
+    page: ContactInbox,
+    permission: PERMISSIONS.CONTACT_READ,
+    menu: { section: 'Contenido', label: 'Mensajes de contacto', icon: Mail },
   },
 
   // Institucional
