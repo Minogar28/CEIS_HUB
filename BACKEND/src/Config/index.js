@@ -32,6 +32,7 @@ const config = {
     passwordResetTtlMinutes: 60,
   },
   companyId: env.COMPANY_ID,
+  corsOrigins: corsAllowList,
   cors: {
     // En dev se acepta cualquier localhost (Vite cambia de puerto si está ocupado)
     origin: (origin, cb) => {
