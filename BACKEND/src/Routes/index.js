@@ -19,6 +19,8 @@ router.use('/news', require('./news.routes'));
 router.use('/events', require('./events.routes'));
 router.use('/contact', require('./contact.routes'));
 router.use('/files', require('./files.routes'));
+router.use('/curricula', require('./curricula.routes'));
+router.use('/site', require('./site.routes'));
 router.use('/dashboard', require('./dashboard.routes'));
 
 module.exports = router;

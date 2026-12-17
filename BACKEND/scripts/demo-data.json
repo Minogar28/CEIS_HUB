@@ -571,5 +571,543 @@
       "status": "aprobada",
       "reviewedAt": "2025-11-05T09:15:00.000Z"
     }
+  ],
+  "curricula": [
+    {
+      "name": "Pensum Ingeniería de Sistemas 2019",
+      "code": "SIS-2019",
+      "year": 2019,
+      "isCurrent": true,
+      "description": "Plan de estudios vigente del programa de Ingeniería de Sistemas, Universidad de Cartagena.",
+      "subjects": [
+        {
+          "code": "101101",
+          "name": "Introducción a la Ingeniería de Sistemas",
+          "semester": 1,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [],
+          "description": "Fundamentos de la computación, historia, ética profesional y áreas del ejercicio profesional del ingeniero de sistemas.",
+          "syllabusSummary": [
+            "Historia de la computación",
+            "Pensamiento computacional",
+            "Algoritmia básica",
+            "Ética profesional"
+          ],
+          "isElective": false
+        },
+        {
+          "code": "101102",
+          "name": "Cálculo Diferencial",
+          "semester": 1,
+          "credits": 4,
+          "area": "math",
+          "prerequisites": [],
+          "description": "Estudio de funciones reales, límites, continuidad y derivadas con aplicaciones a la modelación y optimización.",
+          "syllabusSummary": [
+            "Funciones y límites",
+            "La derivada y sus reglas",
+            "Aplicaciones de la derivada",
+            "Optimización"
+          ],
+          "isElective": false
+        },
+        {
+          "code": "101103",
+          "name": "Álgebra Lineal",
+          "semester": 1,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [],
+          "description": "Vectores, matrices, sistemas de ecuaciones lineales, espacios vectoriales y transformaciones lineales.",
+          "syllabusSummary": [
+            "Matrices y determinantes",
+            "Sistemas de ecuaciones",
+            "Espacios vectoriales",
+            "Valores propios"
+          ],
+          "isElective": false
+        },
+        {
+          "code": "101104",
+          "name": "Competencias Comunicativas",
+          "semester": 1,
+          "credits": 2,
+          "area": "humanities",
+          "prerequisites": [],
+          "description": "Desarrollo de habilidades de redacción técnica, comprensión lectora y expresión oral profesional.",
+          "syllabusSummary": [
+            "Redacción de textos científicos",
+            "Argumentación oral",
+            "Normas de citación"
+          ],
+          "isElective": false
+        },
+        {
+          "code": "101105",
+          "name": "Química General",
+          "semester": 1,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [],
+          "description": "Estructura atómica, enlaces químicos, estequiometría y fundamentos de materiales para la ingeniería.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101201",
+          "name": "Programación I",
+          "semester": 2,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101101"
+          ],
+          "description": "Fundamentos de programación estructurada, tipos de datos, estructuras de control, funciones y modularización (C/C++).",
+          "syllabusSummary": [
+            "Tipos de datos y memoria",
+            "Estructuras de control",
+            "Funciones y recursión",
+            "Punteros y arreglos"
+          ],
+          "isElective": false
+        },
+        {
+          "code": "101202",
+          "name": "Cálculo Integral",
+          "semester": 2,
+          "credits": 4,
+          "area": "math",
+          "prerequisites": [
+            "101102"
+          ],
+          "description": "Integrales definidas e indefinidas, métodos de integración, series y aplicaciones al cálculo de áreas y volúmenes.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101203",
+          "name": "Matemáticas Discretas",
+          "semester": 2,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [],
+          "description": "Lógica proposicional, teoría de conjuntos, relaciones, teoría de grafos y combinatoria.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101204",
+          "name": "Física I (Mecánica)",
+          "semester": 2,
+          "credits": 4,
+          "area": "math",
+          "prerequisites": [
+            "101102"
+          ],
+          "description": "Cinemática, dinámica newtoniana, trabajo, energía y leyes de conservación.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101301",
+          "name": "Programación II (POO)",
+          "semester": 3,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101201",
+            "101203"
+          ],
+          "description": "Programación Orientada a Objetos: clases, objetos, herencia, polimorfismo, encapsulamiento y patrones básicos (Java/C++).",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101302",
+          "name": "Estructuras de Datos",
+          "semester": 3,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [
+            "101201",
+            "101103"
+          ],
+          "description": "Listas enlazadas, pilas, colas, árboles binarios, AVL, grafos y análisis de complejidad asintótica (Big-O).",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101303",
+          "name": "Cálculo Multivariado",
+          "semester": 3,
+          "credits": 4,
+          "area": "math",
+          "prerequisites": [
+            "101202"
+          ],
+          "description": "Cálculo vectorial, derivadas parciales, integrales dobles y triples, teoremas de Green y Stokes.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101304",
+          "name": "Física II (Electromagnetismo)",
+          "semester": 3,
+          "credits": 4,
+          "area": "math",
+          "prerequisites": [
+            "101204"
+          ],
+          "description": "Campos eléctricos, ley de Gauss, potencial eléctrico, circuitos DC/AC y electromagnetismo.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101401",
+          "name": "Bases de Datos I",
+          "semester": 4,
+          "credits": 4,
+          "area": "data",
+          "prerequisites": [
+            "101301"
+          ],
+          "description": "Modelo Entidad-Relación, Álgebra Relacional, SQL DDL/DML, Normalización (1FN a BCNF) y PostgreSQL.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101402",
+          "name": "Ecuaciones Diferenciales",
+          "semester": 4,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [
+            "101202",
+            "101303"
+          ],
+          "description": "Ecuaciones de primer orden, transformadas de Laplace, sistemas lineales y modelado de sistemas dinámicos.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101403",
+          "name": "Probabilidad y Estadística",
+          "semester": 4,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [
+            "101202"
+          ],
+          "description": "Variables aleatorias, distribuciones de probabilidad, intervalos de confianza, pruebas de hipótesis y regresión.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101404",
+          "name": "Circuitos y Electrónica Digital",
+          "semester": 4,
+          "credits": 3,
+          "area": "networks",
+          "prerequisites": [
+            "101304"
+          ],
+          "description": "Compuertas lógicas, álgebra booleana, circuitos combinacionales, flip-flops, registros y contadores.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101501",
+          "name": "Análisis y Diseño de Algoritmos",
+          "semester": 5,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [
+            "101302"
+          ],
+          "description": "Algoritmos voraces (Greedy), programación dinámica, divide y vencerás, complejidad P vs NP.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101502",
+          "name": "Métodos Numéricos",
+          "semester": 5,
+          "credits": 3,
+          "area": "math",
+          "prerequisites": [
+            "101402"
+          ],
+          "description": "Solución numérica de ecuaciones no lineales, interpolación, integración numérica y sistemas de ecuaciones.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101503",
+          "name": "Ingeniería de Software I",
+          "semester": 5,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101401"
+          ],
+          "description": "Ciclos de vida de software, ingeniería de requisitos, modelado UML, metodologías ágiles (Scrum/Kanban) y pruebas.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101504",
+          "name": "Arquitectura de Computadores",
+          "semester": 5,
+          "credits": 3,
+          "area": "networks",
+          "prerequisites": [
+            "101404"
+          ],
+          "description": "Organización de CPU, conjunto de instrucciones (MIPS/RISC-V), memoria caché, pipeline y buses.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101601",
+          "name": "Lenguajes de Programación y Compiladores",
+          "semester": 6,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101501"
+          ],
+          "description": "Análisis léxico, sintáctico, semántico, tablas de símbolos, gramáticas libres de contexto y generación de código.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101602",
+          "name": "Bases de Datos II y Big Data",
+          "semester": 6,
+          "credits": 3,
+          "area": "data",
+          "prerequisites": [
+            "101401"
+          ],
+          "description": "Bases de datos NoSQL (MongoDB, Redis), transacciones ACID, indexación avanzada, data warehousing y ETL.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101603",
+          "name": "Ingeniería de Software II",
+          "semester": 6,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101503"
+          ],
+          "description": "Arquitectura de software (Microservicios, Hexagonal, Clean Arch), patrones de diseño GoF, CI/CD y DevOps.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101604",
+          "name": "Sistemas Operativos",
+          "semester": 6,
+          "credits": 4,
+          "area": "networks",
+          "prerequisites": [
+            "101504"
+          ],
+          "description": "Procesos, hilos, sincronización (semáforos/mutex), memoria virtual, paginación, sistemas de archivos y Linux kernel.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101701",
+          "name": "Inteligencia Artificial y Machine Learning",
+          "semester": 7,
+          "credits": 4,
+          "area": "software",
+          "prerequisites": [
+            "101501",
+            "101403"
+          ],
+          "description": "Búsqueda informada (A*), aprendizaje supervisado y no supervisado, redes neuronales, deep learning y NLP.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101702",
+          "name": "Gestión y Formulación de Proyectos de TI",
+          "semester": 7,
+          "credits": 3,
+          "area": "humanities",
+          "prerequisites": [
+            "101603"
+          ],
+          "description": "Guía PMBOK, estimación de costos, análisis de riesgos, contratos de software y evaluación financiera de proyectos.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101703",
+          "name": "Simulación y Modelado de Sistemas",
+          "semester": 7,
+          "credits": 3,
+          "area": "data",
+          "prerequisites": [
+            "101403"
+          ],
+          "description": "Sistemas de eventos discretos, generación de números pseudoaleatorios, validación de modelos y optimización.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101704",
+          "name": "Redes de Computadores I",
+          "semester": 7,
+          "credits": 4,
+          "area": "networks",
+          "prerequisites": [
+            "101604"
+          ],
+          "description": "Modelo OSI / TCP/IP, direccionamiento IPv4/IPv6, subredes, protocolos de transporte (TCP/UDP) y routing.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101801",
+          "name": "Sistemas Distribuidos y Cloud Computing",
+          "semester": 8,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [
+            "101701",
+            "101704"
+          ],
+          "description": "Concurrencia distribuida, consenso (Raft/Paxos), Docker, Kubernetes, AWS/GCP y arquitecturas Serverless.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101802",
+          "name": "Seguridad Informática y Criptografía",
+          "semester": 8,
+          "credits": 3,
+          "area": "networks",
+          "prerequisites": [
+            "101704"
+          ],
+          "description": "Criptografía simétrica/asimétrica, autenticación, OAuth2, auditoría de seguridad, OWASP Top 10 y ethical hacking.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101803",
+          "name": "Electiva Profesional I",
+          "semester": 8,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [],
+          "isElective": true,
+          "description": "Asignatura optativa en tecnologías emergentes (Blockchain, Desarrollo Móvil Avanzado, Visión por Computador).",
+          "syllabusSummary": []
+        },
+        {
+          "code": "101804",
+          "name": "Redes de Computadores II y Telecomunicaciones",
+          "semester": 8,
+          "credits": 3,
+          "area": "networks",
+          "prerequisites": [
+            "101704"
+          ],
+          "description": "Seguridad en redes, firewalls, VPNs, redes definidas por software (SDN), IoT y protocolos industriales.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101901",
+          "name": "Trabajo de Grado I / Metodología de la Investigación",
+          "semester": 9,
+          "credits": 3,
+          "area": "humanities",
+          "prerequisites": [
+            "101702"
+          ],
+          "description": "Planteamiento del problema de investigación, estado del arte, marco metodológico y propuesta de grado.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101902",
+          "name": "Auditoría de Sistemas y Gobernanza de TI",
+          "semester": 9,
+          "credits": 3,
+          "area": "data",
+          "prerequisites": [
+            "101603"
+          ],
+          "description": "Marcos COBIT, ITIL, ISO 27001, planes de continuidad del negocio (BCP/DRP) y auditoría de controles.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101903",
+          "name": "Electiva Profesional II",
+          "semester": 9,
+          "credits": 3,
+          "area": "software",
+          "prerequisites": [],
+          "isElective": true,
+          "description": "Profundización en analítica de datos avanzada o computación cuántica.",
+          "syllabusSummary": []
+        },
+        {
+          "code": "101904",
+          "name": "Ética y Legislación Informática",
+          "semester": 9,
+          "credits": 2,
+          "area": "humanities",
+          "prerequisites": [],
+          "description": "Ley de protección de datos (Habeas Data), delitos informáticos en Colombia, propiedad intelectual y derechos de autor.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101001",
+          "name": "Trabajo de Grado II / Práctica Profesional",
+          "semester": 10,
+          "credits": 6,
+          "area": "software",
+          "prerequisites": [
+            "101901"
+          ],
+          "description": "Ejecución y sustentación del proyecto de grado o informe de pasantía profesional en empresa acreditada.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101002",
+          "name": "Emprendimiento e Innovación Tecnológica",
+          "semester": 10,
+          "credits": 3,
+          "area": "humanities",
+          "prerequisites": [],
+          "description": "Modelos de negocio Lean Startup, levantamiento de capital, patentes y creación de empresas de base tecnológica.",
+          "syllabusSummary": [],
+          "isElective": false
+        },
+        {
+          "code": "101003",
+          "name": "Electiva Profesional III",
+          "semester": 10,
+          "credits": 3,
+          "area": "data",
+          "prerequisites": [],
+          "isElective": true,
+          "description": "Profundización en ciberseguridad industrial o arquitecturas empresariales.",
+          "syllabusSummary": []
+        }
+      ]
+    }
   ]
 }

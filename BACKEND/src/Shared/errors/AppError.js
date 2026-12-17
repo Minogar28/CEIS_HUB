@@ -4,18 +4,21 @@
  * Los services lanzan AppError; el errorHandler lo traduce a la respuesta HTTP.
  */
 class AppError extends Error {
-  constructor(status, message, code, fields) {
+  constructor(status, message, code, fields, details) {
     super(message);
     this.name = 'AppError';
     this.status = status;
     this.code = code;
     this.fields = fields;
+    /** Información estructurada extra (p. ej. errores por fila de una importación). */
+    this.details = details;
   }
 
   toJSON() {
     const body = { message: this.message };
     if (this.code) body.code = this.code;
     if (this.fields) body.fields = this.fields;
+    if (this.details) body.details = this.details;
     return body;
   }
 

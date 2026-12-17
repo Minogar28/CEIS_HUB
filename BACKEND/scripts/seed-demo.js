@@ -15,6 +15,7 @@ const seedbedService = require('../src/Services/Seedbed');
 const boardService = require('../src/Services/BoardMember');
 const newsService = require('../src/Services/News');
 const eventService = require('../src/Services/Event');
+const { Curriculum, CurriculumSubject } = require('../src/Models');
 const userRepository = require('../src/Repositories/User');
 const data = require('./demo-data.json');
 
@@ -110,6 +111,17 @@ const run = async () => {
       await eventService.create(e, actor);
       log(`evento ${e.title.slice(0, 40)}…`);
     }
+  }
+  for (const { subjects, ...c } of data.curricula || []) {
+    if (await Curriculum.findOne({ where: { code: c.code, companyId: config.companyId } })) continue;
+    await sequelize.transaction(async (transaction) => {
+      const created = await Curriculum.create({ ...c, companyId: config.companyId }, { transaction });
+      await CurriculumSubject.bulkCreate(
+        subjects.map((s) => ({ ...s, curriculumId: created.id, companyId: config.companyId })),
+        { transaction }
+      );
+    });
+    log(`pensum ${c.code} (${subjects.length} asignaturas)`);
   }
 };
 

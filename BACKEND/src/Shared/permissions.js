@@ -46,6 +46,10 @@ const PERMISSIONS = Object.freeze({
   CEIS_MEMBERS_CREATE: 'ceis_members.create',
   CEIS_MEMBERS_UPDATE: 'ceis_members.update',
   CEIS_MEMBERS_DELETE: 'ceis_members.delete',
+
+  CURRICULA_CREATE: 'curricula.create',
+  CURRICULA_UPDATE: 'curricula.update',
+  CURRICULA_DELETE: 'curricula.delete',
 });
 
 /** Etiquetas para sembrar seguridad.permisos (nombre + módulo). */
@@ -73,6 +77,9 @@ const PERMISSION_CATALOG = [
   { module: 'ceis_members', label: 'Mesa Directiva', keys: {
     'ceis_members.read': 'Ver mesa directiva', 'ceis_members.create': 'Crear integrantes',
     'ceis_members.update': 'Editar integrantes', 'ceis_members.delete': 'Eliminar integrantes' } },
+  { module: 'curricula', label: 'Pensum', keys: {
+    'curricula.create': 'Crear pensum', 'curricula.update': 'Editar pensum e importar asignaturas',
+    'curricula.delete': 'Eliminar pensum' } },
 ];
 
 const ALL_PERMISSIONS = Object.values(PERMISSIONS);

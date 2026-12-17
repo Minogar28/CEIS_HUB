@@ -18,6 +18,9 @@ const models = {
   EventRegistration: require('./EventRegistration'),
   ContactMessage: require('./ContactMessage'),
   MediaFile: require('./MediaFile'),
+  Curriculum: require('./Curriculum'),
+  CurriculumSubject: require('./CurriculumSubject'),
+  SiteSetting: require('./SiteSetting'),
 };
 
 Object.values(models).forEach((model) => {
