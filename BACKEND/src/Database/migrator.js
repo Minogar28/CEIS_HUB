@@ -8,7 +8,7 @@ const build = (folder, tableName) =>
     migrations: {
       glob: ['*.js', { cwd: path.join(__dirname, folder) }],
       resolve: ({ name, path: file, context }) => {
-        const mod = require(file); // eslint-disable-line global-require
+        const mod = require(file);  
         return { name, up: () => mod.up(context), down: () => mod.down && mod.down(context) };
       },
     },

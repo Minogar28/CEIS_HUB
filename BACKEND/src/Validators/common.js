@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { FILE_URL } = require('../Shared/fileUrl');
 
 /** Bloques de validación compartidos. Mensajes en español: llegan al usuario en `fields`. */
 
@@ -13,7 +14,7 @@ const listQuery = z.object({
 });
 
 const email = z
-  .string({ required_error: 'El correo es obligatorio' })
+  .string({ error: 'El correo es obligatorio' })
   .trim()
   .toLowerCase()
   .min(1, 'El correo es obligatorio')
@@ -22,7 +23,7 @@ const email = z
 
 /** Misma política que FRONTEND/src/helpers/validations/auth.schema.ts */
 const password = z
-  .string({ required_error: 'La contraseña es obligatoria' })
+  .string({ error: 'La contraseña es obligatoria' })
   .min(8, 'La contraseña debe tener al menos 8 caracteres')
   .max(128, 'La contraseña es demasiado larga')
   .regex(/[a-z]/, 'Debe incluir al menos una letra minúscula')
@@ -32,7 +33,7 @@ const password = z
 const studentCode = z.string().trim().regex(/^\d{8,12}$/, 'El código debe tener entre 8 y 12 dígitos');
 
 const semester = z.coerce
-  .number({ invalid_type_error: 'Selecciona un semestre' })
+  .number({ error: 'Selecciona un semestre' })
   .int()
   .min(1, 'El semestre mínimo es 1')
   .max(12, 'El semestre máximo es 12');
@@ -46,6 +47,8 @@ const optionalUrl = z
   .nullable()
   .transform((v) => (v ? v : null));
 
+const isFileUrl = (v) => FILE_URL.test(v);
+
 /**
  * Imagen: URL externa o una foto subida a /api/files (ruta relativa a la API).
  * Mismo criterio que FRONTEND/src/helpers/media.ts.
@@ -53,7 +56,7 @@ const optionalUrl = z
 const optionalImage = z
   .union([
     z.string().trim().url('Ingresa una URL válida').max(500),
-    z.string().trim().regex(/^\/api\/files\/\d+$/, 'Imagen inválida'),
+    z.string().trim().refine(isFileUrl, 'Imagen inválida'),
     z.literal(''),
   ])
   .optional()
@@ -62,6 +65,18 @@ const optionalImage = z
 
 /** Id numérico que puede llegar como string ("12") desde el frontend. */
 const entityId = z.coerce.number().int().positive();
+
+/**
+ * Quita los `default` de una forma para usarla en un PATCH: con zod 4, `.partial()`
+ * los sigue aplicando, y editar solo el nombre reescribiría los demás campos.
+ */
+const stripDefaults = (shape) =>
+  Object.fromEntries(Object.entries(shape).map(([k, v]) => [k, v instanceof z.ZodDefault ? v.removeDefault() : v]));
+
+/** Cuerpo de un PATCH a partir de los campos de creación: todo opcional y sin valores por defecto. */
+const patchBody = (shape) => z.object(stripDefaults(shape)).partial();
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Usa el formato AAAA-MM-DD');
 
 /** Campo honeypot: se acepta para no romper el formulario, el middleware ya lo revisó. */
 const honeypotField = { website: z.string().optional() };
@@ -77,6 +92,10 @@ module.exports = {
   personName,
   optionalUrl,
   optionalImage,
+  isFileUrl,
   entityId,
+  isoDate,
+  stripDefaults,
+  patchBody,
   honeypotField,
 };

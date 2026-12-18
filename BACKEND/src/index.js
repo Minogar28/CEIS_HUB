@@ -43,7 +43,7 @@ const start = async () => {
   if (pending.length) {
     logger.warn(`Hay ${pending.length} migración(es) pendiente(s): ejecuta npm run db:migrate`);
   }
-  const app = require('./app'); // eslint-disable-line global-require
+  const app = require('./app');  
   listen(app, BASE_PORT, MAX_PORT_ATTEMPTS);
 };
 

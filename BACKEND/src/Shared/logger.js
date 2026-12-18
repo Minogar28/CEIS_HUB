@@ -7,7 +7,7 @@ const config = require('../Config');
 const write = (level, message, meta = {}) => {
   if (config.isTest && level !== 'error') return;
   if (config.isTest && process.env.LOG_TEST_ERRORS !== 'true') return;
-  const out = level === 'error' ? console.error : console.log; // eslint-disable-line no-console
+  const out = level === 'error' ? console.error : console.log;  
   if (config.isProduction) {
     out(JSON.stringify({ level, time: new Date().toISOString(), message, ...meta }));
   } else {
