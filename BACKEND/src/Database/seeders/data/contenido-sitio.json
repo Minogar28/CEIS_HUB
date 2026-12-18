@@ -128,6 +128,13 @@
         "subtitle": "Consulta las asignaturas por semestre, sus prerrequisitos y simula tu avance en la carrera."
       }
     ],
+    "studyguide": [
+      {
+        "key": "header",
+        "title": "Guía de estudio",
+        "subtitle": "Recursos de apoyo por asignatura, tips del semestre y un simulador para proyectar tus notas de los tres cortes."
+      }
+    ],
     "about": [
       {
         "key": "hero",

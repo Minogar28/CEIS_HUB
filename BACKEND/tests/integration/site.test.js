@@ -16,7 +16,7 @@ const PNG = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000
 describe('personalización de módulos', () => {
   it('devuelve el contenido que el seeder cargó en la BD para todas las páginas', async () => {
     const body = await modules();
-    expect(Object.keys(body).sort()).toEqual(['about', 'calendar', 'curriculum', 'events', 'home', 'news', 'seedbeds']);
+    expect(Object.keys(body).sort()).toEqual(['about', 'calendar', 'curriculum', 'events', 'home', 'news', 'seedbeds', 'studyguide']);
     expect(body.home.map((s) => s.key)).toEqual(['hero', 'events', 'news', 'contact']);
     expect(body.home.every((s) => s.visible)).toBe(true);
     expect(body.about.find((s) => s.key === 'committees').items[0].points.length).toBeGreaterThan(0);

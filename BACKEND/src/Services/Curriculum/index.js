@@ -5,11 +5,9 @@ const audit = require('../../Shared/audit');
 const { detectMimeType } = require('../../Shared/files');
 const catalogs = require('../Catalog');
 const repository = require('../../Repositories/Curriculum');
-const studyResourceRepository = require('../../Repositories/StudyResource');
-const semesterTipRepository = require('../../Repositories/SemesterTip');
 const sheet = require('../../Integrations/excel/curriculumSheet');
 const { subjectSchema } = require('../../Validators/curriculum');
-const { toCurriculumDto, subjectsDto, toStudyResourceDto, toSemesterTipDto, toGuideSubjectDto } = require('../../Mappers/curriculum');
+const { toCurriculumDto, subjectsDto } = require('../../Mappers/curriculum');
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -275,151 +273,6 @@ const importSubjects = async (curriculumId, file, { mode }, actor) => {
   });
 };
 
-// ─── Guía de estudio: recursos por asignatura y tips por semestre ────────────
-
-const RESOURCE_NOT_FOUND = () => AppError.notFound('El recurso no existe.');
-const TIP_NOT_FOUND = () => AppError.notFound('El tip no existe.');
-const SUBJECT_NOT_FOUND = () => AppError.notFound('La asignatura no existe.');
-
-/** Asignatura por id con su pensum, comprobando que sea de la empresa del actor. */
-const getSubjectOrFail = async (subjectId, actor, options) => {
-  const subject = await repository.findSubjectById(subjectId, options);
-  if (!subject || subject.companyId !== actor.companyId) throw SUBJECT_NOT_FOUND();
-  return subject;
-};
-
-const getResourceOrFail = async (resourceId, actor, options) => {
-  const resource = await studyResourceRepository.findByIdWithOwner(resourceId, options);
-  if (!resource || !resource.subject || resource.subject.curriculum.companyId !== actor.companyId) {
-    throw RESOURCE_NOT_FOUND();
-  }
-  return resource;
-};
-
-const getTipOrFail = async (tipId, actor, options) => {
-  const tip = await semesterTipRepository.findById(tipId, options);
-  if (!tip || tip.companyId !== actor.companyId) throw TIP_NOT_FOUND();
-  return tip;
-};
-
-/**
- * Público ("Guía de estudio"): tips del semestre y recursos agrupados por
- * asignatura. Sin `semester` devuelve todo el pensum (lo usa también el admin).
- */
-const guide = async (idOrCode, { semester } = {}, actor) => {
-  const curriculum = await get(idOrCode, actor);
-  const subjectIds = curriculum.subjects.map((s) => Number(s.id));
-  const [resources, tips] = await Promise.all([
-    subjectIds.length ? studyResourceRepository.listBySubjectIds(subjectIds) : [],
-    semesterTipRepository.listByCurriculum(Number(curriculum.id), semester === undefined ? {} : { semester }),
-  ]);
-  const bySubject = new Map();
-  resources.forEach((r) => {
-    if (!bySubject.has(r.subjectId)) bySubject.set(r.subjectId, []);
-    bySubject.get(r.subjectId).push(r);
-  });
-  return {
-    tips: tips.map(toSemesterTipDto),
-    subjects: curriculum.subjects
-      .filter((s) => semester === undefined || s.semester === semester)
-      .map((s) => toGuideSubjectDto(s, bySubject.get(Number(s.id)) || [])),
-  };
-};
-
-const createResource = async (subjectId, payload, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const subject = await getSubjectOrFail(subjectId, actor, { transaction });
-    const resource = await studyResourceRepository.create(
-      { ...payload, subjectId: subject.id, companyId: actor.companyId, createdBy: actor.id },
-      { transaction }
-    );
-    await audit.log({
-      actor,
-      action: 'curricula.resource_create',
-      entity: 'curricula',
-      entityId: subject.curriculumId,
-      metadata: { subjectId: subject.id, type: payload.type },
-      transaction,
-    });
-    return toStudyResourceDto(resource);
-  });
-
-const updateResource = async (resourceId, payload, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const resource = await getResourceOrFail(resourceId, actor, { transaction });
-    await studyResourceRepository.update(resource, { ...payload, updatedBy: actor.id }, { transaction });
-    await audit.log({
-      actor,
-      action: 'curricula.resource_update',
-      entity: 'curricula',
-      entityId: resource.subject.curriculumId,
-      metadata: { resourceId: resource.id, fields: Object.keys(payload) },
-      transaction,
-    });
-    return toStudyResourceDto(resource);
-  });
-
-const deleteResource = async (resourceId, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const resource = await getResourceOrFail(resourceId, actor, { transaction });
-    await studyResourceRepository.destroy(resource, { transaction });
-    await audit.log({
-      actor,
-      action: 'curricula.resource_delete',
-      entity: 'curricula',
-      entityId: resource.subject.curriculumId,
-      metadata: { resourceId: resource.id, title: resource.title },
-      transaction,
-    });
-  });
-
-const createSemesterTip = async (curriculumId, payload, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const curriculum = await getOrFail(curriculumId, actor, { transaction });
-    const tip = await semesterTipRepository.create(
-      { ...payload, curriculumId: curriculum.id, companyId: actor.companyId, createdBy: actor.id },
-      { transaction }
-    );
-    await audit.log({
-      actor,
-      action: 'curricula.tip_create',
-      entity: 'curricula',
-      entityId: curriculum.id,
-      metadata: { semester: payload.semester, type: payload.type },
-      transaction,
-    });
-    return toSemesterTipDto(tip);
-  });
-
-const updateSemesterTip = async (tipId, payload, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const tip = await getTipOrFail(tipId, actor, { transaction });
-    await semesterTipRepository.update(tip, { ...payload, updatedBy: actor.id }, { transaction });
-    await audit.log({
-      actor,
-      action: 'curricula.tip_update',
-      entity: 'curricula',
-      entityId: tip.curriculumId,
-      metadata: { tipId: tip.id, fields: Object.keys(payload) },
-      transaction,
-    });
-    return toSemesterTipDto(tip);
-  });
-
-const deleteSemesterTip = async (tipId, actor) =>
-  sequelize.transaction(async (transaction) => {
-    const tip = await getTipOrFail(tipId, actor, { transaction });
-    await semesterTipRepository.destroy(tip, { transaction });
-    await audit.log({
-      actor,
-      action: 'curricula.tip_delete',
-      entity: 'curricula',
-      entityId: tip.curriculumId,
-      metadata: { tipId: tip.id, title: tip.title },
-      transaction,
-    });
-  });
-
 /** Plantilla vacía o, con id, prellenada con las asignaturas del pensum. */
 const template = async (curriculumId, actor) => {
   const areas = await catalogs.entriesOf('curriculum_areas', actor.companyId);
@@ -440,12 +293,6 @@ module.exports = {
   deleteSubject,
   importSubjects,
   template,
+  getOrFail,
   prerequisiteError,
-  guide,
-  createResource,
-  updateResource,
-  deleteResource,
-  createSemesterTip,
-  updateSemesterTip,
-  deleteSemesterTip,
 };

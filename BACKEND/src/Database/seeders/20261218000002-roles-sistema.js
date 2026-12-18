@@ -23,6 +23,7 @@ const SYSTEM_ROLES = [
       ...prefix('ceis_members'),
       ...prefix('contact'),
       ...prefix('curricula'),
+      ...prefix('study_guides'),
       ...prefix('roles'),
       'users.read',
       'settings.read',

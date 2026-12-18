@@ -20,6 +20,7 @@ router.use('/events', require('./events.routes'));
 router.use('/contact', require('./contact.routes'));
 router.use('/files', require('./files.routes'));
 router.use('/curricula', require('./curricula.routes'));
+router.use('/study-guides', require('./study-guides.routes'));
 router.use('/site', require('./site.routes'));
 router.use('/catalogs', require('./catalogs.routes'));
 router.use('/reactions', require('./reactions.routes'));

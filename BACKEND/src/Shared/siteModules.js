@@ -10,6 +10,7 @@ const SECTION_KEYS = Object.freeze({
   calendar: ['header'],
   seedbeds: ['header'],
   curriculum: ['header'],
+  studyguide: ['header'],
   about: ['hero', 'pillars', 'board', 'representatives', 'directorates', 'committees', 'documents', 'contact'],
 });
 

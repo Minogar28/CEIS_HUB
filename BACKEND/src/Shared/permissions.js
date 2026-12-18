@@ -50,6 +50,7 @@ const PERMISSIONS = Object.freeze({
   CURRICULA_CREATE: 'curricula.create',
   CURRICULA_UPDATE: 'curricula.update',
   CURRICULA_DELETE: 'curricula.delete',
+  STUDY_GUIDES_UPDATE: 'study_guides.update',
 
   FORMS_READ: 'forms.read',
   FORMS_CREATE: 'forms.create',
@@ -89,6 +90,8 @@ const PERMISSION_CATALOG = [
   { module: 'curricula', label: 'Pensum', keys: {
     'curricula.create': 'Crear pensum', 'curricula.update': 'Editar pensum e importar asignaturas',
     'curricula.delete': 'Eliminar pensum' } },
+  { module: 'study_guides', label: 'Guía de estudio', keys: {
+    'study_guides.update': 'Editar la guía de estudio: tips por semestre y recursos por asignatura' } },
   { module: 'forms', label: 'Formularios', keys: {
     'forms.read': 'Ver formularios y respuestas', 'forms.create': 'Crear formularios', 'forms.update': 'Editar formularios',
     'forms.delete': 'Eliminar formularios', 'forms.publish': 'Publicar y cerrar formularios en Google Forms' } },

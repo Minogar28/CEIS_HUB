@@ -22,13 +22,4 @@ router.post('/:id/subjects', verifyJWT, requirePermission(P.CURRICULA_UPDATE), v
 router.patch('/:id/subjects/:subjectId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.updateSubject), controller.updateSubject);
 router.delete('/:id/subjects/:subjectId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.deleteSubject), controller.deleteSubject);
 
-// Guía de estudio: lectura pública, escritura con curricula.update
-router.get('/:idOrCode/guide', optionalAuth, validate(v.guide), controller.guide);
-router.post('/subjects/:subjectId/resources', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.createResource), controller.createResource);
-router.patch('/resources/:resourceId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.updateResource), controller.updateResource);
-router.delete('/resources/:resourceId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.deleteResource), controller.deleteResource);
-router.post('/:id/semester-tips', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.createSemesterTip), controller.createSemesterTip);
-router.patch('/semester-tips/:tipId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.updateSemesterTip), controller.updateSemesterTip);
-router.delete('/semester-tips/:tipId', verifyJWT, requirePermission(P.CURRICULA_UPDATE), validate(v.deleteSemesterTip), controller.deleteSemesterTip);
-
 module.exports = router;
