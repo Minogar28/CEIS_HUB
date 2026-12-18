@@ -139,4 +139,33 @@ describe('gestión documental', () => {
     const res = await api().post('/api/documents/folders').set(auth(reader.token)).send({ name: 'x' });
     expect(res.status).toBe(403);
   });
+
+  it('solo los documentos publicados se ven y descargan sin sesión', async () => {
+    const name = `Estatuto ${unique()}.pdf`;
+    const file = (await uploadFile(PDF, name, 'application/pdf', { category: 'Estatutos', description: 'Norma del consejo' })).body;
+    const listed = async () => (await api().get('/api/documents/public')).body.find((d) => d.id === file.id);
+    const publish = (token, isPublic) => api().patch(`/api/documents/${file.id}`).set(auth(token)).send({ isPublic });
+
+    expect(file.isPublic).toBe(false);
+    expect(await listed()).toBeUndefined();
+    expect((await api().get(`/api/documents/public/${file.id}`)).status).toBe(404);
+
+    expect((await publish(reader.token, true)).status).toBe(403);
+    expect((await publish(editor.token, true)).body.isPublic).toBe(true);
+    const item = await listed();
+    expect(item).toMatchObject({ name, category: 'Estatutos', description: 'Norma del consejo', url: `/api/documents/public/${file.id}` });
+    expect(item).not.toHaveProperty('owner');
+    const download = await api().get(item.url);
+    expect(download.status).toBe(200);
+    expect(download.headers['content-disposition']).toMatch(/^attachment/);
+
+    await publish(editor.token, false);
+    expect((await api().get(item.url)).status).toBe(404);
+  });
+
+  it('no se puede publicar una carpeta', async () => {
+    const dir = await folder(`Interna ${unique()}`);
+    const res = await api().patch(`/api/documents/${dir.id}`).set(auth(editor.token)).send({ isPublic: true });
+    expect(res.status).toBe(400);
+  });
 });

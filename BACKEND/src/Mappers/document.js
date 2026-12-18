@@ -15,6 +15,7 @@ const toDriveItemDto = (doc) => {
     size: isFile && doc.size !== null ? Number(doc.size) : undefined,
     category: doc.category || undefined,
     description: doc.description || undefined,
+    isPublic: isFile ? doc.isPublic : undefined,
     parentId: doc.parentId ? String(doc.parentId) : null,
     thumbnailUrl: previewable && doc.mimeType.startsWith('image/') ? previewUrl : undefined,
     previewUrl,
@@ -26,4 +27,16 @@ const toDriveItemDto = (doc) => {
   };
 };
 
-module.exports = { toDriveItemDto };
+/** Documento publicado en el sitio: sin autor, carpeta ni datos internos. */
+const toPublicDocumentDto = (doc) => ({
+  id: String(doc.id),
+  name: doc.name,
+  mimeType: doc.mimeType,
+  size: Number(doc.size),
+  category: doc.category || 'General',
+  description: doc.description || '',
+  updatedAt: iso(doc.updatedAt || doc.createdAt),
+  url: `/api/documents/public/${doc.id}`,
+});
+
+module.exports = { toDriveItemDto, toPublicDocumentDto };

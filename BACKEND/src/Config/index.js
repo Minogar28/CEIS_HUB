@@ -69,6 +69,13 @@ const config = {
     driveRootFolderId: env.GOOGLE_DRIVE_ROOT_FOLDER_ID,
     maxUploadBytes: env.MAX_UPLOAD_BYTES,
   },
+  google: {
+    clientId: env.GOOGLE_OAUTH_CLIENT_ID,
+    clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+    // Pasa por el mismo origen del sitio (Vite o nginx reenvían /api al backend)
+    redirectUri: env.GOOGLE_OAUTH_REDIRECT_URI || `${env.APP_URL.replace(/\/$/, '')}/api/integrations/google/callback`,
+    encryptionKey: env.INTEGRATIONS_ENCRYPTION_KEY,
+  },
   seed: {
     adminEmail: env.SEED_ADMIN_EMAIL,
     adminPassword: env.SEED_ADMIN_PASSWORD,

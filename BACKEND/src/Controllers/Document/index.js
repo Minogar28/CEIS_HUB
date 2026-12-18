@@ -67,6 +67,18 @@ const download = async (req, res) => {
   pipe(res, await service.download(req.valid.params.id, req.user), 'attachment');
 };
 
+const listPublic = async (req, res) => {
+  // #swagger.tags = ['Documentos']
+  // #swagger.summary = 'Documentos publicados en el sitio (estatutos, reglamentos…), sin sesión'
+  res.json(await service.listPublic());
+};
+
+const downloadPublic = async (req, res) => {
+  // #swagger.tags = ['Documentos']
+  // #swagger.summary = 'Descargar un documento publicado, sin sesión'
+  pipe(res, await service.downloadPublic(req.valid.params.id), 'attachment');
+};
+
 const preview = async (req, res) => {
   // #swagger.tags = ['Documentos']
   // #swagger.summary = 'Previsualización con URL firmada de vida corta (sin Authorization)'
@@ -79,4 +91,4 @@ const preview = async (req, res) => {
   pipe(res, result, 'inline');
 };
 
-module.exports = { list, search, findById, createFolder, upload, update, remove, download, preview };
+module.exports = { list, search, findById, createFolder, upload, update, remove, download, preview, listPublic, downloadPublic };

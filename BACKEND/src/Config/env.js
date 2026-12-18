@@ -60,6 +60,13 @@ const schema = z
     GOOGLE_DRIVE_ROOT_FOLDER_ID: z.string().default(''),
     MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(25 * 1024 * 1024),
 
+    // Cuenta de Google (OAuth) para crear documentos y formularios. Ver docs/INTEGRACION_GOOGLE.md
+    GOOGLE_OAUTH_CLIENT_ID: z.string().default(''),
+    GOOGLE_OAUTH_CLIENT_SECRET: z.string().default(''),
+    GOOGLE_OAUTH_REDIRECT_URI: z.string().default(''),
+    // 32 bytes en base64 o hex. Cifra el token de Google y el secreto guardados desde el panel
+    INTEGRATIONS_ENCRYPTION_KEY: z.string().default(''),
+
     SEED_ADMIN_EMAIL: z.string().default(''),
     SEED_ADMIN_PASSWORD: z.string().default(''),
   })
@@ -73,6 +80,9 @@ const schema = z
     }
     if (!env.CORS_ORIGIN) {
       ctx.addIssue({ code: 'custom', path: ['CORS_ORIGIN'], message: 'Obligatorio en producción' });
+    }
+    if (env.GOOGLE_OAUTH_CLIENT_ID && !env.INTEGRATIONS_ENCRYPTION_KEY) {
+      ctx.addIssue({ code: 'custom', path: ['INTEGRATIONS_ENCRYPTION_KEY'], message: 'Obligatorio en producción (cifra las credenciales de Google)' });
     }
     if (env.STORAGE_DRIVER === 'drive' && !env.GOOGLE_DRIVE_ROOT_FOLDER_ID) {
       ctx.addIssue({ code: 'custom', path: ['GOOGLE_DRIVE_ROOT_FOLDER_ID'], message: 'Obligatorio con STORAGE_DRIVER=drive' });

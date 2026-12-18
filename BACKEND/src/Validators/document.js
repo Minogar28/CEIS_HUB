@@ -1,6 +1,7 @@
 const { z, idParam, entityId } = require('./common');
 
-const CATEGORIES = ['Estatutos', 'Reglamentos', 'Actas', 'Guías', 'Convocatorias', 'Semilleros', 'General'];
+// Las categorías salen del catálogo: el service comprueba que existan
+const category = z.string().trim().max(80, 'Máximo 80 caracteres');
 
 /** '' o ausente = raíz. Llega como string en multipart y como string|null en JSON. */
 const parentId = z
@@ -18,7 +19,7 @@ module.exports = {
   upload: {
     body: z.object({
       parentId,
-      category: z.union([z.enum(CATEGORIES), z.literal('')]).optional(),
+      category: category.optional(),
       description: z.string().trim().max(500).optional(),
     }),
   },
@@ -27,8 +28,9 @@ module.exports = {
     body: z
       .object({
         name,
-        category: z.union([z.enum(CATEGORIES), z.literal(''), z.null()]),
+        category: z.union([category, z.null()]),
         description: z.string().trim().max(500).nullable(),
+        isPublic: z.boolean(),
         parentId: z.union([entityId, z.literal(''), z.null()]).transform((v) => (v ? v : null)),
       })
       .partial(),

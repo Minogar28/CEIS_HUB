@@ -13,6 +13,7 @@ const Document = sequelize.define(
     category: { type: DataTypes.STRING(40), field: 'categoria' },
     description: { type: DataTypes.TEXT, field: 'descripcion' },
     parentId: { type: DataTypes.INTEGER, field: 'carpeta_padre_id' },
+    isPublic: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'publico' },
     uploadedBy: { type: DataTypes.INTEGER, field: 'subido_por' },
     ...audit(),
   },

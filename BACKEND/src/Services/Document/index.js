@@ -1,11 +1,13 @@
+const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const catalogs = require('../Catalog');
 const logger = require('../../Shared/logger');
 const { detectMimeType, sanitizeFileName, verifyPreviewSignature, PREVIEWABLE } = require('../../Shared/files');
 const storage = require('../../Integrations/storage');
 const repository = require('../../Repositories/Document');
-const { toDriveItemDto } = require('../../Mappers/document');
+const { toDriveItemDto, toPublicDocumentDto } = require('../../Mappers/document');
 
 const ROOT_NAME = 'Documentos del CEIS';
 
@@ -81,9 +83,10 @@ const createFolder = async ({ name, parentId }, actor) => {
 };
 
 const upload = async (file, { parentId, category, description }, actor) => {
+  if (category) category = await catalogs.assertValue('document_categories', category, actor.companyId, 'category');
   if (!file) throw AppError.badRequest('Debes adjuntar un archivo.', 'FILE_REQUIRED', { file: 'Selecciona un archivo.' });
 
-  const mimeType = await detectMimeType(file.buffer, file.mimetype);
+  const mimeType = detectMimeType(file.buffer, file.mimetype);
   if (!mimeType) {
     throw AppError.badRequest('El tipo de archivo no está permitido.', 'MIME_NOT_ALLOWED', { file: 'Tipo de archivo no permitido.' });
   }
@@ -139,8 +142,15 @@ const update = async (id, payload, actor) => {
     move = { from: previous && previous.externalId, to: target && target.externalId };
   }
   if (payload.name !== undefined) changes.name = sanitizeFileName(payload.name);
-  if (payload.category !== undefined) changes.category = payload.category || null;
+  if (payload.category !== undefined) {
+    changes.category = payload.category ? await catalogs.assertValue('document_categories', payload.category, actor.companyId, 'category') : null;
+  }
   if (payload.description !== undefined) changes.description = payload.description || null;
+
+  if (payload.isPublic !== undefined) {
+    if (doc.kind !== 'file') throw AppError.badRequest('Solo se pueden publicar archivos, no carpetas.', 'NOT_A_FILE');
+    changes.isPublic = payload.isPublic;
+  }
 
   if (doc.kind === 'folder' && (changes.name || changes.parentId !== undefined)) {
     await assertFolderNameFree(changes.name || doc.name, changes.parentId !== undefined ? changes.parentId : doc.parentId, actor, doc.id);
@@ -197,4 +207,13 @@ const preview = async (id, { exp, sig }) => {
   return { doc, stream: await openStream(doc) };
 };
 
-module.exports = { listFolder, search, get, createFolder, upload, update, remove, download, preview };
+const listPublic = async () => (await repository.listPublic(config.companyId)).map(toPublicDocumentDto);
+
+const downloadPublic = async (id) => {
+  const doc = await repository.findById(id, config.companyId);
+  // Un documento privado responde igual que uno inexistente
+  if (!doc || !doc.isPublic) throw AppError.notFound('El documento no existe.');
+  return { doc, stream: await openStream(doc) };
+};
+
+module.exports = { listPublic, downloadPublic, listFolder, search, get, createFolder, upload, update, remove, download, preview };

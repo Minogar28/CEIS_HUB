@@ -16,6 +16,9 @@ const listChildren = (parentId, companyId) =>
     order: [[literal(`CASE WHEN "Document"."tipo" = 'folder' THEN 0 ELSE 1 END`), 'ASC'], [literal('lower("Document"."nombre")'), 'ASC']],
   });
 
+const listPublic = (companyId) =>
+  Document.findAll({ where: { companyId, kind: 'file', isPublic: true }, order: [['category', 'ASC'], ['name', 'ASC']] });
+
 const search = (term, companyId, limit = 50) =>
   Document.findAll({
     where: {
@@ -72,4 +75,4 @@ const update = (doc, data, options) => doc.update(data, options);
 const destroy = (doc, options) => doc.destroy(options);
 const count = (where) => Document.count({ where });
 
-module.exports = { findById, findByIdUnscoped, listChildren, search, findFolderByName, findAncestors, findSubtree, create, update, destroy, count };
+module.exports = { findById, findByIdUnscoped, listChildren, listPublic, search, findFolderByName, findAncestors, findSubtree, create, update, destroy, count };
