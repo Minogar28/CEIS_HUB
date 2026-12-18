@@ -85,10 +85,10 @@ export const PublicHeader: React.FC = () => {
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 aria-label="Buscar en CEIS HUB"
-                className="hidden h-9 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-sm text-fg-muted transition-colors hover:border-ceis-primary/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-ceis-primary md:inline-flex"
+                className="hidden h-9 w-44 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-sm text-fg-muted transition-colors hover:border-ceis-primary/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-ceis-primary md:inline-flex xl:w-56"
               >
-                <Search className="h-4 w-4" />
-                Buscar
+                <Search className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-left">Buscar…</span>
               </button>
 
               <ThemeToggle />
