@@ -87,7 +87,8 @@ test.describe('Autorización por propiedad de recurso — tutores de semillero',
   test('las postulaciones de un tutor quedan acotadas a su propio semillero', async ({ page }) => {
     await loginAs(page, 'tutor.sidca@unicartagena.edu.co');
     await page.goto('/admin/semilleros/postulaciones');
-    await page.getByRole('combobox').last().selectOption('all');
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByLabel('Estado').selectOption('all');
     // La única postulación demo de SIDCA es la de Ana Rodríguez
     await expect(page.getByText('Ana Rodríguez')).toBeVisible();
     // La de GIA (Carlos Pérez) no debe aparecer para este tutor

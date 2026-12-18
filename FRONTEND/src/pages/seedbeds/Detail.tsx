@@ -15,10 +15,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import type { Seedbed } from '@/types/seedbeds.types';
-import { AttachmentList } from '@/components/media/AttachmentList';
-import { Pagination } from '@/components/ui/Pagination';
-import { useClientPagination } from '@/hooks/useClientPagination';
+import { ReactionHeart } from '@/components/reactions/ReactionHeart';
+import { useReactionsFor } from '@/hooks/useReactions';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -28,13 +26,14 @@ import { formatDate } from '@/helpers/utils';
 import { ROUTES } from '@/routes/routes';
 import { SEEDBED_STATUS_LABEL } from '@/types/seedbeds.types';
 import { useSeedbedDetail } from './hooks/useSeedbedDetail';
-import { PROJECT_STATUS_LABEL, STATUS_VARIANT } from './helpers/seedbeds';
+import { STATUS_VARIANT } from './helpers/seedbeds';
 import { ApplyModal } from './components/ApplyModal';
 import { InfoRow } from './components/InfoRow';
+import { AttachmentCard, MembersCard, ProjectsCard } from './components/SeedbedDetailCards';
 
 export const SeedbedDetail: React.FC = () => {
-  const { seedbed, isLoading, applyOpen, setApplyOpen, reload, isFull, canApply } =
-    useSeedbedDetail();
+  const { seedbed, isLoading, applyOpen, setApplyOpen, reload, isFull, canApply } = useSeedbedDetail();
+  useReactionsFor('seedbeds', seedbed ? [seedbed.id] : []);
 
   if (isLoading) {
     return (
@@ -53,281 +52,194 @@ export const SeedbedDetail: React.FC = () => {
     <>
       <ScrollProgressBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* Migas de pan */}
-      <nav className="flex items-center gap-1.5 text-xs text-fg-muted mb-6" aria-label="Ruta">
-        <Link to={ROUTES.home} className="hover:text-ceis-primary transition-colors">
-          Inicio
-        </Link>
-        <ChevronRight className="w-3 h-3" />
-        <Link to={ROUTES.seedbeds} className="hover:text-ceis-primary transition-colors">
-          Semilleros
-        </Link>
-        <ChevronRight className="w-3 h-3" />
-        <span className="text-fg font-medium">{seedbed.acronym}</span>
-      </nav>
+        {/* Migas de pan */}
+        <nav className="flex items-center gap-1.5 text-xs text-fg-muted mb-6" aria-label="Ruta">
+          <Link to={ROUTES.home} className="hover:text-ceis-primary transition-colors">
+            Inicio
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <Link to={ROUTES.seedbeds} className="hover:text-ceis-primary transition-colors">
+            Semilleros
+          </Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-fg font-medium">{seedbed.acronym}</span>
+        </nav>
 
-      {/* Encabezado */}
-      <div className="flex flex-col lg:flex-row lg:items-start gap-6 mb-8">
-        <Avatar name={seedbed.acronym} src={seedbed.logoUrl} size="xl" shape="rounded" />
+        {/* Encabezado */}
+        <div className="flex flex-col lg:flex-row lg:items-start gap-6 mb-8">
+          <Avatar name={seedbed.acronym} src={seedbed.logoUrl} size="xl" shape="rounded" />
 
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Badge variant="primary">{seedbed.researchLine}</Badge>
-            <Badge variant={STATUS_VARIANT[seedbed.status]}>
-              {SEEDBED_STATUS_LABEL[seedbed.status]}
-            </Badge>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">
-            {seedbed.acronym}
-          </h1>
-          <p className="text-fg-muted mt-1">{seedbed.name}</p>
-          <p className="text-fg-muted text-sm sm:text-base mt-3 max-w-3xl">{seedbed.description}</p>
-        </div>
-
-        <div className="shrink-0">
-          <Button
-            variant="primary"
-            size="lg"
-            disabled={!canApply}
-            onClick={() => setApplyOpen(true)}
-            title={
-              seedbed.status !== 'activo'
-                ? 'Este semillero no recibe postulaciones actualmente'
-                : isFull
-                  ? 'El semillero alcanzó su cupo máximo'
-                  : undefined
-            }
-            className="w-full lg:w-auto"
-          >
-            {canApply ? 'Postularme' : isFull ? 'Cupos agotados' : 'No disponible'}
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Columna principal */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-fg mb-3">Sobre el semillero</h2>
-            <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-line">
-              {seedbed.fullDescription}
-            </p>
-
-            {seedbed.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-5 pt-5 border-t border-border">
-                {seedbed.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    #{tag}
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </Card>
-
-          <AttachmentCard seedbedId={seedbed.id} />
-          {seedbed.projects.length > 0 && <ProjectsCard projects={seedbed.projects} />}
-          {seedbed.members.length > 0 && <MembersCard members={seedbed.members} capacity={seedbed.capacity} />}
-        </div>
-
-        {/* Barra lateral */}
-        <div className="space-y-6">
-          <Card className="p-6">
-            <h2 className="text-sm font-bold text-fg mb-4">Información</h2>
-            <div className="space-y-4">
-              <InfoRow
-                icon={<GraduationCap className="w-4 h-4" />}
-                label={seedbed.tutors.length > 1 ? 'Docentes tutores' : 'Docente tutor'}
-                value={
-                  seedbed.tutors.length > 0 ? (
-                    <div className="space-y-2.5">
-                      {seedbed.tutors.map((tutor) => (
-                        <div key={tutor.userId}>
-                          {tutor.name}
-                          <a
-                            href={`mailto:${tutor.email}`}
-                            className="block text-xs text-ceis-primary hover:underline"
-                          >
-                            {tutor.email}
-                          </a>
-                          {tutor.department && (
-                            <span className="block text-xs text-fg-muted">{tutor.department}</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-fg-muted">Por asignar</span>
-                  )
-                }
-              />
-              <InfoRow
-                icon={<UserCircle className="w-4 h-4" />}
-                label="Estudiante líder"
-                value={
-                  <>
-                    {seedbed.leader.name}
-                    <span className="block text-xs text-fg-muted">
-                      Código {seedbed.leader.studentCode}
-                    </span>
-                  </>
-                }
-              />
-              <InfoRow
-                icon={<Clock className="w-4 h-4" />}
-                label="Horario"
-                value={seedbed.meetingSchedule}
-              />
-              <InfoRow
-                icon={<MapPin className="w-4 h-4" />}
-                label="Lugar de reunión"
-                value={seedbed.meetingPlace}
-              />
-              <InfoRow
-                icon={<Users className="w-4 h-4" />}
-                label="Cupos"
-                value={
-                  seedbed.capacity === null
-                    ? 'Sin límite definido'
-                    : `${seedbed.members.length} de ${seedbed.capacity} ocupados`
-                }
-              />
-              <InfoRow
-                icon={<CalendarDays className="w-4 h-4" />}
-                label="Fundado"
-                value={formatDate(seedbed.foundedAt)}
-              />
-              <InfoRow
-                icon={<Mail className="w-4 h-4" />}
-                label="Contacto"
-                value={
-                  <a
-                    href={`mailto:${seedbed.contactEmail}`}
-                    className="text-ceis-primary hover:underline break-all"
-                  >
-                    {seedbed.contactEmail}
-                  </a>
-                }
-              />
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <Badge variant="primary">{seedbed.researchLine}</Badge>
+              <Badge variant={STATUS_VARIANT[seedbed.status]}>{SEEDBED_STATUS_LABEL[seedbed.status]}</Badge>
             </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">{seedbed.acronym}</h1>
+            <p className="text-fg-muted mt-1">{seedbed.name}</p>
+            <p className="text-fg-muted text-sm sm:text-base mt-3 max-w-3xl">{seedbed.description}</p>
+          </div>
 
-            {seedbed.socialLinks &&
-              (seedbed.socialLinks.instagram ||
-                seedbed.socialLinks.github ||
-                seedbed.socialLinks.website) && (
-                <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-border">
-                  {seedbed.socialLinks.instagram && (
-                    <a
-                      href={seedbed.socialLinks.instagram}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
-                    >
-                      <AtSign className="w-3.5 h-3.5" /> Instagram
-                    </a>
-                  )}
-                  {seedbed.socialLinks.github && (
-                    <a
-                      href={seedbed.socialLinks.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
-                    >
-                      <Code2 className="w-3.5 h-3.5" /> GitHub
-                    </a>
-                  )}
-                  {seedbed.socialLinks.website && (
-                    <a
-                      href={seedbed.socialLinks.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> Sitio web
-                    </a>
-                  )}
+          <div className="flex shrink-0 items-center gap-3">
+            <ReactionHeart type="seedbeds" id={seedbed.id} title={seedbed.name} size={20} />
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={!canApply}
+              onClick={() => setApplyOpen(true)}
+              title={
+                seedbed.status !== 'activo'
+                  ? 'Este semillero no recibe postulaciones actualmente'
+                  : isFull
+                    ? 'El semillero alcanzó su cupo máximo'
+                    : undefined
+              }
+              className="flex-1 lg:flex-none"
+            >
+              {canApply ? 'Postularme' : isFull ? 'Cupos agotados' : 'No disponible'}
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Columna principal */}
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="p-6 sm:p-8">
+              <h2 className="text-lg font-bold text-fg mb-3">Sobre el semillero</h2>
+              <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-line">{seedbed.fullDescription}</p>
+
+              {seedbed.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-5 pt-5 border-t border-border">
+                  {seedbed.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary">
+                      #{tag}
+                    </Badge>
+                  ))}
                 </div>
               )}
-          </Card>
+            </Card>
 
-          <Link to={ROUTES.seedbeds}>
-            <Button variant="outline" size="md" leftIcon={<ArrowLeft className="w-4 h-4" />} className="w-full">
-              Ver todos los semilleros
-            </Button>
-          </Link>
+            <AttachmentCard seedbedId={seedbed.id} />
+            {seedbed.projects.length > 0 && <ProjectsCard projects={seedbed.projects} />}
+            {seedbed.members.length > 0 && <MembersCard members={seedbed.members} capacity={seedbed.capacity} />}
+          </div>
+
+          {/* Barra lateral */}
+          <div className="space-y-6">
+            <Card className="p-6">
+              <h2 className="text-sm font-bold text-fg mb-4">Información</h2>
+              <div className="space-y-4">
+                <InfoRow
+                  icon={<GraduationCap className="w-4 h-4" />}
+                  label={seedbed.tutors.length > 1 ? 'Docentes tutores' : 'Docente tutor'}
+                  value={
+                    seedbed.tutors.length > 0 ? (
+                      <div className="space-y-2.5">
+                        {seedbed.tutors.map((tutor) => (
+                          <div key={tutor.userId}>
+                            {tutor.name}
+                            <a
+                              href={`mailto:${tutor.email}`}
+                              className="block text-xs text-ceis-primary hover:underline"
+                            >
+                              {tutor.email}
+                            </a>
+                            {tutor.department && (
+                              <span className="block text-xs text-fg-muted">{tutor.department}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-fg-muted">Por asignar</span>
+                    )
+                  }
+                />
+                <InfoRow
+                  icon={<UserCircle className="w-4 h-4" />}
+                  label="Estudiante líder"
+                  value={
+                    <>
+                      {seedbed.leader.name}
+                      <span className="block text-xs text-fg-muted">Código {seedbed.leader.studentCode}</span>
+                    </>
+                  }
+                />
+                <InfoRow icon={<Clock className="w-4 h-4" />} label="Horario" value={seedbed.meetingSchedule} />
+                <InfoRow icon={<MapPin className="w-4 h-4" />} label="Lugar de reunión" value={seedbed.meetingPlace} />
+                <InfoRow
+                  icon={<Users className="w-4 h-4" />}
+                  label="Cupos"
+                  value={
+                    seedbed.capacity === null
+                      ? 'Sin límite definido'
+                      : `${seedbed.members.length} de ${seedbed.capacity} ocupados`
+                  }
+                />
+                <InfoRow
+                  icon={<CalendarDays className="w-4 h-4" />}
+                  label="Fundado"
+                  value={formatDate(seedbed.foundedAt)}
+                />
+                <InfoRow
+                  icon={<Mail className="w-4 h-4" />}
+                  label="Contacto"
+                  value={
+                    <a href={`mailto:${seedbed.contactEmail}`} className="text-ceis-primary hover:underline break-all">
+                      {seedbed.contactEmail}
+                    </a>
+                  }
+                />
+              </div>
+
+              {seedbed.socialLinks &&
+                (seedbed.socialLinks.instagram || seedbed.socialLinks.github || seedbed.socialLinks.website) && (
+                  <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-border">
+                    {seedbed.socialLinks.instagram && (
+                      <a
+                        href={seedbed.socialLinks.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
+                      >
+                        <AtSign className="w-3.5 h-3.5" /> Instagram
+                      </a>
+                    )}
+                    {seedbed.socialLinks.github && (
+                      <a
+                        href={seedbed.socialLinks.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
+                      >
+                        <Code2 className="w-3.5 h-3.5" /> GitHub
+                      </a>
+                    )}
+                    {seedbed.socialLinks.website && (
+                      <a
+                        href={seedbed.socialLinks.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Sitio web
+                      </a>
+                    )}
+                  </div>
+                )}
+            </Card>
+
+            <Link to={ROUTES.seedbeds}>
+              <Button variant="outline" size="md" leftIcon={<ArrowLeft className="w-4 h-4" />} className="w-full">
+                Ver todos los semilleros
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
 
-      <ApplyModal
-        open={applyOpen}
-        seedbed={seedbed}
-        onClose={() => setApplyOpen(false)}
-        onSuccess={reload}
-      />
-    </div>
+        <ApplyModal open={applyOpen} seedbed={seedbed} onClose={() => setApplyOpen(false)} onSuccess={reload} />
+      </div>
     </>
   );
 };
 
 export default SeedbedDetail;
-
-/** Documentos públicos del semillero; no se muestra si no hay. */
-const AttachmentCard: React.FC<{ seedbedId: string }> = ({ seedbedId }) => (
-  <Card className="p-6 sm:p-8 has-[section]:block hidden">
-    <AttachmentList entity="seedbeds" entityId={seedbedId} />
-  </Card>
-);
-
-const ProjectsCard: React.FC<{ projects: Seedbed['projects'] }> = ({ projects }) => {
-  const pagination = useClientPagination(projects, 4);
-  return (
-    <Card className="p-6 sm:p-8">
-      <h2 className="text-lg font-bold text-fg mb-4">
-        Proyectos <span className="text-sm font-normal text-fg-muted tabular-nums">({projects.length})</span>
-      </h2>
-      <div className="space-y-3">
-        {pagination.pageItems.map((project) => (
-          <div key={project.id} className="p-4 rounded-xl bg-surface-2 border border-border">
-            <div className="flex items-start justify-between gap-3 mb-1.5">
-              <h3 className="text-sm font-semibold text-fg">{project.title}</h3>
-              <Badge variant={project.status === 'finalizado' ? 'secondary' : 'success'} className="shrink-0">
-                {PROJECT_STATUS_LABEL[project.status] ?? project.status}
-              </Badge>
-            </div>
-            <p className="text-sm text-fg-muted">{project.description}</p>
-            <p className="text-xs text-fg-subtle mt-2 tabular-nums">{project.year}</p>
-          </div>
-        ))}
-      </div>
-      <Pagination className="mt-4" page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
-    </Card>
-  );
-};
-
-const MembersCard: React.FC<{ members: Seedbed['members']; capacity: number | null }> = ({ members, capacity }) => {
-  const pagination = useClientPagination(members, 8);
-  return (
-    <Card className="p-6 sm:p-8">
-      <h2 className="text-lg font-bold text-fg mb-4">
-        Integrantes{' '}
-        <span className="text-sm font-normal text-fg-muted tabular-nums">
-          ({members.length}
-          {capacity !== null && ` de ${capacity}`})
-        </span>
-      </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {pagination.pageItems.map((member) => (
-          <div key={member.id} className="flex items-center gap-3 p-3 rounded-xl bg-surface-2 border border-border">
-            <Avatar name={member.name} size="sm" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
-              <p className="text-xs text-fg-muted truncate">
-                {member.role} · Semestre {member.semester}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <Pagination className="mt-4" page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
-    </Card>
-  );
-};

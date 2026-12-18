@@ -1,5 +1,4 @@
 import {
-  RESEARCH_LINES,
   type ApplicationStatus,
   type SeedbedProject,
   type SeedbedProjectDraft,
@@ -12,12 +11,7 @@ export const STATUS_VARIANT: Record<SeedbedStatus, 'success' | 'warning' | 'seco
   inactivo: 'secondary',
 };
 
-export const RESEARCH_LINE_FILTERS = ['all', ...RESEARCH_LINES] as const;
-
-export const RESEARCH_LINE_OPTIONS = [
-  { value: 'all', label: 'Todas las líneas' },
-  ...RESEARCH_LINES.map((line) => ({ value: line, label: line })),
-];
+export const ALL_LINES_OPTION = { value: 'all', label: 'Todas las líneas' };
 
 export const SEEDBED_STATUS_OPTIONS = [
   { value: 'all', label: 'Todos los estados' },
