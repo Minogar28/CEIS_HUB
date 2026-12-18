@@ -3,7 +3,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AttachmentsField } from '@/components/media/AttachmentsField';
 import { ImageUploadField } from '@/components/media/ImageUploadField';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -75,14 +75,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
       title={event ? 'Editar evento' : 'Nuevo evento'}
       description="Solo los eventos con estado «Inscripciones abiertas» aceptan inscripciones."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {event ? 'Guardar cambios' : 'Crear evento'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={event ? 'Guardar cambios' : 'Crear evento'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

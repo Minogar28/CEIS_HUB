@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Textarea';
@@ -106,14 +106,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
       title={role ? `Editar rol: ${role.name}` : 'Nuevo rol'}
       description="Marca las acciones que este rol podrá realizar en cada módulo."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
-            {role ? 'Guardar cambios' : 'Crear rol'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit} confirmLabel={role ? 'Guardar cambios' : 'Crear rol'} busy={isSubmitting} />
       }
     >
       <div className="space-y-5">

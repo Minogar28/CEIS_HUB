@@ -2,7 +2,7 @@ import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ImageUploadField } from '@/components/media/ImageUploadField';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Switch } from '@/components/ui/Switch';
@@ -59,14 +59,7 @@ export const BoardMemberFormModal: React.FC<BoardMemberFormModalProps> = ({ memb
       title={member ? `Editar integrante: ${member.name}` : 'Nuevo integrante'}
       description="Estos datos se muestran públicamente en la página “Sobre el CEIS”."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {member ? 'Guardar cambios' : 'Agregar integrante'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={member ? 'Guardar cambios' : 'Agregar integrante'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

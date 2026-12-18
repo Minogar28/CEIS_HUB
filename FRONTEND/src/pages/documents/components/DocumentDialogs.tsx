@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { formatBytes } from '@/helpers/utils';
 import type { DocumentsState } from './types';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 /** Nueva carpeta, previsualización y confirmación de borrado. */
 export const DocumentDialogs: React.FC<{ doc: DocumentsState }> = ({ doc }) => (
@@ -19,25 +20,13 @@ export const DocumentDialogs: React.FC<{ doc: DocumentsState }> = ({ doc }) => (
       title="Nueva carpeta"
       description={`Se creará dentro de "${doc.currentFolderName}"`}
       footer={
-        <>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => doc.setNewFolderOpen(false)}
-            disabled={doc.isCreatingFolder}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={doc.submitFolder}
-            isLoading={doc.isCreatingFolder}
-            disabled={doc.newFolderName.trim().length === 0}
-          >
-            Crear carpeta
-          </Button>
-        </>
+        <ModalActions
+          onCancel={() => doc.setNewFolderOpen(false)}
+          onConfirm={doc.submitFolder}
+          confirmLabel="Crear carpeta"
+          busy={doc.isCreatingFolder}
+          confirmDisabled={doc.newFolderName.trim().length === 0}
+        />
       }
     >
       <Input

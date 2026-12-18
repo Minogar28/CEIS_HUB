@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -123,14 +123,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           : 'Se enviará un correo para que la persona defina su contraseña.'
       }
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
-            {user ? 'Guardar cambios' : 'Crear usuario'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit} confirmLabel={user ? 'Guardar cambios' : 'Crear usuario'} busy={isSubmitting} />
       }
     >
       <div className="space-y-4">

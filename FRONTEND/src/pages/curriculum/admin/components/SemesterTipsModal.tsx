@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -18,6 +19,7 @@ import { semesterTipFormSchema, type SemesterTipFormValues } from '@/helpers/val
 import { createSemesterTip, deleteSemesterTip, getStudyGuide, updateSemesterTip } from '@/services/curriculum.service';
 import { STUDY_RESOURCE_TYPE_LABELS, type SemesterTip, type StudyResourceType } from '@/types/curriculum.types';
 import { typeLabel } from './SubjectResourcesModal';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 const TYPE_OPTIONS = (Object.keys(STUDY_RESOURCE_TYPE_LABELS) as StudyResourceType[]).map((value) => ({
   value,
@@ -138,12 +140,12 @@ export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculum
                     )}
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <Button variant="ghost" size="sm" className="p-2" title="Editar tip" onClick={() => crud.setEditing(tip)}>
+                    <IconButton label="Editar tip" onClick={() => crud.setEditing(tip)}>
                       <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" title="Eliminar tip" onClick={() => crud.setPendingDelete(tip)}>
+                    </IconButton>
+                    <IconButton label="Eliminar tip" danger onClick={() => crud.setPendingDelete(tip)}>
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </IconButton>
                   </div>
                 </li>
               ))}
@@ -161,12 +163,7 @@ export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculum
                 <Input label="URL (opcional)" placeholder="https://…" error={errors.url?.message} {...register('url')} />
                 <Textarea label="Descripción (opcional)" rows={2} error={errors.description?.message} {...register('description')} />
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={crud.closeForm} disabled={isSubmitting}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting}>
-                    {crud.editing ? 'Guardar cambios' : 'Añadir tip'}
-                  </Button>
+                  <ModalActions onCancel={crud.closeForm} confirmLabel={crud.editing ? 'Guardar cambios' : 'Añadir tip'} busy={isSubmitting} />
                 </div>
               </form>
             ) : (

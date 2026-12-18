@@ -14,6 +14,7 @@ import { MAX_REPRESENTATIVES_PER_SEMESTER, SEMESTERS, SHIFT_LABELS, type Semeste
 import { Can } from '@/components/auth/Can';
 import { PERMISSIONS } from '@/helpers/permissions';
 import type { RepresentativeDraft } from '../hooks/useRepresentatives';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 const SHIFT_OPTIONS = Object.entries(SHIFT_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -90,12 +91,12 @@ export const RepresentativeFormModal: React.FC<RepresentativeFormModalProps> = (
               </Button>
             </Can>
           )}
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {rep ? 'Guardar cambios' : 'Agregar representante'}
-          </Button>
+          <ModalActions
+            onCancel={onClose}
+            onConfirm={handleSubmit(submit)}
+            confirmLabel={rep ? 'Guardar cambios' : 'Agregar representante'}
+            busy={isSubmitting}
+          />
         </>
       }
     >

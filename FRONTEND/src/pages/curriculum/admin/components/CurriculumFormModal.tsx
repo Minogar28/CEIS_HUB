@@ -1,7 +1,7 @@
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -60,14 +60,7 @@ export const CurriculumFormModal: React.FC<CurriculumFormModalProps> = ({ curric
       title={curriculum ? 'Editar datos del pensum' : 'Nuevo pensum'}
       description="Puedes tener varias versiones vigentes al mismo tiempo, por ejemplo para cohortes distintas."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {curriculum ? 'Guardar cambios' : 'Crear pensum'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={curriculum ? 'Guardar cambios' : 'Crear pensum'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

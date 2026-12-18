@@ -16,6 +16,7 @@ import { PERMISSIONS } from '@/helpers/permissions';
 import { ROUTES } from '@/routes/routes';
 import { createGoogleFile, getGoogleFolders } from '@/services/google.service';
 import type { GoogleFile, GoogleFileKind } from '@/types/google.types';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 const KINDS: { value: GoogleFileKind; label: string; icon: React.ElementType }[] = [
   { value: 'document', label: 'Documento', icon: FileText },
@@ -164,14 +165,7 @@ export const GoogleDocModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
             Cerrar
           </Button>
         ) : (
-          <>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button variant="primary" size="sm" type="submit" form="google-doc" isLoading={saving}>
-              Crear en Google Drive
-            </Button>
-          </>
+          <ModalActions onCancel={onClose} form="google-doc" confirmLabel="Crear en Google Drive" busy={saving} />
         )
       }
     >

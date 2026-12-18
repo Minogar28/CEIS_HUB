@@ -1,6 +1,5 @@
 import React from 'react';
 import { Send } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -10,6 +9,7 @@ import { INSTITUTIONAL_DOMAIN } from '@/helpers/validations/auth.schema';
 import type { Seedbed } from '@/types/seedbeds.types';
 import { useApplyModal } from '../hooks/useApplyModal';
 import { SEMESTER_OPTIONS } from '../helpers/apply.schema';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 export interface ApplyModalProps {
   open: boolean;
@@ -36,20 +36,13 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
       title={`Postularme a ${seedbed.acronym}`}
       description={seedbed.name}
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleSubmit(submit)}
-            isLoading={isSubmitting}
-            rightIcon={<Send className="w-4 h-4" />}
-          >
-            Enviar postulación
-          </Button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          onConfirm={handleSubmit(submit)}
+          confirmLabel="Enviar postulación"
+          busy={isSubmitting}
+          confirmRightIcon={<Send className="w-4 h-4" />}
+        />
       }
     >
       <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>

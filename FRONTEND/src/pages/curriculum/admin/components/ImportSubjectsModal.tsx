@@ -7,6 +7,7 @@ import { ApiError } from '@/helpers/apiError';
 import { cn, formatBytes } from '@/helpers/utils';
 import { downloadCurriculumSheet, importSubjects } from '@/services/curriculum.service';
 import type { Curriculum, ImportMode, ImportRowError } from '@/types/curriculum.types';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 export interface ImportSubjectsModalProps {
   curriculum: Curriculum;
@@ -91,14 +92,14 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
       title="Importar asignaturas desde Excel"
       description={`${curriculum.name} · ${curriculum.subjectsCount} asignaturas actualmente`}
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isUploading}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={submit} disabled={!file} isLoading={isUploading} leftIcon={<Upload className="h-4 w-4" />}>
-            {isUploading ? `Importando ${progress}%` : 'Importar'}
-          </Button>
-        </>
+        <ModalActions
+          onCancel={onClose}
+          onConfirm={submit}
+          confirmLabel={isUploading ? `Importando ${progress}%` : 'Importar'}
+          busy={isUploading}
+          confirmDisabled={!file}
+          confirmLeftIcon={<Upload className="h-4 w-4" />}
+        />
       }
     >
       <div className="space-y-5">

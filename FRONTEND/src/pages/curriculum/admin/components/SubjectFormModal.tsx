@@ -2,7 +2,7 @@ import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -70,14 +70,7 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, sub
       dismissible={!isSubmitting}
       title={subject ? `Editar ${subject.name}` : 'Nueva asignatura'}
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {subject ? 'Guardar cambios' : 'Añadir asignatura'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={subject ? 'Guardar cambios' : 'Añadir asignatura'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

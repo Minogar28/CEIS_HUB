@@ -2,7 +2,7 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Switch } from '@/components/ui/Switch';
@@ -61,14 +61,7 @@ export const PeriodFormModal: React.FC<PeriodFormModalProps> = ({ period, onClos
       title={period ? `Editar periodo ${period.name}` : 'Nuevo periodo'}
       description="Solo un periodo puede estar vigente: es el que se muestra en la página pública."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {period ? 'Guardar cambios' : 'Crear periodo'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={period ? 'Guardar cambios' : 'Crear periodo'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

@@ -3,7 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AttachmentsField } from '@/components/media/AttachmentsField';
 import { ImageUploadField } from '@/components/media/ImageUploadField';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -77,14 +77,7 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
       title={article ? 'Editar noticia' : 'Nueva noticia'}
       description="El tiempo de lectura se calcula automáticamente a partir del contenido."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit(submit)} isLoading={isSubmitting}>
-            {article ? 'Guardar cambios' : 'Publicar noticia'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit(submit)} confirmLabel={article ? 'Guardar cambios' : 'Publicar noticia'} busy={isSubmitting} />
       }
     >
       <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>

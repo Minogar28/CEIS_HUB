@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -17,6 +18,7 @@ import { applyServerErrors } from '@/helpers/formErrors';
 import { studyResourceFormSchema, type StudyResourceFormValues } from '@/helpers/validations/curriculum.schema';
 import { createStudyResource, deleteStudyResource, getStudyGuide, updateStudyResource } from '@/services/curriculum.service';
 import { STUDY_RESOURCE_TYPE_LABELS, type StudyResource, type StudyResourceType } from '@/types/curriculum.types';
+import { ModalActions } from '@/components/ui/ModalActions';
 
 const TYPE_OPTIONS = (Object.keys(STUDY_RESOURCE_TYPE_LABELS) as StudyResourceType[]).map((value) => ({
   value,
@@ -66,12 +68,7 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({ resource, isSubmitti
       <Input label="URL (opcional)" placeholder="https://…" error={errors.url?.message} {...register('url')} />
       <Textarea label="Descripción (opcional)" rows={2} error={errors.description?.message} {...register('description')} />
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isSubmitting}>
-          Cancelar
-        </Button>
-        <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting}>
-          {resource ? 'Guardar cambios' : 'Añadir recurso'}
-        </Button>
+        <ModalActions onCancel={onCancel} confirmLabel={resource ? 'Guardar cambios' : 'Añadir recurso'} busy={isSubmitting} />
       </div>
     </form>
   );
@@ -166,12 +163,12 @@ export const SubjectResourcesModal: React.FC<SubjectResourcesModalProps> = ({ cu
                     )}
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <Button variant="ghost" size="sm" className="p-2" title="Editar recurso" onClick={() => crud.setEditing(resource)}>
+                    <IconButton label="Editar recurso" onClick={() => crud.setEditing(resource)}>
                       <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" title="Eliminar recurso" onClick={() => crud.setPendingDelete(resource)}>
+                    </IconButton>
+                    <IconButton label="Eliminar recurso" danger onClick={() => crud.setPendingDelete(resource)}>
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </IconButton>
                   </div>
                 </li>
               ))}
