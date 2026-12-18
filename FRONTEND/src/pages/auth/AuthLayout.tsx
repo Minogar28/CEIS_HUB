@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { ShieldCheck} from 'lucide-react';
+import { CircuitBackdrop } from '@/components/effects/CircuitBackdrop';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Card } from '@/components/ui/Card';
 import { SkipToContent } from '@/components/ui/SkipToContent';
@@ -8,9 +8,11 @@ import { SkipToContent } from '@/components/ui/SkipToContent';
 export const AuthLayout: React.FC = () => {
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-ceis-primary via-ceis-dark to-udec-blue"
+      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative isolate overflow-hidden bg-udec-blue"
     >
       <SkipToContent />
+      {/* Mismo fondo de circuitos del sitio, quieto: no compite con el formulario */}
+      <CircuitBackdrop variant="full" color="var(--color-circuit)" />
 
       {/* Luz de marca que el vidrio de la tarjeta refracta */}
       <div className="absolute -top-32 -left-24 w-[28rem] h-[28rem] bg-ceis-secondary/30 rounded-full blur-3xl pointer-events-none" />
@@ -34,11 +36,7 @@ export const AuthLayout: React.FC = () => {
             <Outlet />
           </main>
 
-          {/* Sello de Seguridad */}
-          <div className="mt-6 pt-4 border-t border-border flex items-center justify-center gap-1.5 text-fg-subtle text-xs">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Acceso seguro y protegido para la comunidad UdeC</span>
-          </div>
+         
         </Card>
 
         {/* Footer Institucional Obligatorio */}

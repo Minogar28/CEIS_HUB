@@ -1,16 +1,15 @@
 import React from 'react';
-import { Lock, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { ALL_PERMISSIONS, PERMISSIONS, PERMISSION_CATALOG } from '@/helpers/permissions';
 import type { Role } from '@/types/security.types';
-import type { ListParams } from '@/types/api.types';
 import { useRoles } from './hooks/useRoles';
 import { RoleFormModal } from './components/RoleFormModal';
 
@@ -138,12 +137,8 @@ export const Roles: React.FC = () => {
         emptyTitle="Sin roles registrados"
         emptyDescription="Crea el primer rol para empezar a asignar permisos."
         toolbar={
-          <Input
-            placeholder="Buscar por nombre o descripción…"
-            leftIcon={<Search className="w-4 h-4" />}
-            defaultValue={list.params.search ?? ''}
-            onChange={(e) => list.setParams({ search: e.target.value } as Partial<ListParams>)}
-            className="max-w-sm"
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre o descripción…' }}
           />
         }
         footer={

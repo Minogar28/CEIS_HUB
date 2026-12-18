@@ -247,6 +247,22 @@ export const ALL_PERMISSIONS: PermissionKey[] = PERMISSION_CATALOG.flatMap((m) =
   m.permissions.map((p) => p.key)
 );
 
+/**
+ * Lo que tiene cualquier estudiante registrado (rol "estudiante"): con solo esto no hay nada
+ * que hacer en el panel. Cualquier otro permiso (tutor, editor, roles nuevos…) sí da acceso.
+ */
+export const BASELINE_PERMISSIONS: string[] = [PERMISSIONS.SEEDBEDS_READ, PERMISSIONS.DOCUMENTS_READ];
+
+/** ¿La cuenta tiene algo que administrar? Decide si se ofrece el botón «Panel». */
+export function canUsePanel(user: { isSuperadmin?: boolean; permissions?: string[] } | null | undefined): boolean {
+  if (!user) return false;
+  return Boolean(user.isSuperadmin) || (user.permissions ?? []).some((key) => !BASELINE_PERMISSIONS.includes(key));
+}
+
+/** El backend solo los admite en los roles administradores (Services/Role). */
+export const RESERVED_PERMISSIONS: PermissionKey[] = [PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_UPDATE, PERMISSIONS.ROLES_DELETE];
+export const ROLE_MANAGER_SLUGS = ['superadmin', 'admin-ceis'];
+
 /** Etiqueta legible de una clave, con fallback a la clave cruda. */
 export function permissionLabel(key: string): string {
   for (const mod of PERMISSION_CATALOG) {
