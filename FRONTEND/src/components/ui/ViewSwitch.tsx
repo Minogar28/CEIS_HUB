@@ -1,13 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
-import { CalendarDays, LayoutGrid, List } from 'lucide-react';
+import { CalendarDays, LayoutGrid, List, ListOrdered, Network } from 'lucide-react';
 import { cn } from '@/helpers/utils';
 
-export type ContentView = 'grid' | 'list' | 'calendar';
+/** malla y lista: vistas del pensum. */
+export type ContentView = 'grid' | 'list' | 'calendar' | 'malla' | 'lista';
 
 const VIEWS: Record<ContentView, { label: string; icon: LucideIcon }> = {
   grid: { label: 'Vista de cuadrícula', icon: LayoutGrid },
   list: { label: 'Vista de lista', icon: List },
   calendar: { label: 'Vista de calendario', icon: CalendarDays },
+  malla: { label: 'Vista de malla', icon: Network },
+  lista: { label: 'Vista de lista por semestre', icon: ListOrdered },
 };
 
 export interface ViewSwitchProps<T extends ContentView> {

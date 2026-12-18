@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Check, Search, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/helpers/utils';
+import { normalizeText } from '@/helpers/text';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { Button } from './Button';
 import { Input } from './Input';
@@ -25,7 +26,71 @@ export interface DateFilter extends BaseFilter {
   type: 'date';
 }
 
-export type TableFilter = SelectFilter | DateFilter;
+/** Lista con su propia búsqueda, para elegir entre muchas opciones (p. ej. versiones del pensum). */
+export interface SearchListFilter extends BaseFilter {
+  type: 'search-list';
+  options: { value: string; label: string; description?: string }[];
+  searchLabel: string;
+  searchPlaceholder: string;
+  emptyText: string;
+}
+
+export type TableFilter = SelectFilter | DateFilter | SearchListFilter;
+
+const SearchList: React.FC<{ filter: SearchListFilter }> = ({ filter }) => {
+  const [query, setQuery] = useState('');
+  const results = useMemo(() => {
+    const needle = normalizeText(query.trim());
+    return needle
+      ? filter.options.filter((o) => normalizeText(`${o.label} ${o.description ?? ''}`).includes(needle))
+      : filter.options;
+  }, [filter.options, query]);
+
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-1.5 block text-xs font-semibold text-fg">{filter.label}</legend>
+      <label className="relative block">
+        <span className="sr-only">{filter.searchLabel}</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={filter.searchPlaceholder}
+          className="h-9 w-full rounded-xl border border-transparent bg-surface-3 pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle focus:border-ceis-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-ceis-primary/15"
+        />
+      </label>
+      {results.length === 0 ? (
+        <p className="px-1 py-2 text-xs text-fg-muted">{filter.emptyText}</p>
+      ) : (
+        <div role="radiogroup" aria-label={filter.label} className="max-h-52 space-y-1 overflow-y-auto pr-0.5">
+          {results.map((option) => {
+            const selected = option.value === filter.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => filter.onChange(option.value)}
+                className={cn(
+                  'flex w-full cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ceis-primary',
+                  selected ? 'border-ceis-primary/50 bg-ceis-primary/10' : 'border-transparent hover:bg-surface-3'
+                )}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium leading-snug text-fg">{option.label}</span>
+                  {option.description && <span className="block text-xs tabular-nums text-fg-muted">{option.description}</span>}
+                </span>
+                {selected && <Check className="mt-0.5 h-4 w-4 shrink-0 text-ceis-primary" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </fieldset>
+  );
+};
 
 const isActive = (filter: TableFilter) => !filter.required && filter.value !== '' && filter.value !== 'all';
 
@@ -90,10 +155,12 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ filters, className }) =>
           id={panelId}
           role="group"
           aria-label="Filtros"
-          className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-3rem)] space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-xl animate-fade-in"
+          className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-xl animate-fade-in"
         >
           {filters.map((filter) =>
-            filter.type === 'date' ? (
+            filter.type === 'search-list' ? (
+              <SearchList key={filter.key} filter={filter} />
+            ) : filter.type === 'date' ? (
               <Input
                 key={filter.key}
                 id={`${panelId}-${filter.key}`}

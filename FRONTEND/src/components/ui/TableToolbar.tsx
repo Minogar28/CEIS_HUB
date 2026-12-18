@@ -4,7 +4,7 @@ import { FilterMenu, type TableFilter } from './FilterMenu';
 import { Input } from './Input';
 
 export interface TableToolbarProps {
-  search?: { value: string; onChange: (value: string) => void; placeholder: string };
+  search?: { value: string; onChange: (value: string) => void; placeholder: string; /** Nombre accesible; por defecto "Buscar". */ label?: string };
   filters?: TableFilter[];
   /** Controles extra junto al filtro, p. ej. el cambio de vista. */
   children?: React.ReactNode;
@@ -16,7 +16,7 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({ search, filters, chi
     {search && (
       <div className="min-w-0 flex-1 sm:max-w-sm">
         <Input
-          aria-label="Buscar"
+          aria-label={search.label ?? 'Buscar'}
           placeholder={search.placeholder}
           leftIcon={<Search className="w-4 h-4" />}
           value={search.value}
