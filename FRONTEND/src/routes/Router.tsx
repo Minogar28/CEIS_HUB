@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ADMIN_ROUTES, AUTH_ROUTES, PUBLIC_ROUTES } from './appRoutes';
 import { ROUTES } from './routes';
 import ProtectedRoute from './ProtectedRoute';
@@ -11,6 +11,8 @@ import VerticalLayout from '@/layouts/VerticalLayout';
 
 import NotFound from '@/pages/error/Error404';
 import Forbidden from '@/pages/error/Error403';
+
+const Farewell = React.lazy(() => import('@/pages/auth/Farewell'));
 
 /**
  * Los guards por ruta son control de navegación, no de seguridad: cada
@@ -72,7 +74,11 @@ export const AppRoutes: React.FC = () => {
             </Route>
           </Route>
 
+          {/* Dirección anterior, por si alguien la tiene guardada */}
+          <Route path="/admin/ceis/mesa-directiva" element={<Navigate to={ROUTES.adminCeisBoard} replace />} />
+
           {/* Errores */}
+          <Route path={ROUTES.farewell} element={<Farewell />} />
           <Route path={ROUTES.forbidden} element={<Forbidden />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

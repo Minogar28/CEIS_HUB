@@ -36,6 +36,7 @@ export const ROUTES = {
 
   // Errores
   forbidden: '/403',
+  farewell: '/hasta-pronto',
 } as const;
 
 /** Reemplaza los parámetros de una ruta: buildPath(ROUTES.seedbedDetail, { slug: 'sidca' }) */

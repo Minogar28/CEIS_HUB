@@ -1,6 +1,6 @@
+import { AccountMenu } from '@/components/account/AccountMenu';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { MenuToggler } from './MenuToggler';
-import { UserMenu } from './UserMenu';
 
 interface TopbarProps {
   title: string;
@@ -9,7 +9,7 @@ interface TopbarProps {
 
 /** Barra superior del panel: toggle de menú, título de sección, tema y usuario. */
 export const Topbar: React.FC<TopbarProps> = ({ title, onMenuOpen }) => (
-  <header className="sticky top-0 z-40 glass-bar">
+  <header className="sticky top-0 z-30 border-b border-border bg-surface">
     <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
       <div className="flex items-center gap-3 min-w-0">
         <MenuToggler onClick={onMenuOpen} />
@@ -22,7 +22,7 @@ export const Topbar: React.FC<TopbarProps> = ({ title, onMenuOpen }) => (
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
         <ThemeToggle />
-        <UserMenu />
+        <AccountMenu showName />
       </div>
     </div>
   </header>
