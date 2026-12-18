@@ -28,3 +28,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Herramientas locales y material de trabajo (no forman parte de la app)
+.devin/
+favicon_io/
+**/.impeccable/
+coverage/
