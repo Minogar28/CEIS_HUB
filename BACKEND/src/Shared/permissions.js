@@ -50,6 +50,15 @@ const PERMISSIONS = Object.freeze({
   CURRICULA_CREATE: 'curricula.create',
   CURRICULA_UPDATE: 'curricula.update',
   CURRICULA_DELETE: 'curricula.delete',
+
+  FORMS_READ: 'forms.read',
+  FORMS_CREATE: 'forms.create',
+  FORMS_UPDATE: 'forms.update',
+  FORMS_DELETE: 'forms.delete',
+  FORMS_PUBLISH: 'forms.publish',
+
+  ANALYTICS_READ: 'analytics.read',
+  AUDIT_READ: 'audit.read',
 });
 
 /** Etiquetas para sembrar seguridad.permisos (nombre + módulo). */
@@ -80,6 +89,11 @@ const PERMISSION_CATALOG = [
   { module: 'curricula', label: 'Pensum', keys: {
     'curricula.create': 'Crear pensum', 'curricula.update': 'Editar pensum e importar asignaturas',
     'curricula.delete': 'Eliminar pensum' } },
+  { module: 'forms', label: 'Formularios', keys: {
+    'forms.read': 'Ver formularios y respuestas', 'forms.create': 'Crear formularios', 'forms.update': 'Editar formularios',
+    'forms.delete': 'Eliminar formularios', 'forms.publish': 'Publicar y cerrar formularios en Google Forms' } },
+  { module: 'analytics', label: 'Analítica', keys: { 'analytics.read': 'Ver visitas del sitio' } },
+  { module: 'audit', label: 'Auditoría', keys: { 'audit.read': 'Consultar el registro de auditoría' } },
 ];
 
 const ALL_PERMISSIONS = Object.values(PERMISSIONS);

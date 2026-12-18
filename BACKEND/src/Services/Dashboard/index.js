@@ -8,6 +8,9 @@ const newsRepository = require('../../Repositories/News');
 const eventRepository = require('../../Repositories/Event');
 const boardRepository = require('../../Repositories/BoardMember');
 const contactRepository = require('../../Repositories/ContactMessage');
+const periodRepository = require('../../Repositories/BoardPeriod');
+const representativeRepository = require('../../Repositories/SemesterRepresentative');
+const curriculumRepository = require('../../Repositories/Curriculum');
 const { Role } = require('../../Models');
 const policy = require('../Seedbed/policy');
 
@@ -30,7 +33,14 @@ const stats = async (actor) => {
   if (hasPermission(actor, P.DOCUMENTS_READ)) tasks.documents = documentRepository.count({ companyId, kind: 'file' });
   if (hasPermission(actor, P.NEWS_READ)) tasks.news = newsRepository.count({ companyId });
   if (hasPermission(actor, P.EVENTS_READ)) tasks.events = eventRepository.count({ companyId, status: 'open' });
-  if (hasPermission(actor, P.CEIS_MEMBERS_READ)) tasks.boardMembers = boardRepository.count(companyId);
+  if (hasPermission(actor, P.CEIS_MEMBERS_READ)) {
+    tasks.boardMembers = boardRepository.countCurrent(companyId);
+    tasks.boardPeriods = periodRepository.count(companyId);
+    tasks.representatives = representativeRepository.countCurrent(companyId);
+  }
+  if (hasAnyPermission(actor, [P.CURRICULA_CREATE, P.CURRICULA_UPDATE, P.CURRICULA_DELETE])) {
+    tasks.curricula = curriculumRepository.count(companyId);
+  }
   if (hasPermission(actor, P.CONTACT_READ)) tasks.contactMessages = contactRepository.count({ companyId, status: 'nuevo' });
 
   const keys = Object.keys(tasks);

@@ -22,5 +22,7 @@ router.use('/files', require('./files.routes'));
 router.use('/curricula', require('./curricula.routes'));
 router.use('/site', require('./site.routes'));
 router.use('/dashboard', require('./dashboard.routes'));
+router.use('/analytics', require('./analytics.routes'));
+router.use('/audit', require('./audit.routes'));
 
 module.exports = router;

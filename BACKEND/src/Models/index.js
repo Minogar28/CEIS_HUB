@@ -7,6 +7,7 @@ const models = {
   PasswordReset: require('./PasswordReset'),
   Session: require('./Session'),
   AuditLog: require('./AuditLog'),
+  DailyVisit: require('./DailyVisit'),
   BoardMember: require('./BoardMember'),
   BoardPeriod: require('./BoardPeriod'),
   SemesterRepresentative: require('./SemesterRepresentative'),

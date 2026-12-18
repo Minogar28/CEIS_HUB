@@ -17,4 +17,8 @@ const AuditLog = sequelize.define(
   { schema: 'auditoria', tableName: 'registros', updatedAt: false }
 );
 
+AuditLog.associate = (models) => {
+  AuditLog.belongsTo(models.User, { as: 'user', foreignKey: 'userId' });
+};
+
 module.exports = AuditLog;
