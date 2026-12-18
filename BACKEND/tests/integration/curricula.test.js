@@ -180,11 +180,12 @@ describe('pie de página editable', () => {
     description: 'Nuevo texto del pie.',
     addressLines: ['Bloque A'],
     contactEmail: 'ceis@unicartagena.edu.co',
+    whatsappUrl: 'https://whatsapp.com/channel/0029VaCEIS',
     columns: [{ title: 'Enlaces', links: [{ label: 'Noticias', url: '/noticias' }, { label: 'SIA', url: 'https://sia.unicartagena.edu.co' }] }],
     copyright: '© {year} CEIS',
   };
 
-  it('es público y por defecto trae el contenido de fábrica', async () => {
+  it('es público y trae el pie que el seeder cargó en la BD', async () => {
     const res = await api().get('/api/site/footer');
     expect(res.status).toBe(200);
     expect(res.body.columns.length).toBeGreaterThan(0);
@@ -197,6 +198,11 @@ describe('pie de página editable', () => {
       .send({ ...footer, columns: [{ title: 'X', links: [{ label: 'Malo', url: 'javascript:alert(1)' }] }] });
     expect(bad.status).toBe(422);
     expect(bad.body.fields['columns.0.links.0.url']).toBeDefined();
+
+    // El botón de WhatsApp solo acepta enlaces de canal o comunidad de WhatsApp
+    const phishing = await api().put('/api/site/footer').set(auth(superadmin.token)).send({ ...footer, whatsappUrl: 'https://whatsapp.evil.com/channel/x' });
+    expect(phishing.status).toBe(422);
+    expect(phishing.body.fields.whatsappUrl).toBeDefined();
 
     const ok = await api().put('/api/site/footer').set(auth(superadmin.token)).send(footer);
     expect(ok.status).toBe(200);

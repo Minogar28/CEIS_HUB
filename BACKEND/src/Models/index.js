@@ -24,6 +24,8 @@ const models = {
   MediaFile: require('./MediaFile'),
   Curriculum: require('./Curriculum'),
   CurriculumSubject: require('./CurriculumSubject'),
+  StudyResource: require('./StudyResource'),
+  SemesterTip: require('./SemesterTip'),
   SiteSetting: require('./SiteSetting'),
   Catalog: require('./Catalog'),
   GoogleIntegration: require('./GoogleIntegration'),

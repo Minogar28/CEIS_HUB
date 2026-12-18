@@ -23,6 +23,7 @@ const CurriculumSubject = sequelize.define(
 
 CurriculumSubject.associate = (models) => {
   CurriculumSubject.belongsTo(models.Curriculum, { as: 'curriculum', foreignKey: 'curriculumId' });
+  CurriculumSubject.hasMany(models.StudyResource, { as: 'resources', foreignKey: 'subjectId' });
 };
 
 module.exports = CurriculumSubject;

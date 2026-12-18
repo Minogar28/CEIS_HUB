@@ -1,5 +1,6 @@
 const ExcelJS = require('exceljs');
-const { AREAS, normalize } = require('../../Shared/curriculum');
+const { normalize } = require('../../Shared/curriculum');
+const { assertSafeZip, ZipError } = require('../../Shared/zip');
 
 /** Columnas de la plantilla, en orden. `key` es el campo del DTO Subject. */
 const COLUMNS = [
@@ -25,6 +26,8 @@ const HEADER_ALIASES = {
   syllabusSummary: ['temas', 'contenidos', 'syllabus'],
 };
 const MAX_ROWS = 500;
+/** Un .xlsx es un ZIP: 2 MB pueden descomprimirse en gigabytes. La plantilla llena ocupa menos de 2 MB. */
+const UNZIPPED_LIMITS = { maxBytes: 20 * 1024 * 1024, maxEntries: 200 };
 
 /** Valor de una celda de exceljs como texto plano (fórmulas, texto enriquecido, hipervínculos, fechas). */
 const cellText = (value) => {
@@ -54,8 +57,10 @@ class SheetFormatError extends Error {}
 const parse = async (buffer) => {
   const workbook = new ExcelJS.Workbook();
   try {
+    assertSafeZip(buffer, UNZIPPED_LIMITS);
     await workbook.xlsx.load(buffer);
-  } catch {
+  } catch (error) {
+    if (error instanceof ZipError) throw new SheetFormatError(`No se pudo leer el archivo: ${error.message.toLowerCase()}. Usa la plantilla en formato .xlsx.`);
     throw new SheetFormatError('No se pudo leer el archivo. Usa la plantilla en formato .xlsx.');
   }
 
@@ -104,7 +109,8 @@ const parse = async (buffer) => {
 };
 
 /** Plantilla .xlsx con lista desplegable de áreas y, si se pasan, las asignaturas actuales. */
-const buildTemplate = async (subjects = []) => {
+/** `areas`: [{ key, name }] del catálogo; la columna Área ofrece sus nombres. */
+const buildTemplate = async (subjects = [], areas = []) => {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'CEIS HUB';
   const sheet = workbook.addWorksheet('Asignaturas', { views: [{ state: 'frozen', ySplit: 1 }] });
@@ -119,10 +125,11 @@ const buildTemplate = async (subjects = []) => {
     if (c.note) header.getCell(i + 1).note = c.note;
   });
 
-  const areaLabels = Object.values(AREAS);
+  const areaNames = Object.fromEntries(areas.map((a) => [a.key, a.name]));
+  const areaLabels = areas.map((a) => a.name);
   const areasSheet = workbook.addWorksheet('Áreas');
   areasSheet.columns = [{ header: 'Área', key: 'label', width: 36 }, { header: 'Clave', key: 'key', width: 12 }];
-  Object.entries(AREAS).forEach(([key, label]) => areasSheet.addRow({ key, label }));
+  areas.forEach((a) => areasSheet.addRow({ key: a.key, label: a.name }));
   areasSheet.getRow(1).font = { bold: true };
 
   subjects.forEach((s) =>
@@ -131,7 +138,7 @@ const buildTemplate = async (subjects = []) => {
       name: s.name,
       semester: s.semester,
       credits: s.credits,
-      area: AREAS[s.area] || s.area,
+      area: areaNames[s.area] || s.area,
       prerequisites: (s.prerequisites || []).join(', '),
       isElective: s.isElective ? 'Sí' : 'No',
       description: s.description,

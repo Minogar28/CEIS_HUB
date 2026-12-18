@@ -35,6 +35,7 @@ const count = (companyId) => Curriculum.count({ where: { companyId } });
 
 const listSubjects = (curriculumId, options = {}) => CurriculumSubject.findAll({ where: { curriculumId }, order: SUBJECT_ORDER, ...options });
 const findSubject = (curriculumId, id, options = {}) => CurriculumSubject.findOne({ where: { curriculumId, id }, ...options });
+const findSubjectById = (id, options = {}) => CurriculumSubject.findByPk(id, options);
 const createSubject = (data, options) => CurriculumSubject.create(data, options);
 const bulkCreateSubjects = (rows, options) => CurriculumSubject.bulkCreate(rows, options);
 const updateSubject = (subject, data, options) => subject.update(data, options);
@@ -66,6 +67,7 @@ module.exports = {
   count,
   listSubjects,
   findSubject,
+  findSubjectById,
   createSubject,
   bulkCreateSubjects,
   updateSubject,
