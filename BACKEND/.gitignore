@@ -35,5 +35,5 @@ build/
 .backend-port
 
 # Almacenamiento local de documentos
-storage/
-storage-test/
+/storage/
+/storage-test/
