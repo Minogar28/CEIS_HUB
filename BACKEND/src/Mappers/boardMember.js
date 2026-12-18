@@ -1,5 +1,12 @@
+/**
+ * Datos de la cuenta: solo para quien gestiona la junta (ceis_members.read). El código estudiantil
+ * es la clave inicial, así que nunca sale en el listado público.
+ */
+const accountFields = (r, withAccount) =>
+  withAccount ? { studentCode: r.studentCode || undefined, hasAccount: Boolean(r.userId) } : {};
+
 /** BoardMember (modelo) → BoardMember (FRONTEND/src/types/ceis.types.ts). */
-const toBoardMemberDto = (m) => ({
+const toBoardMemberDto = (m, { withAccount = false } = {}) => ({
   id: String(m.id),
   periodId: String(m.periodId),
   name: m.name,
@@ -13,6 +20,7 @@ const toBoardMemberDto = (m) => ({
   isExecutive: m.isExecutive,
   isActive: m.isActive,
   order: m.order,
+  ...accountFields(m, withAccount),
 });
 
 /** BoardPeriod → BoardPeriod (front). Los conteos solo vienen en los listados. */
@@ -25,14 +33,14 @@ const toBoardPeriodDto = (p) => {
     startDate: p.startDate,
     endDate: p.endDate || null,
     description: p.description,
-    groupPhoto: p.groupPhotoUrl || undefined,
+    groupPhotos: p.groupPhotos || [],
     isCurrent: p.isCurrent,
     ...(membersCount !== undefined && membersCount !== null ? { membersCount: Number(membersCount) } : {}),
     ...(representativesCount !== undefined && representativesCount !== null ? { representativesCount: Number(representativesCount) } : {}),
   };
 };
 
-const toRepresentativeDto = (r) => ({
+const toRepresentativeDto = (r, { withAccount = false } = {}) => ({
   id: String(r.id),
   periodId: String(r.periodId),
   semester: r.semester,
@@ -41,6 +49,7 @@ const toRepresentativeDto = (r) => ({
   email: r.email || undefined,
   photo: r.photoUrl || undefined,
   isActive: r.isActive,
+  ...accountFields(r, withAccount),
 });
 
 module.exports = { toBoardMemberDto, toBoardPeriodDto, toRepresentativeDto };

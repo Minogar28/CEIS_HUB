@@ -11,6 +11,8 @@ const SemesterRepresentative = sequelize.define(
     shift: { type: DataTypes.STRING(10), allowNull: false, field: 'jornada' },
     name: { type: DataTypes.STRING(120), allowNull: false, field: 'nombre' },
     email: { type: DataTypes.STRING(255) },
+    studentCode: { type: DataTypes.STRING(20), field: 'codigo_estudiante' },
+    userId: { type: DataTypes.INTEGER, field: 'usuario_id' },
     photoUrl: { type: DataTypes.TEXT, field: 'foto_url' },
     isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'activo' },
     ...audit(),

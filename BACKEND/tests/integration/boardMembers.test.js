@@ -1,4 +1,5 @@
-const { api, createUser, auth, closeDb } = require('../helpers');
+const { api, createUser, auth, unique, closeDb, cookieValue, PASSWORD } = require('../helpers');
+const { ACCESS_COOKIE } = require('../../src/Shared/sessionCookies');
 
 afterAll(closeDb);
 
@@ -14,6 +15,7 @@ const payload = {
   role: 'Presidente',
   semester: 7,
   email: 'mamellg@unicartagena.edu.co',
+  studentCode: '0222010045',
   bio: 'Estudiante de Ingeniería de Sistemas',
   githubUrl: 'https://github.com/ManuelAmell',
   isExecutive: true,
@@ -47,13 +49,64 @@ describe('/api/ceis/board-members', () => {
     const res = await api().post('/api/ceis/board-members').set(auth(token)).send({ semester: 3, email: 'no-es-correo' });
     expect(res.status).toBe(422);
     expect(res.body.code).toBe('VALIDATION_ERROR');
-    expect(Object.keys(res.body.fields)).toEqual(expect.arrayContaining(['name', 'role', 'email']));
+    expect(Object.keys(res.body.fields)).toEqual(expect.arrayContaining(['name', 'role', 'email', 'studentCode']));
   });
 
   it('401/403 en escritura sin sesión o sin permiso', async () => {
     expect((await api().post('/api/ceis/board-members').send(payload)).status).toBe(401);
     const { token } = await createUser({ roles: ['estudiante'] });
     expect((await api().post('/api/ceis/board-members').set(auth(token)).send(payload)).status).toBe(403);
+  });
+});
+
+describe('cuenta de cada integrante y representante', () => {
+  const login = (email, password) => api().post('/api/auth/login').send({ email, password });
+
+  it('crea la cuenta con el código como clave inicial, rol Miembro CEIS y cambio de clave obligatorio', async () => {
+    const t = auth(manager.token);
+    const email = `nuevo.${unique()}@unicartagena.edu.co`;
+    const created = await api().post('/api/ceis/board-members').set(t)
+      .send({ name: 'Ana María Pérez Gómez', role: 'Secretaria', semester: 4, email, studentCode: '0222011111' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ accountCreated: true, hasAccount: true, studentCode: '0222011111' });
+
+    expect((await login(email, 'otra-clave')).status).toBe(401);
+    const session = await login(email, '0222011111');
+    expect(session.status).toBe(200);
+    expect(session.body.user).toMatchObject({ firstName: 'Ana María', lastName: 'Pérez Gómez', mustChangePassword: true, studentCode: '0222011111' });
+    expect(session.body.user.roles.map((r) => r.slug)).toEqual(['miembro-ceis']);
+
+    // El código estudiantil (la clave inicial) nunca sale en el listado público
+    const publicList = (await api().get('/api/ceis/board-members')).body;
+    expect(publicList.every((m) => m.studentCode === undefined && m.hasAccount === undefined)).toBe(true);
+
+    const rep = await api().post('/api/ceis/semester-representatives').set(t)
+      .send({ semester: 6, shift: 'day', name: 'Luis Díaz', email: `rep.${unique()}@unicartagena.edu.co`, studentCode: '0222012222' });
+    expect(rep.status).toBe(201);
+    expect(rep.body.accountCreated).toBe(true);
+  });
+
+  it('a una cuenta que ya existe solo le suma el rol, sin cambiar su clave', async () => {
+    const existing = await createUser({ roles: ['estudiante'] });
+    const created = await api().post('/api/ceis/board-members').set(auth(manager.token))
+      .send({ name: 'Ya Registrado', role: 'Vocal', semester: 3, email: existing.user.email, studentCode: '0222013333' });
+    expect(created.body.accountCreated).toBe(false);
+    const session = await login(existing.user.email, PASSWORD);
+    expect(session.status).toBe(200);
+    expect(session.body.user.mustChangePassword).toBe(false);
+    expect(session.body.user.roles.map((r) => r.slug).sort()).toEqual(['estudiante', 'miembro-ceis']);
+    expect((await login(existing.user.email, '0222013333')).status).toBe(401);
+  });
+
+  it('al cambiar la clave deja de pedirla', async () => {
+    const email = `cambio.${unique()}@unicartagena.edu.co`;
+    await api().post('/api/ceis/board-members').set(auth(manager.token))
+      .send({ name: 'Pedro Ruiz', role: 'Vocal', semester: 2, email, studentCode: '0222014444' });
+    const session = await login(email, '0222014444');
+    const changed = await api().post('/api/auth/me/password').set(auth(cookieValue(session, ACCESS_COOKIE)))
+      .send({ currentPassword: '0222014444', password: 'NuevaClave2026' });
+    expect(changed.status).toBe(204);
+    expect((await login(email, 'NuevaClave2026')).body.user.mustChangePassword).toBe(false);
   });
 });
 
@@ -69,7 +122,7 @@ describe('/api/ceis/board-periods', () => {
     expect(periods.body.filter((p) => p.isCurrent)).toHaveLength(1);
     expect(periods.body[0].id).toBe(current.body.id);
 
-    const base = { role: 'Vocal', semester: 5, email: 'vocal@unicartagena.edu.co' };
+    const base = { role: 'Vocal', semester: 5, email: 'vocal@unicartagena.edu.co', studentCode: '0222099001' };
     await api().post('/api/ceis/board-members').set(t).send({ ...base, name: 'Integrante Activo' });
     await api().post('/api/ceis/board-members').set(t).send({ ...base, name: 'Integrante Inactivo', isActive: false });
     await api().post('/api/ceis/board-members').set(t).send({ ...base, name: 'Integrante Antiguo', periodId: old.body.id });
@@ -84,9 +137,9 @@ describe('/api/ceis/board-periods', () => {
     const oldList = await api().get(`/api/ceis/board-members?periodId=${old.body.id}`).set(t);
     expect(oldList.body.map((m) => m.name)).toEqual(['Integrante Antiguo']);
 
-    const rep = await api().post('/api/ceis/semester-representatives').set(t).send({ semester: 10, shift: 'night', name: 'Rep Nocturno' });
+    const rep = await api().post('/api/ceis/semester-representatives').set(t).send({ semester: 10, shift: 'night', name: 'Rep Nocturno', email: `rep.${unique()}@unicartagena.edu.co`, studentCode: '0222099002' });
     expect(rep.status).toBe(201);
-    expect((await api().post('/api/ceis/semester-representatives').set(t).send({ semester: 11, shift: 'night', name: 'X Y Z' })).status).toBe(422);
+    expect((await api().post('/api/ceis/semester-representatives').set(t).send({ semester: 11, shift: 'night', name: 'X Y Z', email: `x.${unique()}@unicartagena.edu.co`, studentCode: '0222099003' })).status).toBe(422);
 
     const pub = await api().get('/api/ceis/board-periods/current');
     expect(pub.body.period.id).toBe(current.body.id);

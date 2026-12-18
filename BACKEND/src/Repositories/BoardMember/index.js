@@ -1,4 +1,4 @@
-const { BoardMember } = require('../../Models');
+const { BoardMember, BoardPeriod } = require('../../Models');
 
 const ORDER = [['isExecutive', 'DESC'], ['order', 'ASC'], ['name', 'ASC']];
 
@@ -10,6 +10,10 @@ const avatarsOfPeriod = async (periodId, options = {}) =>
 const create = (data, options) => BoardMember.create(data, options);
 const update = (member, data, options) => member.update(data, options);
 const destroy = (member, options) => member.destroy(options);
-const count = (companyId) => BoardMember.count({ where: { companyId } });
+/** Activos del periodo vigente: los que se ven en el sitio. */
+const countCurrent = async (companyId) => {
+  const period = await BoardPeriod.findOne({ where: { companyId, isCurrent: true }, attributes: ['id'] });
+  return period ? BoardMember.count({ where: { companyId, periodId: period.id, isActive: true } }) : 0;
+};
 
-module.exports = { findByPeriod, findById, avatarsOfPeriod, create, update, destroy, count };
+module.exports = { findByPeriod, findById, avatarsOfPeriod, create, update, destroy, countCurrent };

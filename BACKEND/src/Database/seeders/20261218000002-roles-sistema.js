@@ -14,7 +14,7 @@ const SYSTEM_ROLES = [
   {
     slug: 'admin-ceis',
     name: 'Administrador CEIS',
-    description: 'Gestiona contenidos, semilleros, documentos y la mesa directiva',
+    description: 'Gestiona contenidos, semilleros, documentos, roles y la junta directiva',
     permissions: [
       ...prefix('seedbeds'),
       ...prefix('documents'),
@@ -23,6 +23,7 @@ const SYSTEM_ROLES = [
       ...prefix('ceis_members'),
       ...prefix('contact'),
       ...prefix('curricula'),
+      ...prefix('roles'),
       'users.read',
       'settings.read',
     ],
@@ -39,11 +40,17 @@ const SYSTEM_ROLES = [
     description: 'Gestiona únicamente el semillero que tutora',
     permissions: ['seedbeds.read', 'seedbeds.manage_own', 'documents.read'],
   },
+  {
+    slug: 'miembro-ceis',
+    name: 'Miembro CEIS',
+    description: 'Integrantes de la junta directiva y representantes de semestre; la cuenta se crea al registrarlos',
+    permissions: ['seedbeds.read', 'documents.read'],
+  },
 ];
 
-module.exports = {
-  up: async ({ sequelize }) => {
-    for (const role of SYSTEM_ROLES) {
+/** Crea (o marca como de sistema) cada rol y le da sus permisos. Idempotente. */
+const upsertRoles = async (sequelize, roles) => {
+    for (const role of roles) {
       const [[existing]] = await sequelize.query(
         'SELECT id FROM seguridad.roles WHERE slug = :slug AND COALESCE(id_empresa, 0) = :companyId',
         { replacements: { slug: role.slug, companyId: config.companyId } }
@@ -71,5 +78,10 @@ module.exports = {
         { replacements: { roleId, companyId: config.companyId, permissions: role.permissions } }
       );
     }
-  },
+};
+
+module.exports = {
+  SYSTEM_ROLES,
+  upsertRoles,
+  up: async ({ sequelize }) => upsertRoles(sequelize, SYSTEM_ROLES),
 };
