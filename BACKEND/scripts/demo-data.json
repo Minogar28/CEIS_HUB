@@ -382,15 +382,15 @@
       "title": "Presentación del balance de gestión del CEIS correspondiente al primer semestre 2026",
       "category": "CEIS",
       "author": {
-        "name": "Mesa Directiva CEIS",
+        "name": "Junta Directiva CEIS",
         "role": "Consejo Estudiantil"
       },
       "isFeatured": false,
       "excerpt": "Conoce los logros alcanzados: más de 80 asesorías académicas brindadas, renovación de laboratorios y jornadas de integración.",
-      "content": "La Mesa Directiva del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) presenta a toda la comunidad estudiantil el informe de rendición de cuentas del periodo 2026-I.\n\nEntre los principales hitos destacan:\n- **Acompañamiento a 120 estudiantes** en procesos de reclamación de notas y homologaciones ante consejo de facultad.\n- **Realización de 4 talleres técnicos gratuitos** en Docker, Git y React con más de 200 asistentes.\n- **Gestión exitosa para la actualización de licencias de software** en los laboratorios de Piedra de Bolívar.",
+      "content": "La Junta Directiva del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) presenta a toda la comunidad estudiantil el informe de rendición de cuentas del periodo 2026-I.\n\nEntre los principales hitos destacan:\n- **Acompañamiento a 120 estudiantes** en procesos de reclamación de notas y homologaciones ante consejo de facultad.\n- **Realización de 4 talleres técnicos gratuitos** en Docker, Git y React con más de 200 asistentes.\n- **Gestión exitosa para la actualización de licencias de software** en los laboratorios de Piedra de Bolívar.",
       "tags": [
         "Rendición de Cuentas",
-        "Mesa Directiva",
+        "Junta Directiva",
         "Transparencia",
         "CEIS"
       ],
@@ -524,7 +524,7 @@
       "location": "Canchas Múltiples / Auditorio Piedra de Bolívar",
       "isVirtual": false,
       "description": "Espacio democrático para discutir el pliego de solicitudes sobre horarios de clase, estado de laboratorios y elección de delegados.",
-      "fullDescription": "Se convoca a toda la asamblea estudiantil de Ingeniería de Sistemas a participar en la sesión ordinaria de inicio de semestre.\n\n### Orden del Día:\n1. Informe de gestión de la Mesa Directiva del CEIS.\n2. Estado de la dotación de los laboratorios de computación.\n3. Propuestas sobre flexibilidad en horarios nocturnos para estudiantes trabajadores.\n4. Varios y proposiciones.",
+      "fullDescription": "Se convoca a toda la asamblea estudiantil de Ingeniería de Sistemas a participar en la sesión ordinaria de inicio de semestre.\n\n### Orden del Día:\n1. Informe de gestión de la Junta Directiva del CEIS.\n2. Estado de la dotación de los laboratorios de computación.\n3. Propuestas sobre flexibilidad en horarios nocturnos para estudiantes trabajadores.\n4. Varios y proposiciones.",
       "capacity": 300,
       "tags": [
         "Asamblea",

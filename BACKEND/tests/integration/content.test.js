@@ -165,7 +165,7 @@ describe('GET /api/dashboard/stats', () => {
     const admin = await createUser({ roles: ['superadmin'] });
     const a = await api().get('/api/dashboard/stats').set(auth(admin.token));
     expect(Object.keys(a.body).sort()).toEqual(
-      ['applications', 'boardMembers', 'contactMessages', 'documents', 'events', 'news', 'roles', 'seedbeds', 'users'].sort()
+      ['applications', 'boardMembers', 'boardPeriods', 'representatives', 'curricula', 'contactMessages', 'documents', 'events', 'news', 'roles', 'seedbeds', 'users'].sort()
     );
     expect(typeof a.body.users).toBe('number');
   });

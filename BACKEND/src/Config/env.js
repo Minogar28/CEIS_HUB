@@ -93,7 +93,7 @@ const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
   const detail = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
-  // eslint-disable-next-line no-console
+   
   console.error(`Configuración inválida en .env:\n${detail}`);
   process.exit(1);
 }

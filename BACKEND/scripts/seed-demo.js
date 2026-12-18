@@ -20,9 +20,10 @@ const eventService = require('../src/Services/Event');
 const { Curriculum, CurriculumSubject } = require('../src/Models');
 const userRepository = require('../src/Repositories/User');
 const data = require('./demo-data.json');
+const { seedCatalogs } = require('./seed-catalogs');
 
 const actor = { id: null, companyId: config.companyId, isSuperadmin: true, permissions: new Set() };
-const log = (msg) => console.log(`[demo] ${msg}`); // eslint-disable-line no-console
+const log = (msg) => console.log(`[demo] ${msg}`);  
 
 const ensureEditorRole = async () => {
   let role = await Role.findOne({ where: { slug: 'editor', companyId: config.companyId } });
@@ -91,20 +92,29 @@ const seedApplications = async () => {
 
 const run = async () => {
   if (config.isProduction) throw new Error('seed-demo no se ejecuta en producción');
+  await seedCatalogs(sequelize, config.companyId);
   await ensureEditorRole();
   const userIds = await seedUsers();
   await seedSeedbeds(userIds);
   await seedApplications();
 
-  // Periodo vigente de la mesa directiva y representantes de ejemplo (1-10, diurna y nocturna)
-  const DEMO_PERIOD = { name: '2025-2026', startDate: '2025-02-01', endDate: '2026-12-31', isCurrent: true, description: 'Mesa directiva elegida para el periodo 2025-2026.' };
+  // Periodo vigente de la junta directiva y representantes de ejemplo (1-10, diurna y nocturna)
+  const DEMO_PERIOD = { name: '2025-2026', startDate: '2025-02-01', endDate: '2026-12-31', isCurrent: true, description: 'Junta directiva elegida para el periodo 2025-2026.' };
   if (!(await BoardPeriod.findOne({ where: { companyId: config.companyId } }))) {
     await periodService.create(DEMO_PERIOD, actor);
     log(`periodo ${DEMO_PERIOD.name}`);
     for (const shift of ['day', 'night']) {
       for (let semester = 1; semester <= 10; semester++) {
         await representativeService.create(
-          { semester, shift, name: `Representante ${semester}° ${shift === 'day' ? 'diurna' : 'nocturna'}`, isActive: true },
+          {
+            semester,
+            shift,
+            name: `Representante ${semester}° ${shift === 'day' ? 'diurna' : 'nocturna'}`,
+            // Cada representante recibe su cuenta; la clave inicial es este código
+            email: `rep${semester}${shift === 'day' ? 'd' : 'n'}@unicartagena.edu.co`,
+            studentCode: `09990${shift === 'day' ? 1 : 2}${String(semester).padStart(4, '0')}`,
+            isActive: true,
+          },
           actor
         );
       }
@@ -112,10 +122,10 @@ const run = async () => {
     log('representantes por semestre (20)');
   }
 
-  for (const m of data.boardMembers) {
+  for (const [i, m] of data.boardMembers.entries()) {
     if (!(await BoardMember.findOne({ where: { email: m.email, companyId: config.companyId } }))) {
-      await boardService.create(m, actor);
-      log(`mesa directiva ${m.name}`);
+      await boardService.create({ studentCode: `0999000${String(i + 1).padStart(3, '0')}`, ...m }, actor);
+      log(`junta directiva ${m.name}`);
     }
   }
   for (const n of data.news) {
@@ -146,7 +156,7 @@ const run = async () => {
 run()
   .then(() => log('listo'))
   .catch((error) => {
-    console.error(error); // eslint-disable-line no-console
+    console.error(error);  
     process.exitCode = 1;
   })
   .finally(() => sequelize.close());

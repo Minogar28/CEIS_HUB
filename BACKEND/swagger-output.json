@@ -29,12 +29,9 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Iniciar sesión (correo o usuario + contraseña)",
+        "summary": "Iniciar sesión (correo o usuario + contraseña). Deja la sesión en cookies HttpOnly",
         "description": "",
         "responses": {
-          "200": {
-            "description": "OK"
-          },
           "401": {
             "description": "Credenciales inválidas"
           }
@@ -60,9 +57,6 @@
         "summary": "Registro de estudiante (rol estudiante por defecto)",
         "description": "",
         "responses": {
-          "201": {
-            "description": "Created"
-          },
           "409": {
             "description": "EMAIL_TAKEN"
           }
@@ -84,12 +78,109 @@
         }
       }
     },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Renovar la sesión con la cookie de refresco (rota en cada uso)",
+        "description": "",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "La sesión venció o fue revocada"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cerrar la sesión de este navegador",
+        "description": "",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/auth/me": {
       "get": {
         "tags": [
           "Auth"
         ],
         "summary": "Usuario autenticado con permisos vigentes",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Editar mis datos (nombres, teléfono y semestre)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "firstName": "Ana",
+                "lastName": "Rodríguez",
+                "phone": "3001234567",
+                "semester": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me/avatar": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cambiar mi foto de perfil (multipart file: PNG/JPG/WebP, máx. 5 MB)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Quitar mi foto de perfil",
         "description": "",
         "responses": {
           "200": {
@@ -467,9 +558,9 @@
     "/api/ceis/board-periods": {
       "get": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
-        "summary": "Periodos de la mesa directiva (vigente primero) con conteos",
+        "summary": "Periodos de la junta directiva (vigente primero) con conteos",
         "description": "",
         "responses": {
           "200": {
@@ -484,7 +575,7 @@
       },
       "post": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "description": "",
         "responses": {
@@ -515,7 +606,7 @@
     "/api/ceis/board-periods/current": {
       "get": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Periodo vigente con integrantes y representantes activos (público)",
         "description": "",
@@ -529,7 +620,7 @@
     "/api/ceis/board-periods/{id}": {
       "patch": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "description": "",
         "parameters": [
@@ -555,7 +646,7 @@
       },
       "delete": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Elimina el periodo con sus integrantes y representantes",
         "description": "",
@@ -584,7 +675,7 @@
     "/api/ceis/board-members": {
       "get": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Integrantes de un periodo (público: solo activos del periodo vigente)",
         "description": "",
@@ -596,7 +687,7 @@
       },
       "post": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Crear integrante",
         "description": "",
@@ -630,7 +721,7 @@
     "/api/ceis/board-members/{id}": {
       "get": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Detalle de un integrante",
         "description": "",
@@ -657,7 +748,7 @@
       },
       "patch": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Editar integrante",
         "description": "",
@@ -684,7 +775,7 @@
       },
       "delete": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Eliminar integrante",
         "description": "",
@@ -713,7 +804,7 @@
     "/api/ceis/semester-representatives": {
       "get": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "summary": "Representantes por semestre y jornada (público: activos del periodo vigente)",
         "description": "",
@@ -725,7 +816,7 @@
       },
       "post": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "description": "",
         "responses": {
@@ -756,7 +847,7 @@
     "/api/ceis/semester-representatives/{id}": {
       "patch": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "description": "",
         "parameters": [
@@ -782,7 +873,7 @@
       },
       "delete": {
         "tags": [
-          "Mesa Directiva"
+          "Junta Directiva"
         ],
         "description": "",
         "parameters": [
@@ -1096,6 +1187,44 @@
           "Documentos"
         ],
         "summary": "Previsualización con URL firmada de vida corta (sin Authorization)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/documents/public": {
+      "get": {
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Documentos publicados en el sitio (estatutos, reglamentos…), sin sesión",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/documents/public/{id}": {
+      "get": {
+        "tags": [
+          "Documentos"
+        ],
+        "summary": "Descargar un documento publicado, sin sesión",
         "description": "",
         "parameters": [
           {
@@ -2047,12 +2176,153 @@
         ]
       }
     },
+    "/api/site/modules": {
+      "get": {
+        "tags": [
+          "Sitio"
+        ],
+        "summary": "Textos, secciones visibles y orden de todas las páginas públicas",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/site/modules/{module}": {
+      "put": {
+        "tags": [
+          "Sitio"
+        ],
+        "summary": "Editar las secciones de una página pública (settings.update)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Sitio"
+        ],
+        "summary": "Volver al contenido de fábrica de una página (settings.update)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "module",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/dashboard/stats": {
       "get": {
         "tags": [
           "Dashboard"
         ],
         "summary": "Contadores del panel según los permisos del usuario",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/analytics/views": {
+      "post": {
+        "tags": [
+          "Analítica"
+        ],
+        "summary": "Contar una visita a un módulo (sin datos personales; solo suma al total del día)",
+        "description": "",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/analytics/summary": {
+      "get": {
+        "tags": [
+          "Analítica"
+        ],
+        "summary": "Visitas por día, módulo y rol (from, to) — analytics.read",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/audit/": {
+      "get": {
+        "tags": [
+          "Auditoría"
+        ],
+        "summary": "Registro de operaciones, paginado (search, entity, from, to) — audit.read",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/audit/entities": {
+      "get": {
+        "tags": [
+          "Auditoría"
+        ],
+        "summary": "Tipos de registro presentes en la auditoría (para el filtro)",
         "description": "",
         "responses": {
           "200": {
