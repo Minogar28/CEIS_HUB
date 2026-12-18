@@ -1,0 +1,81 @@
+# Despliegue completo: base de datos, migraciones, API y sitio.
+#   cp .env.docker.example .env   # y completar
+#   docker compose up -d --build
+# Guía: docs/DESPLIEGUE.md
+
+x-api: &api
+  build: ./BACKEND
+  environment: &api-env
+    NODE_ENV: production
+    PORT: "8090"
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: ${DB_NAME:-CEISHUB}
+    DB_USER: ${DB_USER:-ceishub}
+    DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+    APP_URL: ${APP_URL:?Define APP_URL en .env}
+    CORS_ORIGIN: ${APP_URL}
+    TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-2}
+    REGISTER_EMAIL_DOMAIN: ${REGISTER_EMAIL_DOMAIN:-unicartagena.edu.co}
+    SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+    SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    CONTACT_INBOX: ${CONTACT_INBOX:-}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-CEISHUB}
+      POSTGRES_USER: ${DB_USER:-ceishub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Corre una vez por despliegue; la API espera a que termine bien
+  migrate:
+    <<: *api
+    command: ["sh", "-c", "node scripts/db.js migrate && node scripts/db.js seed"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    init: true
+    restart: unless-stopped
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8090/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    build: ./FRONTEND
+    restart: unless-stopped
+    # Solo local: delante va el proxy que pone el HTTPS
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  storage:
