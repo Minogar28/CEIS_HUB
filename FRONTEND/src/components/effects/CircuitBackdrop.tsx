@@ -79,7 +79,7 @@ interface CircuitBackdropProps {
 /**
  * Circuitos azules de fondo.
  *
- * Es estático a propósito (salvo `animated`, que solo usa el 404). La versión animada ponía cientos de pulsos SVG a pantalla completa
+ * Es estático a propósito (salvo `animated`: pulsos de luz en el 404 y la despedida de logout). La versión animada ponía cientos de pulsos SVG a pantalla completa
  * bajo una máscara y obligaba a repintar toda la pantalla en cada fotograma (y a guardar capas
  * enormes en memoria). Aquí un patrón SVG se pinta una sola vez y el navegador lo repite.
  */

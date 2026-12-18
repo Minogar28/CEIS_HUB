@@ -32,7 +32,7 @@ export const CurriculaAdmin: React.FC = () => {
   const [status, setStatus] = useState('all');
   const curricula = list.data ?? [];
   const filtered = curricula.filter(
-    (c) => (status === 'all' || c.isCurrent === (status === 'current')) && includesText(search, c.name, c.code, String(c.year), CURRICULUM_SHIFT_LABELS[c.shift])
+    (c) => (status === 'all' || c.isCurrent === (status === 'current')) && includesText(search, c.name, c.code, String(c.year), CURRICULUM_SHIFT_LABELS[c.shift] ?? 'Diurna')
   );
   const pagination = useClientPagination(filtered, 10, `${search}|${status}`);
 

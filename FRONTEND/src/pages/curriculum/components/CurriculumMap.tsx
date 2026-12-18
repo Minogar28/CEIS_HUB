@@ -269,6 +269,7 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
           zoomOnScroll={false}
           zoomOnDoubleClick={false}
           preventScrolling={false}
+          proOptions={{ hideAttribution: true }}
           style={{ background: 'transparent' }}
         >
           <Controls showInteractive={false} position="bottom-left" />

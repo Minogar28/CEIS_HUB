@@ -58,7 +58,7 @@ export const BoardLanyard: React.FC<{ member: BoardMember; period: string }> = (
 
   return (
     <>
-    <div ref={ref} className="relative h-[460px] lg:h-[560px]">
+    <div ref={ref} className="relative h-[460px] lg:h-[560px] rounded-2xl border border-border bg-surface-2/60 shadow-inner">
       {images &&
         (hasFastWebGL() ? (
           <Suspense fallback={null}>
