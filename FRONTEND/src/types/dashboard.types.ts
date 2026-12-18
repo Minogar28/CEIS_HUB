@@ -12,4 +12,7 @@ export interface DashboardStats {
   events?: number;
   boardMembers?: number;
   contactMessages?: number;
+  boardPeriods?: number;
+  representatives?: number;
+  curricula?: number;
 }

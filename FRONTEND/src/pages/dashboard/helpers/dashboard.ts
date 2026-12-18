@@ -1,13 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   CalendarDays,
+  CalendarRange,
   FileText,
   FlaskConical,
+  GraduationCap,
   Inbox,
   Mail,
   Newspaper,
   ShieldCheck,
   UserRound,
+  UsersRound,
   Users,
 } from 'lucide-react';
 import type { DashboardStats } from '@/types/dashboard.types';
@@ -35,5 +38,8 @@ export const STAT_CARDS: StatCard[] = [
   { key: 'documents', label: 'Documentos', hint: 'Archivos en la gestión documental', icon: FileText, to: ROUTES.adminDocuments },
   { key: 'users', label: 'Usuarios', hint: 'Cuentas registradas', icon: Users, to: ROUTES.adminUsers },
   { key: 'roles', label: 'Roles', hint: 'Perfiles de permisos', icon: ShieldCheck, to: ROUTES.adminRoles },
-  { key: 'boardMembers', label: 'Mesa Directiva', hint: 'Integrantes publicados', icon: UserRound, to: ROUTES.adminCeisBoard },
+  { key: 'boardMembers', label: 'Junta Directiva', hint: 'Integrantes publicados', icon: UserRound, to: ROUTES.adminCeisBoard },
+  { key: 'representatives', label: 'Representantes', hint: 'Por semestre, en el periodo vigente', icon: UsersRound, to: ROUTES.adminCeisBoard },
+  { key: 'boardPeriods', label: 'Periodos de la junta', hint: 'Actual y anteriores', icon: CalendarRange, to: ROUTES.adminCeisBoard },
+  { key: 'curricula', label: 'Pensum', hint: 'Versiones registradas', icon: GraduationCap, to: ROUTES.adminCurricula },
 ];

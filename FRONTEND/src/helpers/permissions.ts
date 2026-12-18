@@ -74,6 +74,17 @@ export const PERMISSIONS = {
   CURRICULA_CREATE: 'curricula.create',
   CURRICULA_UPDATE: 'curricula.update',
   CURRICULA_DELETE: 'curricula.delete',
+
+  // Formularios publicados en Google Forms
+  FORMS_READ: 'forms.read',
+  FORMS_CREATE: 'forms.create',
+  FORMS_UPDATE: 'forms.update',
+  FORMS_DELETE: 'forms.delete',
+  FORMS_PUBLISH: 'forms.publish',
+
+  // Visitas del sitio y registro de acciones del panel
+  ANALYTICS_READ: 'analytics.read',
+  AUDIT_READ: 'audit.read',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -204,6 +215,30 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
       { key: PERMISSIONS.CURRICULA_UPDATE, label: 'Editar', description: 'Editar asignaturas e importarlas desde Excel' },
       { key: PERMISSIONS.CURRICULA_DELETE, label: 'Eliminar', description: 'Eliminar una versión del pensum' },
     ],
+  },
+  {
+    module: 'forms',
+    label: 'Formularios',
+    description: 'Formularios armados en el panel y publicados en Google Forms',
+    permissions: [
+      { key: PERMISSIONS.FORMS_READ, label: 'Ver', description: 'Consultar formularios y su número de respuestas' },
+      { key: PERMISSIONS.FORMS_CREATE, label: 'Crear', description: 'Armar formularios nuevos' },
+      { key: PERMISSIONS.FORMS_UPDATE, label: 'Editar', description: 'Cambiar preguntas y textos' },
+      { key: PERMISSIONS.FORMS_DELETE, label: 'Eliminar', description: 'Quitarlos del panel (Google los conserva)' },
+      { key: PERMISSIONS.FORMS_PUBLISH, label: 'Publicar', description: 'Publicar, cerrar y reabrir en Google Forms' },
+    ],
+  },
+  {
+    module: 'analytics',
+    label: 'Analítica',
+    description: 'Visitas por módulo, tipo de usuario y fecha',
+    permissions: [{ key: PERMISSIONS.ANALYTICS_READ, label: 'Ver', description: 'Consultar las visitas del sitio' }],
+  },
+  {
+    module: 'audit',
+    label: 'Auditoría',
+    description: 'Registro de las acciones hechas en el panel',
+    permissions: [{ key: PERMISSIONS.AUDIT_READ, label: 'Ver', description: 'Consultar el registro de auditoría' }],
   },
 ];
 

@@ -2,9 +2,13 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   CalendarDays,
+  CalendarRange,
+  ChartLine,
+  ClipboardList,
   FileText,
   FlaskConical,
   GraduationCap,
+  History,
   Inbox,
   Landmark,
   LayoutDashboard,
@@ -107,8 +111,11 @@ const CeisBoard = lazy(() => import('@/pages/ceis'));
 const NewsAdmin = lazy(() => import('@/pages/news/admin/NewsAdmin'));
 const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
 const ContactInbox = lazy(() => import('@/pages/contact'));
-const CurriculaAdmin = lazy(() => import('@/pages/curricula'));
-const CurriculumEditor = lazy(() => import('@/pages/curricula/Editor'));
+const CurriculaAdmin = lazy(() => import('@/pages/curriculum/admin'));
+const CurriculumEditor = lazy(() => import('@/pages/curriculum/admin/Editor'));
+const CalendarAdmin = lazy(() => import('@/pages/calendar/Admin'));
+const AnalyticsPage = lazy(() => import('@/pages/analytics'));
+const AuditPage = lazy(() => import('@/pages/audit'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
 
 export const ADMIN_ROUTES: GuardedRouteDef[] = [
@@ -212,6 +219,18 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
   },
 
   // Sistema
+  {
+    path: ROUTES.adminAnalytics,
+    page: AnalyticsPage,
+    permission: PERMISSIONS.ANALYTICS_READ,
+    menu: { section: 'Sistema', label: 'Analítica', icon: ChartLine },
+  },
+  {
+    path: ROUTES.adminAudit,
+    page: AuditPage,
+    permission: PERMISSIONS.AUDIT_READ,
+    menu: { section: 'Sistema', label: 'Auditoría', icon: History },
+  },
   {
     path: ROUTES.adminSettings,
     page: SettingsPage,

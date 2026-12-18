@@ -33,6 +33,8 @@ export const ROUTES = {
   adminContact: '/admin/contacto',
   adminCurricula: '/admin/pensum',
   adminCurriculumEdit: '/admin/pensum/:id',
+  adminAnalytics: '/admin/analitica',
+  adminAudit: '/admin/auditoria',
   adminSettings: '/admin/configuracion',
 
   // Errores
