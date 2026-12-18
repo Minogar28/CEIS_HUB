@@ -13,7 +13,7 @@ import { useClientPagination } from '@/hooks/useClientPagination';
 import { includesText } from '@/helpers/text';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { buildPath, ROUTES } from '@/routes/routes';
-import type { Curriculum } from '@/types/curriculum.types';
+import { CURRICULUM_SHIFT_LABELS, type Curriculum } from '@/types/curriculum.types';
 import { useCurriculaAdmin } from './hooks/useCurriculaAdmin';
 import { CurriculumFormModal } from './components/CurriculumFormModal';
 
@@ -31,7 +31,7 @@ export const CurriculaAdmin: React.FC = () => {
   const [status, setStatus] = useState('all');
   const curricula = list.data ?? [];
   const filtered = curricula.filter(
-    (c) => (status === 'all' || c.isCurrent === (status === 'current')) && includesText(search, c.name, c.code, String(c.year))
+    (c) => (status === 'all' || c.isCurrent === (status === 'current')) && includesText(search, c.name, c.code, String(c.year), CURRICULUM_SHIFT_LABELS[c.shift])
   );
   const pagination = useClientPagination(filtered, 10, `${search}|${status}`);
 
@@ -46,7 +46,8 @@ export const CurriculaAdmin: React.FC = () => {
         </Link>
       ),
     },
-    { key: 'year', header: 'Año', render: (c) => <span className="tabular-nums">{c.year}</span> },
+    { key: 'year', header: 'Año de creación', render: (c) => <span className="tabular-nums">{c.year}</span> },
+    { key: 'shift', header: 'Jornada', render: (c) => CURRICULUM_SHIFT_LABELS[c.shift] ?? '—' },
     {
       key: 'status',
       header: 'Estado',

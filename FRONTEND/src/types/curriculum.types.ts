@@ -20,12 +20,18 @@ export interface Subject {
   isElective?: boolean;
 }
 
+/** Jornada del pensum (mismos valores que los representantes de semestre). */
+export type CurriculumShift = 'day' | 'night';
+export const CURRICULUM_SHIFT_LABELS: Record<CurriculumShift, string> = { day: 'Diurna', night: 'Nocturna' };
+
 /** Versión del plan de estudios. Puede haber varias vigentes a la vez. */
 export interface Curriculum {
   id: string;
   name: string;
   code: string;
+  /** Año de creación. */
   year: number;
+  shift: CurriculumShift;
   description: string;
   isCurrent: boolean;
   subjectsCount: number;
@@ -40,6 +46,7 @@ export interface CurriculumPayload {
   name: string;
   code: string;
   year: number;
+  shift: CurriculumShift;
   description: string;
   isCurrent: boolean;
 }

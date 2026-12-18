@@ -6,7 +6,8 @@ const SUBJECT_CODE = /^[A-Za-z0-9-]{2,20}$/;
 export const curriculumFormSchema = z.object({
   name: z.string().trim().min(3, 'El nombre debe tener al menos 3 caracteres').max(120),
   code: z.string().trim().regex(/^[A-Za-z0-9-]{2,40}$/, 'Usa letras, números o guiones (ej. SIS-2024)'),
-  year: z.coerce.number<number>({ error: 'Indica el año' }).int().min(1950, 'Año inválido').max(2100, 'Año inválido'),
+  year: z.coerce.number<number>({ error: 'Indica el año de creación' }).int().min(1950, 'Año inválido').max(2100, 'Año inválido'),
+  shift: z.enum(['day', 'night'], { error: 'Selecciona la jornada' }),
   description: z.string().trim().max(2000),
   isCurrent: z.boolean(),
 });
