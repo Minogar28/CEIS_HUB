@@ -7,7 +7,8 @@ const subjectCode = z.string().trim().regex(SUBJECT_CODE, 'Código inválido (2 
 const curriculumFields = {
   name: text(3, 120, 'El nombre'),
   code: z.string().trim().regex(/^[A-Za-z0-9-]{2,40}$/, 'Código inválido (letras, números o guiones)'),
-  year: z.coerce.number({ error: 'Indica el año' }).int().min(1950, 'Año inválido').max(2100, 'Año inválido'),
+  year: z.coerce.number({ error: 'Indica el año de creación' }).int().min(1950, 'Año inválido').max(2100, 'Año inválido'),
+  shift: z.enum(['day', 'night'], { error: 'Selecciona la jornada' }).default('day'),
   description: z.string().trim().max(2000).default(''),
   isCurrent: z.boolean().default(true),
 };

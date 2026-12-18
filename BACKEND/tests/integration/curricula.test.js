@@ -209,3 +209,25 @@ describe('pie de página editable', () => {
     expect((await api().get('/api/site/footer')).body).toMatchObject(footer);
   });
 });
+
+describe('pensum: jornada y año de creación', () => {
+  it('guarda la jornada, la deja diurna por defecto y no la cambia al editar otro campo', async () => {
+    const night = await newCurriculum({ shift: 'night', year: 2021 });
+    expect(night).toMatchObject({ shift: 'night', year: 2021 });
+    expect((await newCurriculum()).shift).toBe('day');
+
+    const edited = await api().patch(`/api/curricula/${night.id}`).set(auth(editor.token)).send({ name: `Editado ${unique()}` });
+    expect(edited.status).toBe(200);
+    expect(edited.body.shift).toBe('night');
+
+    const list = await api().get('/api/curricula');
+    expect(list.body.find((c) => c.id === night.id)?.shift ?? list.body.items?.find((c) => c.id === night.id)?.shift).toBe('night');
+  });
+
+  it('rechaza una jornada desconocida', async () => {
+    const res = await api().post('/api/curricula').set(auth(editor.token)).send({
+      name: `Pensum ${unique()}`, code: `P-${unique()}`, year: 2024, shift: 'tarde',
+    });
+    expect(res.status).toBe(422);
+  });
+});

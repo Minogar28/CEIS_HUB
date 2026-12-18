@@ -34,6 +34,7 @@ const toCurriculumDto = (c, areaNames = {}) => {
     name: c.name,
     code: c.code,
     year: c.year,
+    shift: c.shift || 'day',
     description: c.description || '',
     isCurrent: c.isCurrent,
     subjectsCount: subjects ? subjects.length : Number((c.get && c.get('subjectsCount')) || 0),
