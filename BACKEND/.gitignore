@@ -3,7 +3,6 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-package-lock.json
 yarn.lock
 
 # Environment variables
@@ -34,3 +33,7 @@ build/
 
 # Runtime: puerto real usado por el server (lo lee el proxy de Vite)
 .backend-port
+
+# Almacenamiento local de documentos
+storage/
+storage-test/
