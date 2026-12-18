@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import type { Seedbed, SeedbedMember } from '@/types/seedbeds.types';
 import { useSeedbedMembers } from '../hooks/useSeedbedMembers';
 import { SEMESTER_OPTIONS } from '../helpers/apply.schema';
+import { IconButton } from '@/components/ui/IconButton';
 
 export interface SeedbedMembersSectionProps {
   seedbedId: string;
@@ -71,16 +72,9 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
                   {member.role} · Semestre {member.semester} · {member.studentCode}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setPendingRemove(member)}
-                title="Quitar integrante"
-                className="p-2 shrink-0 hover:text-rose-600"
-              >
+              <IconButton label="Quitar integrante" danger className="shrink-0" onClick={() => setPendingRemove(member)}>
                 <Trash2 className="w-4 h-4" />
-              </Button>
+              </IconButton>
             </div>
           ))}
           <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />

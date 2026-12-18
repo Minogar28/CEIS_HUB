@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input } from '@/components/ui/Input';
@@ -98,12 +99,17 @@ const ModuleFormFields: React.FC<ModuleFormProps & { sections: SiteSection[] }> 
               )}
               {canReorder && (
                 <>
-                  <Button type="button" variant="ghost" size="sm" className="p-2" title={`Subir ${spec.label}`} disabled={i === 0} onClick={() => list.move(i, i - 1)}>
+                  <IconButton label={`Subir ${spec.label}`} type="button" disabled={i === 0} onClick={() => list.move(i, i - 1)}>
                     <ArrowUp className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" className="p-2" title={`Bajar ${spec.label}`} disabled={i === list.fields.length - 1} onClick={() => list.move(i, i + 1)}>
+                  </IconButton>
+                  <IconButton
+                    label={`Bajar ${spec.label}`}
+                    type="button"
+                    disabled={i === list.fields.length - 1}
+                    onClick={() => list.move(i, i + 1)}
+                  >
                     <ArrowDown className="h-4 w-4" />
-                  </Button>
+                  </IconButton>
                 </>
               )}
             </div>

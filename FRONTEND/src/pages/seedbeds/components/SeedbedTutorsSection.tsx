@@ -2,9 +2,9 @@ import React from 'react';
 import { Search, UserPlus, X } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
 import type { SeedbedTutor } from '@/types/seedbeds.types';
 import { useTutorSearch } from '../hooks/useTutorSearch';
+import { IconButton } from '@/components/ui/IconButton';
 
 export interface SeedbedTutorsSectionProps {
   tutors: SeedbedTutor[];
@@ -83,16 +83,9 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
               )}
             </div>
             {!readOnly && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => removeTutor(tutor.userId)}
-                title="Quitar tutor"
-                className="p-2 shrink-0 hover:text-rose-600"
-              >
+              <IconButton label="Quitar tutor" danger className="shrink-0" onClick={() => removeTutor(tutor.userId)}>
                 <X className="w-4 h-4" />
-              </Button>
+              </IconButton>
             )}
           </div>
         ))}

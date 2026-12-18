@@ -4,6 +4,7 @@ import { ListTree, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -70,19 +71,19 @@ export const CurriculaAdmin: React.FC = () => {
       render: (c) => (
         <div className="flex items-center justify-end gap-1">
           <Link to={buildPath(ROUTES.adminCurriculumEdit, { id: c.id })}>
-            <Button variant="ghost" size="sm" className="p-2" title="Ver y editar asignaturas">
+            <IconButton label="Ver y editar asignaturas">
               <ListTree className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </Link>
           <Can do={PERMISSIONS.CURRICULA_UPDATE}>
-            <Button variant="ghost" size="sm" className="p-2" title="Editar datos del pensum" onClick={() => setEditing(c)}>
+            <IconButton label="Editar datos del pensum" onClick={() => setEditing(c)}>
               <Pencil className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.CURRICULA_DELETE}>
-            <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" title="Eliminar pensum" onClick={() => setPendingDelete(c)}>
+            <IconButton label="Eliminar pensum" danger onClick={() => setPendingDelete(c)}>
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

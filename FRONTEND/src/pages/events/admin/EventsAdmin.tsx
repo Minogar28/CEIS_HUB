@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -79,30 +80,18 @@ export const EventsAdmin: React.FC = () => {
       className: 'text-right w-px',
       render: (e) => (
         <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setViewingRegistrations(e)}
-            title="Ver inscritos"
-            className="p-2"
-          >
+          <IconButton label="Ver inscritos" onClick={() => setViewingRegistrations(e)}>
             <Users className="w-4 h-4" />
-          </Button>
+          </IconButton>
           <Can do={PERMISSIONS.EVENTS_UPDATE}>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(e)} title="Editar evento" className="p-2">
+            <IconButton label="Editar evento" onClick={() => setEditing(e)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.EVENTS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(e)}
-              title="Eliminar evento"
-              className="p-2 hover:text-rose-600"
-            >
+            <IconButton label="Eliminar evento" danger onClick={() => setPendingDelete(e)}>
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

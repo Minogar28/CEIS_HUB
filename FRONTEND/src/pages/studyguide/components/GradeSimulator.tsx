@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Calculator, GraduationCap, RotateCcw } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/helpers/utils';
 import type { GuideSubject } from '@/types/curriculum.types';
 import {
@@ -18,6 +17,7 @@ import {
   type GradeField,
   type SimulationStatus,
 } from '../helpers/grades';
+import { IconButton } from '@/components/ui/IconButton';
 
 interface GradeSimulatorProps {
   /** Todas las asignaturas del semestre: el resumen las cuenta todas. */
@@ -136,17 +136,15 @@ export const GradeSimulator: React.FC<GradeSimulatorProps> = ({ subjects, visibl
             Meta
             <GradeInput value={target} onChange={changeTarget} label="Nota objetivo" className="w-14" />
           </label>
-          <Button
-            variant="ghost"
-            size="sm"
+          <IconButton
+            label="Borrar las notas del simulador"
+            title="Borrar las notas"
             onClick={reset}
             disabled={Object.keys(grades).length === 0}
-            className="p-2 text-white/80 hover:bg-white/10 hover:text-white"
-            title="Borrar las notas"
+            className="text-white/80 hover:bg-white/10 hover:text-white"
           >
             <RotateCcw className="h-4 w-4" aria-hidden />
-            <span className="sr-only">Borrar las notas del simulador</span>
-          </Button>
+          </IconButton>
         </div>
       </div>
 

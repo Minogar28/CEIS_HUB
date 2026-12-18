@@ -4,6 +4,7 @@ import { ExternalLink, FlaskConical, Pencil, Plus, Trash2, Users } from 'lucide-
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -87,31 +88,19 @@ export const SeedbedsList: React.FC = () => {
       render: (seedbed) => (
         <div className="flex items-center justify-end gap-1">
           <Link to={buildPath(ROUTES.seedbedDetail, { slug: seedbed.slug })} target="_blank">
-            <Button variant="ghost" size="sm" title="Ver ficha pública" className="p-2">
+            <IconButton label="Ver ficha pública">
               <ExternalLink className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Link>
           <CanManageSeedbed seedbed={seedbed}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => goToEdit(seedbed)}
-              title="Editar semillero"
-              className="p-2"
-            >
+            <IconButton label="Editar semillero" onClick={() => goToEdit(seedbed)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </CanManageSeedbed>
           <Can do={PERMISSIONS.SEEDBEDS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(seedbed)}
-              title="Eliminar semillero"
-              className="p-2 hover:text-rose-600"
-            >
+            <IconButton label="Eliminar semillero" danger onClick={() => setPendingDelete(seedbed)}>
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

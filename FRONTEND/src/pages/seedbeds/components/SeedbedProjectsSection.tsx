@@ -5,6 +5,7 @@ import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { Seedbed, SeedbedProject } from '@/types/seedbeds.types';
@@ -75,26 +76,12 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
                   <p className="text-xs text-fg-subtle mt-1">{project.year}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditing(project)}
-                    title="Editar proyecto"
-                    className="p-2"
-                  >
+                  <IconButton label="Editar proyecto" type="button" onClick={() => setEditing(project)}>
                     <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setPendingDelete(project)}
-                    title="Eliminar proyecto"
-                    className="p-2 hover:text-rose-600"
-                  >
+                  </IconButton>
+                  <IconButton label="Eliminar proyecto" danger type="button" onClick={() => setPendingDelete(project)}>
                     <Trash2 className="w-4 h-4" />
-                  </Button>
+                  </IconButton>
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Download, Eye, Globe, Trash2 } from 'lucide-react';
 import { Can } from '@/components/auth/Can';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { cn } from '@/helpers/utils';
 import type { DriveItem } from '@/types/documents.types';
@@ -12,32 +13,26 @@ import type { DocumentsState } from './types';
 export const ItemActions: React.FC<{ item: DriveItem; doc: DocumentsState }> = ({ item, doc }) => (
 <div className="flex items-center gap-1">
     {isPreviewable(item) && (
-      <Button
-        variant="ghost"
-        size="sm"
+      <IconButton
+        label="Previsualizar"
         onClick={(e) => {
           e.stopPropagation();
           doc.setPreview(item);
         }}
-        title="Previsualizar"
-        className="p-2"
       >
         <Eye className="w-4 h-4" />
-      </Button>
+      </IconButton>
     )}
     {item.kind === 'file' && (
-      <Button
-        variant="ghost"
-        size="sm"
+      <IconButton
+        label="Descargar"
         onClick={(e) => {
           e.stopPropagation();
           doc.download(item);
         }}
-        title="Descargar"
-        className="p-2"
       >
         <Download className="w-4 h-4" />
-      </Button>
+      </IconButton>
     )}
     {item.kind === 'file' && (
       <Can do={PERMISSIONS.DOCUMENTS_UPDATE}>
@@ -57,18 +52,16 @@ export const ItemActions: React.FC<{ item: DriveItem; doc: DocumentsState }> = (
       </Can>
     )}
     <Can do={PERMISSIONS.DOCUMENTS_DELETE}>
-      <Button
-        variant="ghost"
-        size="sm"
+      <IconButton
+        label="Eliminar"
+        danger
         onClick={(e) => {
           e.stopPropagation();
           doc.setPendingDelete(item);
         }}
-        title="Eliminar"
-        className="p-2 hover:text-rose-600"
       >
         <Trash2 className="w-4 h-4" />
-      </Button>
+      </IconButton>
     </Can>
   </div>
 

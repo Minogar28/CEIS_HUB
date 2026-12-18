@@ -4,6 +4,7 @@ import { Copy, ExternalLink, Lock, Pencil, Plus, RefreshCw, Send, Trash2, Unlock
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -14,26 +15,6 @@ import type { FormDefinition, FormStatus } from '@/types/forms.types';
 import { useForms } from './hooks/useForms';
 import { FORM_STATUS_FILTER, FORM_STATUS_META } from './helpers/forms';
 import { FormEditorModal } from './components/FormEditorModal';
-
-const IconButton: React.FC<{ label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode; danger?: boolean }> = ({
-  label,
-  onClick,
-  disabled,
-  children,
-  danger,
-}) => (
-  <Button
-    variant="ghost"
-    size="sm"
-    className={danger ? 'p-2 hover:text-rose-600' : 'p-2'}
-    title={label}
-    aria-label={label}
-    disabled={disabled}
-    onClick={onClick}
-  >
-    {children}
-  </Button>
-);
 
 export const FormsPage: React.FC = () => {
   const { list, can, editing, setEditing, deleting, setDeleting, working, save, remove, copyLink, publish, close, reopen, syncResponses } =

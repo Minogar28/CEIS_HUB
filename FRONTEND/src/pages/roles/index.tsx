@@ -3,6 +3,7 @@ import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -81,27 +82,19 @@ export const Roles: React.FC = () => {
       render: (role) => (
         <div className="flex items-center justify-end gap-1">
           <Can do={PERMISSIONS.ROLES_UPDATE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditing(role)}
-              title="Editar rol"
-              className="p-2"
-            >
+            <IconButton label="Editar rol" onClick={() => setEditing(role)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.ROLES_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
+            <IconButton
+              label={role.isSystem ? 'Los roles del sistema no se eliminan' : 'Eliminar rol'}
+              danger
               onClick={() => setPendingDelete(role)}
-              title={role.isSystem ? 'Los roles del sistema no se eliminan' : 'Eliminar rol'}
               disabled={role.isSystem}
-              className="p-2 hover:text-rose-600"
             >
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

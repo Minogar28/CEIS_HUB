@@ -4,6 +4,7 @@ import { Can } from '@/components/auth/Can';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -88,14 +89,14 @@ export const MembersSection: React.FC<{ periodId: string }> = ({ periodId }) => 
       render: (member) => (
         <div className="flex items-center justify-end gap-1">
           <Can do={PERMISSIONS.CEIS_MEMBERS_UPDATE}>
-            <Button variant="ghost" size="sm" onClick={() => m.setEditing(member)} title="Editar integrante" className="p-2">
+            <IconButton label="Editar integrante" onClick={() => m.setEditing(member)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.CEIS_MEMBERS_DELETE}>
-            <Button variant="ghost" size="sm" onClick={() => m.setPendingDelete(member)} title="Eliminar integrante" className="p-2 hover:text-rose-600">
+            <IconButton label="Eliminar integrante" danger onClick={() => m.setPendingDelete(member)}>
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

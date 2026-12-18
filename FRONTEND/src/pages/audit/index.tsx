@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Modal } from '@/components/ui/Modal';
 import { Pagination } from '@/components/ui/Pagination';
@@ -57,9 +57,9 @@ export const Audit: React.FC = () => {
       header: '',
       className: 'text-right w-px',
       render: (e) => (
-        <Button variant="ghost" size="sm" className="p-2" title="Ver detalle" onClick={() => setViewing(e)}>
+        <IconButton label="Ver detalle" onClick={() => setViewing(e)}>
           <Eye className="w-4 h-4" />
-        </Button>
+        </IconButton>
       ),
     },
   ];

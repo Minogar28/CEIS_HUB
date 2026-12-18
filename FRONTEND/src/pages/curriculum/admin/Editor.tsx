@@ -4,6 +4,7 @@ import { FileSpreadsheet, Lightbulb, ListVideo, Pencil, Plus, Trash2 } from 'luc
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -76,22 +77,19 @@ export const CurriculumEditor: React.FC = () => {
         <Can do={PERMISSIONS.CURRICULA_UPDATE}>
           <div className="flex items-center justify-end gap-1">
             {s.id && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2"
-                title="Recursos de estudio"
+              <IconButton
+                label="Recursos de estudio"
                 onClick={() => setResourcesSubject({ id: s.id!, name: s.name, code: s.code, semester: s.semester, credits: s.credits })}
               >
                 <ListVideo className="h-4 w-4" />
-              </Button>
+              </IconButton>
             )}
-            <Button variant="ghost" size="sm" className="p-2" title="Editar asignatura" onClick={() => e.setEditingSubject(s)}>
+            <IconButton label="Editar asignatura" onClick={() => e.setEditingSubject(s)}>
               <Pencil className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" title="Eliminar asignatura" onClick={() => e.setPendingDelete(s)}>
+            </IconButton>
+            <IconButton label="Eliminar asignatura" danger onClick={() => e.setPendingDelete(s)}>
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </div>
         </Can>
       ),

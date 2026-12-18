@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, X } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -76,24 +76,12 @@ export const Applications: React.FC = () => {
       render: (application) =>
         application.status === 'pendiente' ? (
           <div className="flex items-center justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPending({ application, action: 'aprobada' })}
-              title="Aprobar postulación"
-              className="p-2 hover:text-emerald-600"
-            >
+            <IconButton label="Aprobar postulación" className="hover:text-emerald-600" onClick={() => setPending({ application, action: 'aprobada' })}>
               <Check className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPending({ application, action: 'rechazada' })}
-              title="Rechazar postulación"
-              className="p-2 hover:text-rose-600"
-            >
+            </IconButton>
+            <IconButton label="Rechazar postulación" danger onClick={() => setPending({ application, action: 'rechazada' })}>
               <X className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </div>
         ) : (
           <span className="text-xs text-fg-subtle">

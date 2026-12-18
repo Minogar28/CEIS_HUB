@@ -4,6 +4,7 @@ import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Can } from '@/components/auth/Can';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
@@ -88,14 +89,14 @@ export const BoardPeriods: React.FC = () => {
         // La fila entera abre el periodo: estos botones no deben hacerlo
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           <Can do={PERMISSIONS.CEIS_MEMBERS_UPDATE}>
-            <Button variant="ghost" size="sm" className="p-2" title="Editar periodo" onClick={() => p.setEditing(period)}>
+            <IconButton label="Editar periodo" onClick={() => p.setEditing(period)}>
               <Pencil className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.CEIS_MEMBERS_DELETE}>
-            <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" title="Eliminar periodo" onClick={() => p.setPendingDelete(period)}>
+            <IconButton label="Eliminar periodo" danger onClick={() => p.setPendingDelete(period)}>
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </Can>
           <ArrowRight className="ml-1 hidden h-4 w-4 text-fg-subtle sm:block" aria-hidden />
         </div>

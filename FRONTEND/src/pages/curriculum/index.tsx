@@ -1,6 +1,5 @@
 import React, { lazy, Suspense } from 'react';
 import { BookMarked, BookOpen, GraduationCap, ListChecks, RotateCcw, Search } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { CardGridState } from '@/components/ui/CardGridState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TableToolbar } from '@/components/ui/TableToolbar';
@@ -14,6 +13,7 @@ import { useAreas } from './hooks/useAreas';
 import { useCurriculum } from './hooks/useCurriculum';
 import { SemesterSection } from './components/SemesterSection';
 import { SubjectDetailModal } from './components/SubjectDetailModal';
+import { IconButton } from '@/components/ui/IconButton';
 
 // React Flow solo se descarga si se abre la malla
 const CurriculumMap = lazy(() => import('./components/CurriculumMap'));
@@ -87,10 +87,9 @@ export const Curriculum: React.FC = () => {
                   <span className="text-sm text-white/75 tabular-nums"> / {c.programCredits} créditos</span>
                   <span className="block text-xs font-semibold text-ceis-secondary tabular-nums">{c.progressPercentage}% completado</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={c.resetSimulator} className="p-2 text-white/80 hover:bg-white/10 hover:text-white" title="Reiniciar simulador">
+                <IconButton label="Reiniciar simulador" onClick={c.resetSimulator} className="text-white/80 hover:bg-white/10 hover:text-white">
                   <RotateCcw className="h-4 w-4" />
-                  <span className="sr-only">Reiniciar simulador</span>
-                </Button>
+                </IconButton>
               </div>
             </div>
             <div

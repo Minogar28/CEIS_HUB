@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, Plus, Send, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -77,17 +78,14 @@ const QuestionEditor: React.FC<{
                     maxLength={200}
                     onChange={(e) => onChange({ ...q, options: q.options.map((o, j) => (j === i ? e.target.value : o)) })}
                   />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="p-2"
+                  <IconButton
+                    label={`Quitar opción ${i + 1}`}
                     title="Quitar opción"
-                    aria-label={`Quitar opción ${i + 1}`}
                     disabled={q.options.length <= 2}
                     onClick={() => onChange({ ...q, options: q.options.filter((_, j) => j !== i) })}
                   >
                     <X className="h-4 w-4" />
-                  </Button>
+                  </IconButton>
                 </div>
               ))}
               <Button
@@ -132,26 +130,18 @@ const QuestionEditor: React.FC<{
         </div>
 
         <div className="flex gap-1 sm:flex-col">
-          <Button variant="ghost" size="sm" className="p-2" aria-label="Subir pregunta" title="Subir" disabled={index === 0} onClick={() => onMove(-1)}>
+          <IconButton label="Subir pregunta" title="Subir" disabled={index === 0} onClick={() => onMove(-1)}>
             <ArrowUp className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-2"
-            aria-label="Bajar pregunta"
-            title="Bajar"
-            disabled={index === total - 1}
-            onClick={() => onMove(1)}
-          >
+          </IconButton>
+          <IconButton label="Bajar pregunta" title="Bajar" disabled={index === total - 1} onClick={() => onMove(1)}>
             <ArrowDown className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" className="p-2" aria-label="Duplicar pregunta" title="Duplicar" onClick={onDuplicate}>
+          </IconButton>
+          <IconButton label="Duplicar pregunta" title="Duplicar" onClick={onDuplicate}>
             <Copy className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" className="p-2 hover:text-rose-600" aria-label="Eliminar pregunta" title="Eliminar" onClick={onRemove}>
+          </IconButton>
+          <IconButton label="Eliminar pregunta" danger title="Eliminar" onClick={onRemove}>
             <Trash2 className="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
       </div>
     </li>

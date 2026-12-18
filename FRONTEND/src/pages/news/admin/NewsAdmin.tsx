@@ -3,6 +3,7 @@ import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -69,20 +70,14 @@ export const NewsAdmin: React.FC = () => {
       render: (n) => (
         <div className="flex items-center justify-end gap-1">
           <Can do={PERMISSIONS.NEWS_UPDATE}>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(n)} title="Editar noticia" className="p-2">
+            <IconButton label="Editar noticia" onClick={() => setEditing(n)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.NEWS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(n)}
-              title="Eliminar noticia"
-              className="p-2 hover:text-rose-600"
-            >
+            <IconButton label="Eliminar noticia" danger onClick={() => setPendingDelete(n)}>
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

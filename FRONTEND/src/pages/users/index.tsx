@@ -4,6 +4,7 @@ import { PageHeader } from '@/layouts/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -103,31 +104,23 @@ export const Users: React.FC = () => {
       render: (user) => (
         <div className="flex items-center justify-end gap-1">
           <Can any={[PERMISSIONS.USERS_UPDATE, PERMISSIONS.USERS_ASSIGN_ROLES]}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditing(user)}
-              title="Editar usuario"
-              className="p-2"
-            >
+            <IconButton label="Editar usuario" onClick={() => setEditing(user)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.USERS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(user)}
-              title={
+            <IconButton
+              label={
                 user.isSuperadmin
                   ? 'La cuenta de superadministrador no se elimina'
                   : 'Eliminar cuenta'
               }
+              danger
+              onClick={() => setPendingDelete(user)}
               disabled={user.isSuperadmin}
-              className="p-2 hover:text-rose-600"
             >
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),

@@ -3,6 +3,7 @@ import { Controller, useFieldArray, type Control, type FieldErrors, type UseForm
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { ImageUploadField } from '@/components/media/ImageUploadField';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
@@ -41,15 +42,20 @@ export const SectionItems: React.FC<SectionItemsProps> = ({ index, idPrefix, spe
               <div className="mr-1 flex-1">
                 <Input id={id('title')} label={`Título del ${label}`} error={error?.title?.message} {...register(`${path}.title`)} />
               </div>
-              <Button type="button" variant="ghost" size="sm" className="p-2" title={`Subir ${label}`} disabled={j === 0} onClick={() => items.move(j, j - 1)}>
+              <IconButton label={`Subir ${label}`} type="button" disabled={j === 0} onClick={() => items.move(j, j - 1)}>
                 <ArrowUp className="h-4 w-4" />
-              </Button>
-              <Button type="button" variant="ghost" size="sm" className="p-2" title={`Bajar ${label}`} disabled={j === items.fields.length - 1} onClick={() => items.move(j, j + 1)}>
+              </IconButton>
+              <IconButton
+                label={`Bajar ${label}`}
+                type="button"
+                disabled={j === items.fields.length - 1}
+                onClick={() => items.move(j, j + 1)}
+              >
                 <ArrowDown className="h-4 w-4" />
-              </Button>
-              <Button type="button" variant="ghost" size="sm" className="p-2 hover:text-rose-600" title={`Quitar ${label}`} onClick={() => items.remove(j)}>
+              </IconButton>
+              <IconButton label={`Quitar ${label}`} danger type="button" onClick={() => items.remove(j)}>
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

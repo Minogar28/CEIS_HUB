@@ -2,7 +2,7 @@ import React from 'react';
 import { Archive } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
@@ -61,15 +61,9 @@ export const ContactInbox: React.FC = () => {
       className: 'text-right w-px',
       render: (m) =>
         canManage && m.status !== 'archivado' ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            title="Archivar"
-            className="p-2"
-            onClick={() => setStatus(m, 'archivado')}
-          >
+          <IconButton label="Archivar" onClick={() => setStatus(m, 'archivado')}>
             <Archive className="w-4 h-4" />
-          </Button>
+          </IconButton>
         ) : null,
     },
   ];
