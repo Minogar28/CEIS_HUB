@@ -1,23 +1,25 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import type { LoginCredentials, RegisterData, User } from '@/types/auth.types';
 import {
   fetchCurrentUser,
-  getStoredToken,
   getStoredUser,
   loginUser,
   logoutUser,
   registerUser,
 } from '@/services/auth.service';
+import { SESSION_EXPIRED_EVENT } from '@/services/session';
 
 export interface AuthContextType {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
   /** true durante la revalidación inicial de la sesión y durante login/registro. */
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
+  /** Sustituye los datos de la cuenta tras editar el perfil. */
+  updateUser: (user: User) => void;
   /** Un superadministrador aprueba cualquier permiso. */
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
@@ -29,14 +31,13 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Se parte del usuario cacheado para no parpadear, pero se revalida abajo.
   const [user, setUser] = useState<User | null>(() => getStoredUser());
-  const [token, setToken] = useState<string | null>(() => getStoredToken());
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
+  const [isLoading, setIsLoading] = useState<boolean>(() => getStoredUser() !== null);
 
-  // Revalidar la sesión al arrancar: el token puede haber expirado y los permisos
-  // guardados pueden estar desactualizados respecto a los roles del servidor.
+  // Revalidar la sesión al arrancar: puede haber vencido y los permisos guardados
+  // pueden estar desactualizados respecto a los roles del servidor.
   useEffect(() => {
-    // isLoading ya arranca en false cuando no hay token guardado
-    if (!getStoredToken()) return;
+    // isLoading ya arranca en false cuando no hay un usuario guardado
+    if (!getStoredUser()) return;
 
     let cancelled = false;
     fetchCurrentUser()
@@ -44,10 +45,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!cancelled) setUser(fresh);
       })
       .catch(() => {
-        if (cancelled) return;
-        logoutUser();
-        setUser(null);
-        setToken(null);
+        // Sesión vencida: lo avisa SESSION_EXPIRED_EVENT. Sin conexión se conserva el
+        // usuario cacheado; el servidor sigue autorizando cada petición.
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -59,12 +58,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Solo en el montaje: las renovaciones posteriores pasan por login/logout.
   }, []);
 
+  // ProtectedRoute lleva al login en cuanto `user` queda en null
+  useEffect(() => {
+    if (!user) return;
+    const onExpired = () => {
+      setUser(null);
+      toast.info('Tu sesión terminó. Inicia sesión de nuevo.', { id: 'session-expired' });
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, [user]);
+
   const login = useCallback(async (credentials: LoginCredentials) => {
     setIsLoading(true);
     try {
-      const response = await loginUser(credentials);
-      setToken(response.token);
-      setUser(response.user);
+      setUser(await loginUser(credentials));
     } finally {
       setIsLoading(false);
     }
@@ -73,18 +81,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = useCallback(async (data: RegisterData) => {
     setIsLoading(true);
     try {
-      const response = await registerUser(data);
-      setToken(response.token);
-      setUser(response.user);
+      setUser(await registerUser(data));
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   const logout = useCallback(() => {
-    logoutUser();
     setUser(null);
-    setToken(null);
+    logoutUser().catch(() => toast.error('No se pudo cerrar la sesión en el servidor. Revisa tu conexión e inténtalo de nuevo.'));
   }, []);
 
   const hasPermission = useCallback(
@@ -115,17 +120,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = useMemo<AuthContextType>(
     () => ({
       user,
-      token,
-      isAuthenticated: !!token && !!user,
+      isAuthenticated: user !== null,
       isLoading,
       login,
       register,
       logout,
+      updateUser: setUser,
       hasPermission,
       hasAnyPermission,
       hasRole,
     }),
-    [user, token, isLoading, login, register, logout, hasPermission, hasAnyPermission, hasRole]
+    [user, isLoading, login, register, logout, hasPermission, hasAnyPermission, hasRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

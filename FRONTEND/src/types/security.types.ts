@@ -32,6 +32,7 @@ export interface UserAccount {
   /** Nombre completo derivado por el backend (firstName + lastName). */
   name: string;
   email: string;
+  avatarUrl?: string;
   studentCode?: string;
   semester?: number;
   status: UserStatus;

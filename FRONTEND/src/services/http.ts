@@ -1,9 +1,7 @@
 import { API_URL } from '@/config/api';
 import { ApiError, apiErrorFromResponse, toApiError } from '@/helpers/apiError';
 import type { ApiErrorBody } from '@/types/api.types';
-
-export const TOKEN_STORAGE_KEY = 'ceis_token';
-export const USER_STORAGE_KEY = 'ceis_user';
+import { isCredentialRoute, renewSession } from './session';
 
 const DEFAULT_TIMEOUT = 15000;
 const UPLOAD_TIMEOUT = 120000;
@@ -28,20 +26,6 @@ const buildUrl = (url: string, params?: RequestConfig['params']): string => {
   return qs ? `${full}?${qs}` : full;
 };
 
-const authHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
-
-/** Equivalente al interceptor 401: limpia sesión y devuelve al login. */
-const handleUnauthorized = (): void => {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
-  localStorage.removeItem(USER_STORAGE_KEY);
-  if (window.location.pathname !== '/login') {
-    window.location.href = '/login';
-  }
-};
-
 const send = async (config: RequestConfig): Promise<Response> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.timeout ?? DEFAULT_TIMEOUT);
@@ -51,15 +35,25 @@ const send = async (config: RequestConfig): Promise<Response> => {
       method: config.method ?? 'GET',
       headers: {
         ...(config.data !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...authHeaders(),
         ...config.headers,
       },
+      credentials: 'include', // la sesión viaja en cookies HttpOnly
       body: config.data !== undefined ? JSON.stringify(config.data) : undefined,
       signal: controller.signal,
     });
   } finally {
     clearTimeout(timer);
   }
+};
+
+/**
+ * Con 401 renueva la sesión y repite la petición una vez. Si la sesión ya venció
+ * también se repite: las rutas públicas responden a un visitante sin cookies.
+ */
+const sendWithRenewal = async (config: RequestConfig): Promise<Response> => {
+  const response = await send(config);
+  if (response.status !== 401 || isCredentialRoute(config.url)) return response;
+  return (await renewSession()) === 'unavailable' ? response : send(config);
 };
 
 const parseErrorBody = async (response: Response): Promise<ApiErrorBody | undefined> =>
@@ -72,12 +66,8 @@ const parseErrorBody = async (response: Response): Promise<ApiErrorBody | undefi
  */
 export async function request<T>(config: RequestConfig): Promise<T> {
   try {
-    const response = await send(config);
+    const response = await sendWithRenewal(config);
 
-    if (response.status === 401) {
-      handleUnauthorized();
-      throw apiErrorFromResponse(401, await parseErrorBody(response));
-    }
     if (!response.ok) {
       throw apiErrorFromResponse(response.status, await parseErrorBody(response));
     }
@@ -92,12 +82,8 @@ export async function request<T>(config: RequestConfig): Promise<T> {
 /** Descarga binaria autenticada (Drive proxy, reportes, etc.). */
 export async function requestBlob(config: Omit<RequestConfig, 'data'>): Promise<Blob> {
   try {
-    const response = await send(config);
+    const response = await sendWithRenewal(config);
 
-    if (response.status === 401) {
-      handleUnauthorized();
-      throw apiErrorFromResponse(401);
-    }
     if (!response.ok) {
       throw apiErrorFromResponse(response.status, await parseErrorBody(response));
     }
@@ -108,22 +94,24 @@ export async function requestBlob(config: Omit<RequestConfig, 'data'>): Promise<
   }
 }
 
-/**
- * Subida multipart con progreso. fetch no expone progreso de subida, por eso
- * esta única operación usa XMLHttpRequest — no requiere dependencias.
- */
-export function upload<T>(
-  url: string,
-  form: FormData,
-  onProgress?: (percent: number) => void
-): Promise<T> {
+/** Subida multipart con progreso; como `request`, renueva la sesión si hace falta. */
+export async function upload<T>(url: string, form: FormData, onProgress?: (percent: number) => void): Promise<T> {
+  try {
+    return await sendForm<T>(url, form, onProgress);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401 || (await renewSession()) !== 'renewed') throw error;
+    return sendForm<T>(url, form, onProgress);
+  }
+}
+
+/** fetch no expone el progreso de subida: es la única operación con XMLHttpRequest. */
+function sendForm<T>(url: string, form: FormData, onProgress?: (percent: number) => void): Promise<T> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', buildUrl(url));
     xhr.timeout = UPLOAD_TIMEOUT;
 
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.withCredentials = true;
 
     xhr.upload.onprogress = (event) => {
       if (onProgress && event.total) {
@@ -142,7 +130,6 @@ export function upload<T>(
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(body as T);
       } else {
-        if (xhr.status === 401) handleUnauthorized();
         reject(apiErrorFromResponse(xhr.status, body));
       }
     };

@@ -26,8 +26,10 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
     await page.goto('/registro');
     await page.fill('#nombres', 'Bot');
     await page.fill('#apellidos', 'Automatizado');
+    await page.click('button[type="submit"]');
     await page.fill('#correo-institucional', 'bot@unicartagena.edu.co');
     await page.fill('#codigo-estudiantil', '0222019999');
+    await page.click('button[type="submit"]');
     await page.fill('#contrasena', 'Secreta123');
     await page.fill('#confirmar-contrasena', 'Secreta123');
     await fillHoneypot(page);
@@ -73,6 +75,23 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
 });
 
 test.describe('Validación de formularios (Zod + correo institucional)', () => {
+  test('Registro por pasos: no avanza con datos inválidos y conserva lo escrito al volver', async ({ page }) => {
+    await page.goto('/registro');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText(/Ingresa tus nombres/i)).toBeVisible();
+
+    await page.fill('#nombres', 'Ana María');
+    await page.fill('#apellidos', 'Rodríguez');
+    await page.keyboard.press('Enter');
+    await page.fill('#correo-institucional', 'ana@gmail.com');
+    await page.fill('#codigo-estudiantil', '0222010045');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.locator('#contrasena')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Atrás' }).click();
+    await expect(page.locator('#nombres')).toHaveValue('Ana María');
+  });
+
   test('Contacto exige correo institucional y muestra error por campo', async ({ page }) => {
     await page.goto('/ceis');
     const emailField = page.locator('input[placeholder*="Correo Institucional"]');
@@ -80,7 +99,7 @@ test.describe('Validación de formularios (Zod + correo institucional)', () => {
     await page.locator('input[placeholder="Tu Nombre Completo"]').fill('Ana');
     await page.locator('input[placeholder*="Asunto"]').fill('Consulta de prueba');
     await page.locator('textarea').fill('Mensaje de prueba con más de diez caracteres.');
-    await page.click('button:has-text("Enviar Mensaje")');
+    await page.getByRole('button', { name: 'Enviar mensaje' }).click();
     await expect(page.getByText(/correo institucional/i)).toBeVisible();
   });
 
@@ -115,7 +134,7 @@ test.describe('Envíos reales contra el backend', () => {
     await page.locator('input[placeholder*="Correo Institucional"]').fill('ana.e2e@unicartagena.edu.co');
     await page.locator('input[placeholder*="Asunto"]').fill('Consulta E2E');
     await page.locator('textarea').fill('Mensaje real enviado desde la prueba de punta a punta.');
-    await page.click('button:has-text("Enviar Mensaje")');
+    await page.getByRole('button', { name: 'Enviar mensaje' }).click();
     await expect(page.getByText(/Mensaje enviado al Consejo Estudiantil/i)).toBeVisible();
   });
 });
