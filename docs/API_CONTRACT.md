@@ -69,6 +69,7 @@ Base: `/api`. 🔒 = requiere sesión (cookie `ceis_access`; también se acepta 
 | Junta Directiva | `ceis_members.read` `ceis_members.create` `ceis_members.update` `ceis_members.delete` |
 | Configuración y contenido del sitio | `settings.read` `settings.update` |
 | Pensum | `curricula.create` `curricula.update` `curricula.delete` (la lectura es pública) |
+| Guía de estudio | `study_guides.update` (la lectura es pública). Por defecto lo tienen Superadministrador y Administrador CEIS |
 | Analítica | `analytics.read` |
 | Auditoría | `audit.read` |
 
@@ -291,6 +292,10 @@ Máximo **4 por semestre y periodo**, sumando las dos jornadas: el quinto respon
 | POST/PATCH/DELETE 🔒 | `/curricula/:id/subjects[/:subjectId]` → el pensum completo | `curricula.update` |
 | GET 🔒 | `/curricula/template` · `/curricula/:id/export` (Excel) | `curricula.create` o `curricula.update` |
 | POST 🔒 | `/curricula/:id/import` multipart `file`, `mode=merge|replace` → `{ created, updated, deleted, curriculum }` | `curricula.update` |
+| GET | `/study-guides/:idOrCode?semester=` → `{ tips, subjects: [{ id, code, name, semester, credits, resources }] }` | público |
+| POST/PATCH/DELETE 🔒 | `/study-guides/subjects/:subjectId/resources` · `/study-guides/resources/:resourceId` `{ type, title, url, description, order }` | `study_guides.update` |
+| POST/PATCH/DELETE 🔒 | `/study-guides/:curriculumId/semester-tips` · `/study-guides/semester-tips/:tipId` `{ semester, type, title, url, description, order }` | `study_guides.update` |
+| PUT/DELETE 🔒 | `/site/modules/studyguide` (encabezado de la página) | `settings.update` o `study_guides.update` |
 
 Puede haber varios vigentes a la vez. La importación es todo o nada y devuelve los errores por fila (máx. 500).
 **`Subject`**: `{ id, code, name, semester, credits, area, areaLabel, prerequisites, unlocks, description, syllabusSummary, isElective }`.

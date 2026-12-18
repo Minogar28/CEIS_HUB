@@ -31,7 +31,8 @@ a correr en producción.
 | `db:create` · `db:migrate` · `db:rollback` · `db:seed` · `db:status` · `db:setup` | Migraciones y seeders con umzug (tablas `public.migraciones` y `public.seeders`) |
 | `db:seed:demo` | Datos de demostración (`scripts/demo-data.json`) |
 | `e2e:server` | Backend para Playwright: BD `<DB_NAME>_E2E` limpia + demo, puerto 8191 |
-| `swagger` | Regenera `swagger-output.json` |
+| `swagger` | Regenera `swagger-output.json` con todas las rutas de Express |
+| `swagger:examples` | Corre las pruebas de integración, guarda una respuesta real por ruta y código en `swagger-examples.json` y regenera Swagger |
 
 ## Arquitectura
 
@@ -53,6 +54,12 @@ Routes → Middlewares → Controllers → Services → Repositories → Models
 | `Mappers/` | Model → DTO del contrato (nunca exponen `passwordHash`) |
 | `Shared/` | `AppError`, paginación, permisos, auditoría, archivos, logger |
 | `Integrations/` | Correo (nodemailer; sin SMTP queda en modo simulado), almacenamiento (`local` o `drive`), lectura de Excel del pensum y `google/` (OAuth, Drive, Docs y Forms) |
+
+Los módulos se montan en `Routes/index.js`: `/auth`, `/users`, `/roles`, `/ceis` (junta directiva y
+representantes), `/seedbeds`, `/documents`, `/news`, `/events`, `/contact`, `/files`, `/curricula`
+(pensum), `/study-guides` (guía de estudio: módulo propio con el permiso `study_guides.update`),
+`/site` (contenido de las páginas, pie y recuerdos), `/catalogs`, `/reactions`, `/integrations`
+(Google), `/forms`, `/dashboard`, `/analytics` y `/audit`.
 
 ### Convención de nombres
 
@@ -116,7 +123,18 @@ Necesita PostgreSQL con las credenciales de `.env`.
 
 Docker Compose, copias de seguridad y rotación de secretos: [`docs/DESPLIEGUE.md`](DESPLIEGUE.md).
 
-## Limitación conocida
+## Swagger
 
-swagger-autogen no resuelve handlers anidados (`controller.members.add`), así que algunos endpoints
-protegidos de semilleros aparecen sin candado en Swagger. La protección real está en `Routes/`.
+`swagger.js` corre swagger-autogen (tags y resúmenes de las anotaciones `#swagger` de cada controller) y luego
+completa cada operación leyendo las rutas de Express tal como se ejecutan (`scripts/openapi-routes.js`):
+
+- **Ninguna ruta queda fuera:** las que el autogenerador no ve (handlers anidados como `controller.members.add`) se
+  añaden desde Express, y lo documentado que no existe se quita.
+- **Parámetros, query y cuerpo** salen de los esquemas zod de `validate(...)` (`middleware.schemas`).
+- **Candado y permisos** salen de `verifyJWT`/`optionalAuth` y de `requirePermission`/`requireAnyPermission`
+  (`middleware.permissions`); también se documentan archivos (`singleFile`), límites (429) y el honeypot.
+- **Respuestas:** códigos de éxito con un ejemplo real (`swagger-examples.json`, sin JWT ni contraseñas) y todos los
+  errores posibles con el esquema `Error` del errorHandler.
+
+Al añadir una ruta, pon `#swagger.tags` y `#swagger.summary` en su controller; `npm run swagger` avisa si falta.
+Tras cambiar respuestas, `npm run swagger:examples` actualiza los ejemplos.
