@@ -1,111 +1,58 @@
 import React from 'react';
-import { Monitor, Palette, PanelBottom, Plug } from 'lucide-react';
+import { Cloud, Images, LayoutTemplate, PanelBottom } from 'lucide-react';
 import { Can } from '@/components/auth/Can';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { PageHeader } from '@/layouts/PageHeader';
-import { Badge } from '@/components/ui/Badge';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { useSettings } from './hooks/useSettings';
-import { apiDisplayUrl } from './helpers/settings';
 import { Section } from './components/Section';
+import { ModuleEditor } from './components/ModuleEditor';
 import { FooterEditor } from './components/FooterEditor';
+import { GoogleIntegration } from './components/GoogleIntegration';
+import { MemoriesEditor } from './components/MemoriesEditor';
 
-export const Settings: React.FC = () => {
-  const { theme, resolvedTheme, health, isCheckingHealth } = useSettings();
-  const apiStatus = isCheckingHealth
-    ? { variant: 'secondary' as const, label: 'Comprobando…' }
-    : health
-      ? { variant: 'success' as const, label: 'Activa' }
-      : { variant: 'danger' as const, label: 'Sin conexión' };
-  const driveStatus = !health
-    ? { variant: 'secondary' as const, label: 'Desconocido' }
-    : health.storage === 'drive'
-      ? { variant: 'success' as const, label: 'Conectado' }
-      : { variant: 'warning' as const, label: 'Almacenamiento local' };
+export const Settings: React.FC = () => (
+  <>
+    <PageHeader title="Configuración" description="Cuenta de Google, contenido de las páginas públicas, recuerdos y pie de página." />
 
-  return (
-    <>
-      <PageHeader
-        title="Configuración"
-        description="Preferencias de la plataforma y estado de las integraciones."
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+    <Can
+      do={PERMISSIONS.SETTINGS_UPDATE}
+      fallback={
+        <p className="rounded-xl bg-surface-2 p-4 text-sm text-fg-muted">
+          Solo quien puede editar la configuración ve estas opciones.
+        </p>
+      }
+    >
+      <div className="space-y-4">
         <Section
-          icon={<Palette className="w-5 h-5" />}
-          title="Apariencia"
-          description="El tema se guarda en este navegador y se aplica a todo el sitio."
+          icon={<Cloud className="h-5 w-5" />}
+          title="Google Drive, Docs y Forms"
+          description="La cuenta donde se crean los documentos y se publican los formularios, y sus carpetas."
         >
-          <ThemeToggle variant="group" />
-          <p className="text-xs text-fg-muted mt-3">
-            Preferencia actual: <strong className="text-fg">{theme}</strong>
-            {theme === 'system' && (
-              <>
-                {' '}
-                · el sistema está en modo{' '}
-                <strong className="text-fg">{resolvedTheme === 'dark' ? 'oscuro' : 'claro'}</strong>
-              </>
-            )}
-          </p>
+          <GoogleIntegration />
         </Section>
-
         <Section
-          icon={<Plug className="w-5 h-5" />}
-          title="Integraciones"
-          description="Servicios externos que consume la plataforma a través del backend."
+          icon={<LayoutTemplate className="h-5 w-5" />}
+          title="Contenido de las páginas"
+          description="Textos, imágenes, orden y visibilidad de las secciones de cada página pública: pilares, direcciones, comités…"
         >
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-2">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-fg">Google Drive</p>
-                <p className="text-xs text-fg-muted">
-                  Cuenta de servicio sobre la carpeta compartida del consejo
-                </p>
-              </div>
-              <Badge variant={driveStatus.variant}>{driveStatus.label}</Badge>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-2">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-fg">API CEIS HUB</p>
-                <p className="text-xs text-fg-muted font-mono truncate">{apiDisplayUrl}</p>
-              </div>
-              <Badge variant={apiStatus.variant}>{apiStatus.label}</Badge>
-            </div>
-          </div>
+          <ModuleEditor />
         </Section>
-
-
         <Section
-          icon={<Monitor className="w-5 h-5" />}
-          title="Entorno"
-          description="Información técnica útil al reportar incidencias."
+          icon={<Images className="h-5 w-5" />}
+          title="Recuerdos"
+          description="Fotos de eventos pasados y del trabajo con los estudiantes, con un pie opcional. Se ven en el inicio."
         >
-          <dl className="text-xs space-y-2">
-            <div className="flex justify-between gap-3">
-              <dt className="text-fg-muted">Modo de compilación</dt>
-              <dd className="font-mono text-fg">{import.meta.env.MODE}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-fg-muted">Tema aplicado</dt>
-              <dd className="font-mono text-fg">{resolvedTheme}</dd>
-            </div>
-          </dl>
+          <MemoriesEditor />
         </Section>
-        <Can do={PERMISSIONS.SETTINGS_UPDATE}>
-          <div className="lg:col-span-2">
-            <Section
-              icon={<PanelBottom className="w-5 h-5" />}
-              title="Pie de página del sitio"
-              description="Texto, dirección y enlaces que aparecen al final de todas las páginas públicas."
-            >
-              <FooterEditor />
-            </Section>
-          </div>
-        </Can>
+        <Section
+          icon={<PanelBottom className="h-5 w-5" />}
+          title="Pie de página del sitio"
+          description="Texto, dirección y enlaces que aparecen al final de todas las páginas públicas."
+        >
+          <FooterEditor />
+        </Section>
       </div>
-    </>
-  );
-};
+    </Can>
+  </>
+);
 
 export default Settings;

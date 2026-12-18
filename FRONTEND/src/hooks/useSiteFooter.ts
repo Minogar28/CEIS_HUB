@@ -1,35 +1,14 @@
-import { useSyncExternalStore } from 'react';
-import { DEFAULT_FOOTER } from '@/data/siteDefaults';
 import { getFooter } from '@/services/site.service';
-import type { SiteFooter } from '@/types/site.types';
+import { createSharedResource } from './createSharedResource';
 
 /*
- * Un único pedido por pestaña: el pie de página se pinta en todas las páginas
- * públicas y no cambia al navegar. Al guardarlo en Configuración se publica
- * aquí con setSiteFooter y el pie se actualiza sin recargar.
+ * Pie de página tal como está en la BD: un pedido por pestaña. Vale `null` mientras llega.
+ * Al guardarlo en Configuración se publica con setSiteFooter y el pie cambia sin recargar.
  */
-let current: SiteFooter = DEFAULT_FOOTER;
-let requested = false;
-const listeners = new Set<() => void>();
+const footer = createSharedResource(getFooter);
 
-export function setSiteFooter(next: SiteFooter): void {
-  current = next;
-  listeners.forEach((l) => l());
-}
+export const setSiteFooter = footer.set;
+export const useSiteFooter = footer.use;
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  if (!requested) {
-    requested = true;
-    getFooter()
-      .then(setSiteFooter)
-      .catch(() => {
-        /* Se queda el contenido de fábrica */
-      });
-  }
-  return () => listeners.delete(listener);
-}
-
-export function useSiteFooter(): SiteFooter {
-  return useSyncExternalStore(subscribe, () => current);
-}
+/** `{year}` en el texto de derechos se cambia por el año en curso. */
+export const renderCopyright = (text: string) => text.replaceAll('{year}', String(new Date().getFullYear()));

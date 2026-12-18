@@ -1,19 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Newspaper, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Newspaper, Pause, Play } from 'lucide-react';
+import { LOGO_LARGE_URL } from '@/config/brand';
 import { mediaUrl } from '@/helpers/media';
-import { cn, formatDate } from '@/helpers/utils';
+import { cn } from '@/helpers/utils';
 import { useCarousel } from '@/hooks/useCarousel';
-import type { NewsArticle } from '@/types/news.types';
+import type { SectionIcon } from '@/types/site.types';
+import { ContentIcon } from './ContentIcon';
 import { Button } from './Button';
 
 export interface HeroSlideCta {
   label: string;
-  /** Ruta interna de react-router. Si se define, el CTA navega con <Link>. */
+  /** Ruta interna (navega con <Link>) o enlace externo https://… (abre otra pestaña). */
   to?: string;
   /** Acción local (p. ej. abrir un modal). Ignorado si se define `to`. */
   onClick?: () => void;
-  icon?: React.ReactNode;
+  /** Ícono del botón por nombre: los hooks entregan datos y aquí se decide qué pintar. */
+  icon?: SectionIcon | 'arrow';
   variant?: 'solid' | 'outline';
 }
 
@@ -32,9 +35,26 @@ export interface HeroSlide {
   imageUrl?: string;
   description: string;
   ctas: HeroSlideCta[];
-  /** Icono decorativo grande, se muestra atenuado a la derecha en pantallas grandes. */
-  decorIcon?: React.ReactNode;
+  /** Decoración grande a la derecha en pantallas grandes: la insignia del CEIS o un periódico. */
+  decor?: 'logo' | 'news';
 }
+
+const CtaIcon: React.FC<{ name: NonNullable<HeroSlideCta['icon']> }> = ({ name }) =>
+  name === 'arrow' ? <ArrowRight className="h-4 w-4" /> : <ContentIcon name={name} className="h-4 w-4" />;
+
+const SlideDecor: React.FC<{ kind: NonNullable<HeroSlide['decor']> }> = ({ kind }) =>
+  kind === 'logo' ? (
+    // La insignia ya es circular y trae su fondo: solo un aro sutil y sombra
+    <img
+      src={LOGO_LARGE_URL}
+      alt=""
+      width={288}
+      height={288}
+      className="h-56 w-56 rounded-full object-cover ring-1 ring-white/25 shadow-[0_12px_40px_-8px_rgba(0,0,0,0.55)]"
+    />
+  ) : (
+    <Newspaper className="h-56 w-56 stroke-[0.5] opacity-15" />
+  );
 
 export interface HeroCarouselProps {
   slides: HeroSlide[];
@@ -45,7 +65,7 @@ export interface HeroCarouselProps {
 }
 
 const ctaButtonClassName: Record<NonNullable<HeroSlideCta['variant']>, string> = {
-  solid: 'bg-white text-ceis-dark hover:bg-slate-100 shadow-xl font-bold',
+  solid: 'bg-none bg-white text-ceis-dark hover:bg-slate-100 shadow-none font-semibold',
   outline: 'border-white/40 text-white hover:bg-white/10 font-semibold',
 };
 
@@ -86,13 +106,11 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       onBlur={hasControls ? resume : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'relative rounded-2xl bg-gradient-to-br from-ceis-dark via-ceis-primary to-udec-blue text-white overflow-hidden shadow-[0_24px_60px_-28px_rgb(15_76_129/0.6)]',
+        'relative rounded-2xl bg-ceis-dark text-white overflow-hidden',
         className
       )}
     >
-      {/* Luz de marca; con foto, la portada de la diapositiva activa ocupa el fondo */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-72 h-72 bg-ceis-secondary/20 rounded-full blur-2xl pointer-events-none" />
+      {/* Con foto, la portada de la diapositiva activa ocupa el fondo */}
       {slides.map((slide, index) =>
         slide.imageUrl ? (
           <div
@@ -109,9 +127,9 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         ) : null
       )}
 
-      {/* Controles superiores: contador + play/pausa + flechas */}
+      {/* Controles (al pie en el celular): contador + play/pausa + flechas */}
       {hasControls && (
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-20 flex items-center gap-2">
+        <div className="absolute bottom-5 left-8 sm:bottom-auto sm:left-auto sm:top-8 sm:right-8 z-20 flex items-center gap-2">
           <span className="text-xs font-semibold tabular-nums text-white/80 mr-1">
             {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
@@ -143,7 +161,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       )}
 
       {/* Diapositivas apiladas (todas ocupan la misma celda de grid) */}
-      <div className="grid p-8 sm:p-14" aria-live={isPlaying ? 'off' : 'polite'}>
+      <div className="grid p-8 pb-20 sm:p-14" aria-live={isPlaying ? 'off' : 'polite'}>
         {slides.map((slide, index) => {
           const isActive = index === activeIndex;
           return (
@@ -155,7 +173,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
               aria-hidden={!isActive}
               inert={!isActive}
               className={cn(
-                'col-start-1 row-start-1 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none',
+                'col-start-1 row-start-1 self-center transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none',
                 isActive
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-2 pointer-events-none'
@@ -165,7 +183,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 {(slide.badge || slide.meta) && (
                   <div className="flex flex-wrap items-center gap-2.5">
                     {slide.badge && (
-                      <span className="glass px-2.5 py-0.5 rounded-lg !bg-white/15 !border-white/25 text-xs font-semibold text-white">
+                      <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
                         {slide.badge}
                       </span>
                     )}
@@ -173,7 +191,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   </div>
                 )}
 
-                <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.1] text-balance">
                   {slide.title}
                   {slide.titleHighlight && (
                     <>
@@ -194,13 +212,23 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   <div className="flex flex-wrap items-center gap-3.5 pt-2">
                     {slide.ctas.map((cta) => {
                       const variant = cta.variant ?? 'solid';
+                      const icon = cta.icon && <CtaIcon name={cta.icon} />;
                       const buttonProps = {
                         size: 'lg' as const,
                         className: ctaButtonClassName[variant],
-                        leftIcon: variant === 'outline' ? cta.icon : undefined,
-                        rightIcon: variant === 'solid' ? cta.icon : undefined,
+                        leftIcon: variant === 'outline' ? icon : undefined,
+                        rightIcon: variant === 'solid' ? icon : undefined,
                         ...(variant === 'outline' ? { variant: 'outline' as const } : {}),
                       };
+                      if (cta.to && /^(https?:\/\/|mailto:)/.test(cta.to)) {
+                        return (
+                          <a key={cta.label} href={cta.to} target="_blank" rel="noreferrer" tabIndex={isActive ? undefined : -1}>
+                            <Button {...buttonProps} tabIndex={-1}>
+                              {cta.label}
+                            </Button>
+                          </a>
+                        );
+                      }
                       return cta.to ? (
                         <Link key={cta.label} to={cta.to} tabIndex={isActive ? undefined : -1}>
                           <Button {...buttonProps}>{cta.label}</Button>
@@ -220,12 +248,12 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 )}
               </div>
 
-              {slide.decorIcon && (
+              {slide.decor && (
                 <div
                   aria-hidden="true"
-                  className="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none"
+                  className="hidden lg:flex absolute right-14 top-1/2 -translate-y-1/2 pointer-events-none"
                 >
-                  {slide.decorIcon}
+                  <SlideDecor kind={slide.decor} />
                 </div>
               )}
             </div>
@@ -235,7 +263,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 
       {/* Dots de paginación */}
       {hasControls && (
-        <div className="absolute bottom-6 right-6 sm:bottom-8 sm:right-8 z-20 flex items-center gap-1.5">
+        <div className="absolute bottom-7 right-8 sm:bottom-8 sm:right-8 z-20 flex items-center gap-1.5">
           {slides.map((slide, index) => {
             const isActive = index === activeIndex;
             return (
@@ -247,7 +275,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 aria-current={isActive}
                 className={cn(
                   'h-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer',
-                  isActive ? 'w-6 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/60'
+                  isActive ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'
                 )}
               />
             );
@@ -259,25 +287,3 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 };
 
 export default HeroCarousel;
-
-/**
- * Convierte un artículo de noticias en una diapositiva del HeroCarousel.
- * Compartido entre Home (vista previa) y News (destacadas) para no duplicar el mapeo.
- */
-export function newsToHeroSlide(
-  article: NewsArticle,
-  cta: HeroSlideCta,
-  eyebrow?: string
-): HeroSlide {
-  return {
-    id: article.id,
-    eyebrow,
-    badge: article.category,
-    meta: `Publicado el ${formatDate(article.publishedAt)} · ${article.readTime} de lectura`,
-    title: article.title,
-    description: article.excerpt,
-    ctas: [cta],
-    imageUrl: article.imageUrl,
-    decorIcon: article.imageUrl ? undefined : <Newspaper className="w-56 h-56 stroke-[0.5]" />,
-  };
-}

@@ -1,7 +1,7 @@
 import { API_URL } from '@/config/api';
 import { z } from 'zod';
 
-const API_FILE = /^\/api\/files\/\d+$/;
+const API_FILE = /^\/api\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Las fotos subidas se guardan como `/api/files/:id`. Si la API vive en otro

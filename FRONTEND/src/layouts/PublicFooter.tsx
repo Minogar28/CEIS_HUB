@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
-import { renderCopyright } from '@/data/siteDefaults';
-import { useSiteFooter } from '@/hooks/useSiteFooter';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
+import { renderCopyright, useSiteFooter } from '@/hooks/useSiteFooter';
 import type { FooterLink } from '@/types/site.types';
 
 const linkClass = 'inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors';
@@ -17,44 +17,46 @@ const FooterAnchor: React.FC<{ link: FooterLink }> = ({ link }) =>
     <a
       href={link.url}
       className={linkClass}
-      {...(link.url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+      {...(link.url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
     >
       {link.label}
       {!link.url.startsWith('mailto:') && <ExternalLink className="h-3 w-3" aria-hidden />}
     </a>
   );
 
-/** Pie de página institucional. Su contenido lo edita el superadministrador en Configuración. */
+/** Pie de página institucional. Su contenido sale de la BD y se edita en Configuración. */
 export const PublicFooter: React.FC = () => {
-  const footer = useSiteFooter();
+  // Mientras llega (o si no hay nada guardado) solo se ve la marca
+  const footer = useSiteFooter() ?? { description: '', addressLines: [], contactEmail: '', whatsappUrl: '', columns: [], copyright: '' };
 
   return (
-    <footer className="border-t border-slate-800 bg-slate-900 pt-12 pb-8 text-white">
+    <footer className="border-t border-footer-line bg-footer pt-12 pb-8 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 grid grid-cols-1 gap-8 border-b border-slate-800 pb-8 md:grid-cols-4">
+        <div className="mb-8 grid grid-cols-1 gap-8 border-b border-footer-line pb-8 md:grid-cols-4">
           <div className="space-y-3 md:col-span-2">
             <BrandMark tone="inverse" />
-            {footer.description && <p className="max-w-md text-sm text-slate-400">{footer.description}</p>}
+            {footer.description && <p className="max-w-md text-sm text-footer-muted">{footer.description}</p>}
             {footer.addressLines.length > 0 && (
-              <address className="text-xs not-italic text-slate-400">
+              <address className="text-xs not-italic text-footer-muted">
                 {footer.addressLines.map((line, i) => (
-                  <p key={i} className={i === 0 ? 'font-medium text-slate-300' : undefined}>
+                  <p key={i} className={i === 0 ? 'font-medium text-footer-text' : undefined}>
                     {line}
                   </p>
                 ))}
               </address>
             )}
             {footer.contactEmail && (
-              <a href={`mailto:${footer.contactEmail}`} className={`${linkClass} text-sm text-slate-300`}>
+              <a href={`mailto:${footer.contactEmail}`} className={`${linkClass} text-sm text-footer-text`}>
                 <Mail className="h-3.5 w-3.5" aria-hidden /> {footer.contactEmail}
               </a>
             )}
+            <WhatsAppButton variant="inline" className="mt-1" />
           </div>
 
           {footer.columns.map((column, i) => (
             <nav key={i} aria-label={column.title} className="space-y-2.5">
-              <h3 className="text-sm font-semibold text-slate-200">{column.title}</h3>
-              <ul className="space-y-1.5 text-sm text-slate-400">
+              <h3 className="text-sm font-semibold text-footer-heading">{column.title}</h3>
+              <ul className="space-y-1.5 text-sm text-footer-muted">
                 {column.links.map((link, j) => (
                   <li key={j}>
                     <FooterAnchor link={link} />
@@ -65,7 +67,7 @@ export const PublicFooter: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-center text-xs font-medium text-slate-400">{renderCopyright(footer.copyright)}</p>
+        {footer.copyright && <p className="text-center text-xs font-medium text-footer-muted">{renderCopyright(footer.copyright)}</p>}
       </div>
     </footer>
   );

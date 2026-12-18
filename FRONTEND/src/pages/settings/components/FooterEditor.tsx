@@ -6,14 +6,14 @@ import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
-import { DEFAULT_FOOTER } from '@/data/siteDefaults';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { applyServerErrors } from '@/helpers/formErrors';
 import { footerFormSchema, type FooterFormValues } from '@/helpers/validations/site.schema';
 import { setSiteFooter, useSiteFooter } from '@/hooks/useSiteFooter';
 import { updateFooter } from '@/services/site.service';
 import type { SiteFooter } from '@/types/site.types';
 
-const toForm = (f: SiteFooter): FooterFormValues => ({ ...f, addressLines: f.addressLines.map((value) => ({ value })) });
+const toForm = (f: SiteFooter): FooterFormValues => ({ ...f, whatsappUrl: f.whatsappUrl ?? '', addressLines: f.addressLines.map((value) => ({ value })) });
 const fromForm = (v: FooterFormValues): SiteFooter => ({
   ...v,
   addressLines: v.addressLines.map((l) => l.value).filter(Boolean),
@@ -56,9 +56,14 @@ const ColumnLinks: React.FC<{
   );
 };
 
-/** Editor del pie de página público (solo con settings.update). */
+/** Editor del pie de página público (solo con settings.update). Espera a tener lo guardado en la BD. */
 export const FooterEditor: React.FC = () => {
   const footer = useSiteFooter();
+  if (!footer) return <Skeleton className="h-64 rounded-xl" />;
+  return <FooterForm footer={footer} />;
+};
+
+const FooterForm: React.FC<{ footer: SiteFooter }> = ({ footer }) => {
   const form = useForm<FooterFormValues>({ resolver: zodResolver(footerFormSchema), values: toForm(footer) });
   const {
     register,
@@ -101,6 +106,14 @@ export const FooterEditor: React.FC = () => {
           )}
         </div>
         <Input label="Correo de contacto" type="email" placeholder="Opcional" error={errors.contactEmail?.message} {...register('contactEmail')} />
+        <Input
+          label="Canal oficial de WhatsApp"
+          type="url"
+          placeholder="https://whatsapp.com/channel/…"
+          helperText="Con un enlace, el sitio muestra el botón “Únete al canal”. Vacío lo oculta."
+          error={errors.whatsappUrl?.message}
+          {...register('whatsappUrl')}
+        />
       </div>
 
       <div className="space-y-3">
@@ -129,8 +142,8 @@ export const FooterEditor: React.FC = () => {
       <Input label="Texto de derechos" helperText="{year} se reemplaza por el año actual." error={errors.copyright?.message} {...register('copyright')} />
 
       <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4">
-        <Button type="button" variant="ghost" size="sm" leftIcon={<RotateCcw className="h-4 w-4" />} onClick={() => reset(toForm(DEFAULT_FOOTER), { keepDefaultValues: true })}>
-          Restaurar contenido original
+        <Button type="button" variant="ghost" size="sm" leftIcon={<RotateCcw className="h-4 w-4" />} disabled={!isDirty} onClick={() => reset()}>
+          Descartar cambios
         </Button>
         <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting} disabled={!isDirty}>
           Guardar pie de página

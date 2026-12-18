@@ -1,0 +1,94 @@
+import type { SectionIcon, SiteModule } from '@/types/site.types';
+
+export type TextField = 'eyebrow' | 'title' | 'highlight' | 'subtitle';
+export type ItemField = 'description' | 'url' | 'icon' | 'image' | 'badge' | 'points';
+
+export interface SectionSpec {
+  label: string;
+  fields: TextField[];
+  /** Encabezado de página: no se puede ocultar. */
+  fixed?: boolean;
+  /** Aclara de dónde sale el resto del contenido. */
+  hint?: string;
+  items?: { noun: string; fields: ItemField[]; badgeLabel?: string };
+}
+
+const header: SectionSpec = { label: 'Encabezado', fields: ['title', 'subtitle'], fixed: true };
+
+export const MODULE_LABELS: Record<SiteModule, string> = {
+  home: 'Inicio',
+  news: 'Noticias',
+  events: 'Eventos',
+  calendar: 'Calendario',
+  seedbeds: 'Semilleros',
+  curriculum: 'Pensum',
+  about: 'Sobre el CEIS',
+};
+
+/** Páginas cuyas secciones se pueden reordenar. */
+export const REORDERABLE: SiteModule[] = ['home', 'about'];
+
+/** Qué campos usa cada sección; los demás existen en el contrato pero no se pintan. */
+export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
+  home: {
+    hero: {
+      label: 'Bienvenida',
+      fields: ['eyebrow', 'title', 'highlight', 'subtitle'],
+      hint: 'Le siguen las noticias más recientes en el carrusel. Los botones salen en este orden; el primero va resaltado.',
+      items: { noun: 'botón', fields: ['url', 'icon'] },
+    },
+    events: { label: 'Próximos eventos', fields: ['title'], hint: 'Los eventos salen de Contenido → Eventos.' },
+    news: {
+      label: 'Noticias recientes',
+      fields: ['eyebrow', 'title'],
+      hint: 'Las noticias salen de Contenido → Noticias. La línea superior se muestra sobre cada noticia del carrusel.',
+    },
+    contact: { label: 'Invitación a contactar', fields: ['eyebrow', 'title', 'subtitle'] },
+  },
+  news: {
+    header,
+    featured: { label: 'Carrusel de destacadas', fields: ['eyebrow'], hint: 'Muestra las noticias marcadas como destacadas.' },
+  },
+  events: { header },
+  calendar: { header },
+  seedbeds: { header },
+  curriculum: { header },
+  about: {
+    hero: { label: 'Presentación', fields: ['title', 'subtitle'] },
+    pillars: { label: 'Pilares', fields: ['title', 'subtitle'], items: { noun: 'pilar', fields: ['description', 'icon'] } },
+    board: { label: 'Junta Directiva', fields: ['title', 'subtitle'], hint: 'Los integrantes salen de Institucional → Junta Directiva.' },
+    representatives: { label: 'Representantes por semestre', fields: ['title', 'subtitle'], hint: 'Se gestionan en Institucional → Junta Directiva.' },
+    directorates: { label: 'Direcciones', fields: ['title', 'subtitle'], items: { noun: 'dirección', fields: ['description', 'image'] } },
+    committees: {
+      label: 'Comités',
+      fields: ['title', 'subtitle'],
+      items: { noun: 'comité', fields: ['badge', 'description', 'points'], badgeLabel: 'Líder' },
+    },
+    documents: { label: 'Documentos públicos', fields: ['title', 'subtitle'], hint: 'Publica los archivos desde Gestión documental con el icono del globo.' },
+    contact: { label: 'Ubicación y contacto', fields: ['title', 'subtitle'], items: { noun: 'dato', fields: ['description', 'icon'] } },
+  },
+};
+
+export const TEXT_LABELS: Record<TextField, string> = {
+  eyebrow: 'Texto superior',
+  title: 'Título',
+  highlight: 'Parte resaltada del título',
+  subtitle: 'Descripción',
+};
+
+export const ICON_LABELS: Record<SectionIcon, string> = {
+  shield: 'Escudo',
+  code: 'Código',
+  users: 'Personas',
+  book: 'Libro',
+  calendar: 'Calendario',
+  heart: 'Corazón',
+  star: 'Estrella',
+  megaphone: 'Megáfono',
+  graduation: 'Birrete',
+  lightbulb: 'Bombillo',
+  mail: 'Correo',
+  pin: 'Ubicación',
+  phone: 'Teléfono',
+  link: 'Enlace',
+};
