@@ -1,4 +1,5 @@
-export type EventType = 'Todos' | 'Congreso' | 'Hackathon' | 'Taller' | 'Asamblea' | 'Torneo';
+/** Nombre de una entrada del catálogo `event_types`; 'Todos' solo en filtros. */
+export type EventType = string;
 export type EventStatus = 'open' | 'closed' | 'finished';
 
 export interface AcademicEvent {
@@ -42,7 +43,7 @@ export interface EventRegistration extends EventRegistrationPayload {
   createdAt: string;
 }
 
-export type AcademicEventType = Exclude<EventType, 'Todos'>;
+export type AcademicEventType = string;
 
 export interface EventPayload {
   title: string;

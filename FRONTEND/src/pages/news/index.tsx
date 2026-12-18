@@ -1,65 +1,56 @@
 import React from 'react';
-import { CardGridState } from '@/components/ui/CardGridState';
 import { Newspaper, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { CardGridState } from '@/components/ui/CardGridState';
+import { ContentList } from '@/components/ui/ContentRow';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FilterChip } from '@/components/ui/FilterChip';
+import { HeroCarousel } from '@/components/ui/HeroCarousel';
 import { Pagination } from '@/components/ui/Pagination';
 import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
-import { useClientPagination } from '@/hooks/useClientPagination';
-import { HeroCarousel } from '@/components/ui/HeroCarousel';
+import { ViewSwitch } from '@/components/ui/ViewSwitch';
+import { useSiteSection } from '@/hooks/useSiteModules';
+import { useStoredChoice } from '@/hooks/useStoredChoice';
+import { scrollToTop } from '@/helpers/utils';
+import { ContentCalendar } from '@/pages/calendar/components/ContentCalendar';
 import { useNews } from './hooks/useNews';
-import { NEWS_CATEGORIES } from './helpers/news';
+import { useCatalogNames } from '@/hooks/useCatalogs';
+import { ALL_NEWS_CATEGORIES } from './helpers/news';
+import { shareArticle } from './helpers/share';
 import { NewsArticleModal } from './components/NewsArticleModal';
-import { NewsCard } from './components/NewsCard';
+import { NewsGrid } from './components/NewsGrid';
+import { NewsRow } from './components/NewsRow';
+
+const VIEWS = ['grid', 'list', 'calendar'] as const;
 
 export const News: React.FC = () => {
-  const {
-    searchTerm,
-    setSearchTerm,
-    selectedCategory,
-    setSelectedCategory,
-    activeArticle,
-    setActiveArticle,
-    filteredNews,
-    isLoading,
-    error,
-    reload,
-    heroSlides,
-    share,
-    clearFilters,
-  } = useNews();
-  const pagination = useClientPagination(filteredNews, 9, `${searchTerm}|${selectedCategory}`);
+  const n = useNews();
+  const categories = [ALL_NEWS_CATEGORIES, ...useCatalogNames('news_categories')];
+  const header = useSiteSection('news', 'header');
+  const [view, setView] = useStoredChoice('ceis_view_news', VIEWS, 'grid');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
-      <PublicPageHeader
-        title="Noticias y comunicados"
-        description="Decisiones del comité curricular, convocatorias de monitorías, fechas del SIA y pronunciamientos oficiales del Consejo Estudiantil."
-      />
+      <PublicPageHeader title={header?.title} description={header?.subtitle} />
 
-      {/* Carrusel de Noticias Destacadas (si no hay búsqueda ni filtro activos) */}
-      {!searchTerm && selectedCategory === 'Todas' && heroSlides.length > 0 && (
-        <HeroCarousel slides={heroSlides} label="Noticias destacadas" />
-      )}
+      {n.heroSlides.length > 0 && <HeroCarousel slides={n.heroSlides} label="Noticias destacadas" />}
 
-      {/* Controles: Buscador y Filtros */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          {/* Barra de Búsqueda */}
+        <div className="flex gap-3 items-center justify-between">
           <div className="relative w-full sm:max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
             <input
               type="text"
               placeholder="Buscar por tema, palabra clave o etiqueta..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={n.searchTerm}
+              onChange={(e) => n.setSearchTerm(e.target.value)}
               aria-label="Buscar noticias"
-              className="w-full rounded-xl bg-surface border border-border pl-10 pr-4 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-4 focus:ring-ceis-primary/15 focus:border-ceis-primary"
+              className="w-full rounded-xl bg-surface border border-border pl-10 pr-10 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-4 focus:ring-ceis-primary/15 focus:border-ceis-primary"
             />
-            {searchTerm && (
+            {n.searchTerm && (
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
+                onClick={() => n.setSearchTerm('')}
                 aria-label="Limpiar búsqueda"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-muted cursor-pointer"
               >
@@ -67,74 +58,60 @@ export const News: React.FC = () => {
               </button>
             )}
           </div>
-
-          <span className="text-xs text-fg-muted font-medium self-end sm:self-center">
-            Mostrando <strong>{filteredNews.length}</strong>{' '}
-            {filteredNews.length === 1 ? 'noticia' : 'noticias'}
-          </span>
+          <ViewSwitch views={VIEWS} value={view} onChange={setView} />
         </div>
 
-        {/* Chips de Categorías */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {NEWS_CATEGORIES.map((cat) => {
-            const isSelected = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                  isSelected
-                    ? 'bg-ceis-primary text-white shadow-md shadow-ceis-primary/25'
-                    : 'bg-surface text-fg-muted hover:bg-surface-3 border border-border/80'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" role="group" aria-label="Categoría">
+          {categories.map((cat) => (
+            <FilterChip key={cat} selected={n.selectedCategory === cat} onClick={() => n.setSelectedCategory(cat)}>
+              {cat}
+            </FilterChip>
+          ))}
         </div>
       </div>
 
-      {/* Grid de Noticias */}
-      <CardGridState isLoading={isLoading} error={error} onRetry={reload}>
-        {filteredNews.length > 0 ? (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pagination.pageItems.map((news) => (
-                <NewsCard key={news.id} news={news} onOpen={setActiveArticle} />
-              ))}
+      {view === 'calendar' ? (
+        <ContentCalendar kinds={['news']} newsCategory={n.selectedCategory} search={n.searchTerm} />
+      ) : (
+        <CardGridState isLoading={n.isLoading} error={n.error} onRetry={n.reload}>
+          {n.news.length > 0 ? (
+            <div className="space-y-6">
+              {view === 'list' ? (
+                <ContentList>
+                  {n.news.map((news) => (
+                    <NewsRow key={news.id} news={news} onOpen={n.setActiveArticle} />
+                  ))}
+                </ContentList>
+              ) : (
+                <NewsGrid articles={n.news} onOpen={n.setActiveArticle} />
+              )}
+              <Pagination
+                page={n.page}
+                totalPages={n.totalPages}
+                total={n.total}
+                onPageChange={(p) => {
+                  n.setPage(p);
+                  scrollToTop();
+                }}
+              />
             </div>
-            <Pagination
-              page={pagination.page}
-              totalPages={pagination.totalPages}
-              total={pagination.total}
-              onPageChange={(p) => {
-                pagination.setPage(p);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+          ) : (
+            <EmptyState
+              icon={<Newspaper className="w-6 h-6" />}
+              title="No se encontraron comunicados"
+              description="No hay noticias que coincidan con los filtros o la búsqueda."
+              action={
+                <Button variant="outline" size="sm" onClick={n.clearFilters}>
+                  Limpiar filtros
+                </Button>
+              }
             />
-          </div>
-        ) : (
-          <EmptyState
-            icon={<Newspaper className="w-6 h-6" />}
-            title="No se encontraron comunicados"
-            description="No hay noticias que coincidan con los filtros o la búsqueda."
-            action={
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                Limpiar filtros
-              </Button>
-            }
-          />
-        )}
-      </CardGridState>
+          )}
+        </CardGridState>
+      )}
 
-      {/* Modal de Lectura Completa */}
-      {activeArticle && (
-        <NewsArticleModal
-          article={activeArticle}
-          onClose={() => setActiveArticle(null)}
-          onShare={share}
-        />
+      {n.activeArticle && (
+        <NewsArticleModal article={n.activeArticle} onClose={() => n.setActiveArticle(null)} onShare={shareArticle} />
       )}
     </div>
   );

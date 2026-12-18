@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Comportamiento de scroll (header, back-to-top, barra de progreso)', () => {
   test('el botón "volver arriba" aparece tras hacer scroll y sube la página', async ({ page }) => {
-    await page.goto('/pensum');
+    await page.goto('/pensum?vista=lista');
     // La página se carga en diferido: sin contenido no hay 1000px que desplazar
     await page.getByText(/Cálculo/i).first().waitFor();
     const button = page.locator('button[aria-label="Volver al inicio de la página"]');
@@ -20,7 +20,7 @@ test.describe('Comportamiento de scroll (header, back-to-top, barra de progreso)
   test('la barra de progreso de scroll crece a medida que se avanza en Pensum', async ({
     page,
   }) => {
-    await page.goto('/pensum');
+    await page.goto('/pensum?vista=lista');
     const fill = page.locator('[aria-label="Progreso de lectura"] > div');
 
     await page.evaluate(() => window.scrollTo(0, 0));

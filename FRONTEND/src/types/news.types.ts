@@ -1,4 +1,5 @@
-export type NewsCategory = 'Todas' | 'Académico' | 'CEIS' | 'Convocatorias' | 'Facultad' | 'Investigación';
+/** Nombre de una entrada del catálogo `news_categories`; 'Todas' solo en filtros. */
+export type NewsCategory = string;
 
 export interface NewsArticle {
   id: string;
@@ -25,7 +26,7 @@ export interface NewsArticle {
 }
 
 /** Categoría real de una noticia (sin la opción de filtro 'Todas'). */
-export type NewsArticleCategory = Exclude<NewsCategory, 'Todas'>;
+export type NewsArticleCategory = string;
 
 export interface NewsPayload {
   title: string;

@@ -3,9 +3,13 @@ import { AttachmentList } from '@/components/media/AttachmentList';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { EventRatingInput } from '@/components/reactions/EventRating';
+import { ReactionHeart } from '@/components/reactions/ReactionHeart';
+import { useReactionsFor } from '@/hooks/useReactions';
 import { mediaUrl } from '@/helpers/media';
 import { formatDateRange } from '@/helpers/utils';
 import type { AcademicEvent } from '@/types/events.types';
+import { eventTypeVariant } from '../helpers/events';
 
 interface EventDetailModalProps {
   event: AcademicEvent;
@@ -15,12 +19,27 @@ interface EventDetailModalProps {
 
 /** Detalle completo de un evento: portada, datos clave, descripción, requisitos y documentos. */
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, onClose, onRegister }) => {
+  useReactionsFor('events', [evt.id]);
   const facts = [
-    { icon: Calendar, label: 'Fecha', value: formatDateRange(evt.startDate, evt.endDate) },
+    {
+      icon: Calendar,
+      label: 'Fecha',
+      value: formatDateRange(evt.startDate, evt.endDate),
+    },
     { icon: Clock, label: 'Horario', value: evt.time },
-    { icon: evt.isVirtual ? Video : MapPin, label: evt.isVirtual ? 'Modalidad' : 'Lugar', value: evt.isVirtual ? 'Virtual' : evt.location },
+    {
+      icon: evt.isVirtual ? Video : MapPin,
+      label: evt.isVirtual ? 'Modalidad' : 'Lugar',
+      value: evt.isVirtual ? 'Virtual' : evt.location,
+    },
     ...(evt.speaker
-      ? [{ icon: Mic, label: 'Ponente', value: [evt.speaker.name, evt.speaker.role, evt.speaker.organization].filter(Boolean).join(' · ') }]
+      ? [
+          {
+            icon: Mic,
+            label: 'Ponente',
+            value: [evt.speaker.name, evt.speaker.role, evt.speaker.organization].filter(Boolean).join(' · '),
+          },
+        ]
       : []),
   ].filter((f) => f.value);
 
@@ -32,11 +51,17 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, 
       title={evt.title}
       footer={
         <>
+          <ReactionHeart type="events" id={evt.id} title={evt.title} size={18} className="mr-auto" />
           <Button variant="ghost" size="sm" onClick={onClose}>
             Cerrar
           </Button>
           {evt.status === 'open' && (
-            <Button variant="primary" size="sm" leftIcon={<Ticket className="h-3.5 w-3.5" />} onClick={() => onRegister(evt)}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Ticket className="h-3.5 w-3.5" />}
+              onClick={() => onRegister(evt)}
+            >
               Inscribirme ahora
             </Button>
           )}
@@ -45,9 +70,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, 
     >
       <div className="space-y-5">
         {evt.imageUrl && (
-          <img src={mediaUrl(evt.imageUrl)} alt="" className="w-full aspect-[16/8] rounded-xl border border-border object-cover" />
+          <img
+            src={mediaUrl(evt.imageUrl)}
+            alt=""
+            className="w-full aspect-[16/8] rounded-xl border border-border object-cover"
+          />
         )}
-        <Badge variant={evt.type === 'Hackathon' ? 'warning' : 'primary'}>{evt.type}</Badge>
+        <Badge variant={eventTypeVariant(evt.type)}>{evt.type}</Badge>
 
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {facts.map(({ icon: Icon, label, value }) => (
@@ -60,6 +89,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, 
             </div>
           ))}
         </dl>
+
+        {evt.status === 'finished' && <EventRatingInput id={evt.id} title={evt.title} />}
 
         {evt.fullDescription && (
           <div className="max-w-[68ch] whitespace-pre-line text-sm leading-7 text-fg">{evt.fullDescription}</div>

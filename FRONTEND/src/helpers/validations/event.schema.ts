@@ -12,7 +12,8 @@ const optionalUrl = z
 export const eventFormSchema = z
   .object({
     title: z.string().trim().min(5, 'El título debe tener al menos 5 caracteres').max(200),
-    type: z.enum(['Congreso', 'Hackathon', 'Taller', 'Asamblea', 'Torneo']),
+    // Sale del catálogo de tipos (editable en Catálogos)
+    type: z.string().min(1, 'Selecciona un tipo de evento'),
     status: z.enum(['open', 'closed', 'finished']),
     startDate: isoDate,
     endDate: z.union([isoDate, z.literal('')]),

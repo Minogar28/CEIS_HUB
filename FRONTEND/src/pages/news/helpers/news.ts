@@ -1,13 +1,8 @@
+import { includesText } from '@/helpers/text';
 import type { NewsArticle, NewsCategory } from '@/types/news.types';
 
-export const NEWS_CATEGORIES: NewsCategory[] = [
-  'Todas',
-  'Académico',
-  'CEIS',
-  'Convocatorias',
-  'Facultad',
-  'Investigación',
-];
+/** Valor del filtro que no filtra; las categorías salen del catálogo (useCatalogNames('news_categories')). */
+export const ALL_NEWS_CATEGORIES = 'Todas';
 
 /** Filtra noticias por categoría y por título, extracto o etiquetas. */
 export function filterNews(
@@ -15,15 +10,11 @@ export function filterNews(
   category: NewsCategory,
   searchTerm: string
 ): NewsArticle[] {
-  const needle = searchTerm.toLowerCase();
-  return articles.filter((item) => {
-    const matchesCategory = category === 'Todas' || item.category === category;
-    const matchesSearch =
-      item.title.toLowerCase().includes(needle) ||
-      item.excerpt.toLowerCase().includes(needle) ||
-      item.tags.some((tag) => tag.toLowerCase().includes(needle));
-    return matchesCategory && matchesSearch;
-  });
+  return articles.filter(
+    (item) =>
+      (category === 'Todas' || item.category === category) &&
+      includesText(searchTerm, item.title, item.excerpt, ...item.tags)
+  );
 }
 
 /** Destacadas primero, tope de `limit` slides para el carrusel. */

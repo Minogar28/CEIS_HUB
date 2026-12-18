@@ -14,6 +14,9 @@ export type ListEventsParams = ListParams & {
   status?: EventStatus | 'all';
   /** upcoming = inscripciones abiertas; past = cerrados o finalizados. */
   tab?: 'upcoming' | 'past';
+  /** AAAA-MM-DD: eventos que tocan ese rango. */
+  from?: string;
+  to?: string;
 };
 
 /** GET /api/events — público. */

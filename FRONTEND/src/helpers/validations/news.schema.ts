@@ -4,7 +4,8 @@ import { optionalImageSchema } from '@/helpers/media';
 /** Mismas reglas que BACKEND/src/Validators/content.js (news). */
 export const newsFormSchema = z.object({
   title: z.string().trim().min(5, 'El título debe tener al menos 5 caracteres').max(200),
-  category: z.enum(['Académico', 'CEIS', 'Convocatorias', 'Facultad', 'Investigación']),
+  // Sale del catálogo de categorías (editable en Catálogos)
+  category: z.string().min(1, 'Selecciona una categoría'),
   author: z.object({
     name: z.string().trim().min(3, 'Indica el autor').max(120),
     role: z.string().trim().max(120),

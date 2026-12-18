@@ -10,6 +10,8 @@ test.describe('Panel de contenido', () => {
 
     const dialog = page.getByRole('dialog');
     await dialog.locator('#titulo').fill(title);
+    // La categoría sale del catálogo: no hay una elegida de antemano
+    await dialog.getByLabel('Categoría').selectOption('CEIS');
     await dialog.locator('#autor').fill('Comité E2E');
     await dialog.locator('#resumen').fill('Resumen de la noticia creada por la prueba E2E.');
     await dialog.locator('#contenido').fill('Contenido completo de la noticia creada por la prueba E2E.');

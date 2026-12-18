@@ -5,6 +5,9 @@ import { request } from './http';
 export type ListNewsParams = ListParams & {
   category?: NewsCategory | 'all';
   featured?: boolean;
+  /** AAAA-MM-DD, ambos incluidos (fecha de publicación). */
+  from?: string;
+  to?: string;
 };
 
 /** GET /api/news — público. Destacadas primero y luego las más recientes. */

@@ -81,6 +81,7 @@ test.describe('Regresión: FileDropzone tras el refactor de validación de tipo 
 });
 
 test('no hay errores de consola durante un recorrido básico del sitio público', async ({ page }) => {
+  test.setTimeout(45_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {

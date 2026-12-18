@@ -33,9 +33,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
       <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-border p-6 sm:p-8 space-y-5">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-xs font-bold text-ceis-primary uppercase tracking-wider">
-              Inscripción Gratuita
-            </span>
+            <span className="text-xs font-bold text-ceis-primary uppercase tracking-wider">Inscripción Gratuita</span>
             <h3 className="text-lg font-bold text-fg mt-1">{evt.title}</h3>
           </div>
           <button onClick={onClose} className="p-1 text-fg-subtle hover:text-fg rounded-full">

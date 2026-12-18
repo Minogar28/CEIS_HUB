@@ -22,7 +22,7 @@ export const eventRegistrationSchema = z.object({
     .min(1, 'El código estudiantil es obligatorio')
     .regex(/^\d{8,12}$/, 'El código debe tener entre 8 y 12 dígitos'),
   semester: z.coerce
-    .number({ invalid_type_error: 'Selecciona tu semestre' })
+    .number<number>({ error: 'Selecciona tu semestre' })
     .int()
     .min(1, 'El semestre mínimo es 1')
     .max(10, 'El semestre máximo es 10'),

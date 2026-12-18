@@ -1,14 +1,18 @@
-import { listNews } from '@/services/news.service';
-import { listEvents } from '@/services/event.service';
+import { getCurriculum, listCurricula } from '@/services/curriculum.service';
+import type { Subject } from '@/types/curriculum.types';
 
 /**
- * El contenido público (noticias y eventos) es pequeño: se trae una sola página
- * amplia y la búsqueda/filtrado ocurre en el cliente para responder al instante.
- * Si el volumen crece, basta con pasar `search`/`category`/`type` al backend,
- * que ya los soporta.
+ * Tope de registros por mes del calendario (el máximo que acepta la API). Noticias y eventos
+ * se paginan y se buscan en el servidor; el calendario solo pide el periodo visible.
  */
 export const PUBLIC_PAGE_SIZE = 100;
 
-export const loadAllNews = () => listNews({ limit: PUBLIC_PAGE_SIZE }).then((r) => r.data);
-export const loadAllEvents = () =>
-  listEvents({ limit: PUBLIC_PAGE_SIZE, sortBy: 'startDate', sortDir: 'asc' }).then((r) => r.data);
+/** Asignatura junto al pensum al que pertenece: dos versiones pueden compartir código. */
+export type CatalogSubject = Subject & { curriculumCode: string; curriculumName: string };
+
+/** Asignaturas de todos los pensums vigentes, del más reciente al más antiguo. */
+export async function loadCurrentSubjects(): Promise<CatalogSubject[]> {
+  const current = (await listCurricula({ current: true })).sort((a, b) => b.year - a.year);
+  const details = await Promise.all(current.map((c) => getCurriculum(c.id)));
+  return details.flatMap((c) => (c.subjects ?? []).map((s) => ({ ...s, curriculumCode: c.code, curriculumName: c.name })));
+}
