@@ -12,6 +12,8 @@ import { defineConfig, devices } from '@playwright/test';
  *     server recarga la página al descubrir dependencias en el primer acceso, y
  *     eso borra foco y scroll en mitad de una prueba.
  *
+ * Nunca se reutiliza un servidor ya levantado: podría ser de otro código u otra BD.
+ *
  * Las cuentas demo (superadmin@, tutor.sidca@…) usan la contraseña Secreta123.
  */
 const BACKEND_PORT = 8191;
@@ -21,6 +23,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Backend, BD y navegadores comparten máquina: con más, las pruebas agotan el tiempo
+  workers: process.env.CI ? 2 : 3,
   reporter: 'list',
   timeout: 20_000,
 
@@ -33,14 +37,14 @@ export default defineConfig({
     {
       command: 'node ../BACKEND/scripts/e2e.js',
       url: `http://localhost:${BACKEND_PORT}/api/health`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 90_000,
       env: { E2E_PORT: String(BACKEND_PORT) },
     },
     {
       command: 'npm run build && npx vite preview --port 5183 --strictPort',
       url: 'http://localhost:5183',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
       env: { VITE_BACKEND_PORT: String(BACKEND_PORT) },
     },
