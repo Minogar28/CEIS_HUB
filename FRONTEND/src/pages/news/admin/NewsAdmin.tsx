@@ -1,27 +1,22 @@
 import React from 'react';
-import { Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { formatDate } from '@/helpers/utils';
 import type { NewsArticle, NewsCategory } from '@/types/news.types';
-import { NEWS_CATEGORIES } from '../helpers/news';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
 import { useNewsAdmin } from './hooks/useNewsAdmin';
 import { NewsFormModal } from './components/NewsFormModal';
 
-const CATEGORY_FILTER = NEWS_CATEGORIES.map((c) => ({
-  value: c === 'Todas' ? 'all' : c,
-  label: c === 'Todas' ? 'Todas las categorías' : c,
-}));
-
 export const NewsAdmin: React.FC = () => {
+  const categoryFilter = [{ value: 'all', label: 'Todas las categorías' }, ...useCatalogOptions('news_categories')];
   const {
     list,
     editing,
@@ -123,21 +118,18 @@ export const NewsAdmin: React.FC = () => {
         emptyTitle="Sin noticias"
         emptyDescription="Publica la primera o ajusta los filtros."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por título, resumen o etiqueta…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={CATEGORY_FILTER}
-              value={list.params.category ?? 'all'}
-              onChange={(e) => list.setParams({ category: e.target.value as NewsCategory | 'all' })}
-              className="sm:w-52"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por título, resumen o etiqueta…' }}
+            filters={[
+              {
+                key: 'category',
+                label: 'Categoría',
+                options: categoryFilter,
+                value: list.params.category ?? 'all',
+                onChange: (category) => list.setParams({ category: category as NewsCategory | 'all' }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination page={list.page} totalPages={list.totalPages} total={list.total} onPageChange={list.setPage} />

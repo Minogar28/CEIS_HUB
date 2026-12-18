@@ -1,9 +1,8 @@
 import React from 'react';
-import { Search } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { listEventRegistrations } from '@/services/event.service';
 import { formatDate } from '@/helpers/utils';
@@ -68,12 +67,8 @@ export const RegistrationsModal: React.FC<{ event: AcademicEvent; onClose: () =>
         onSortChange={list.setSort}
         emptyTitle="Aún no hay inscritos"
         toolbar={
-          <Input
-            placeholder="Buscar por nombre, correo o código…"
-            leftIcon={<Search className="w-4 h-4" />}
-            defaultValue=""
-            onChange={(e) => list.setParams({ search: e.target.value })}
-            className="sm:max-w-xs"
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}
           />
         }
         footer={

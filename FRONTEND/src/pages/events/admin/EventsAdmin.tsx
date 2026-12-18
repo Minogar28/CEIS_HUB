@@ -1,23 +1,24 @@
 import React from 'react';
-import { Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { formatDateRange } from '@/helpers/utils';
 import type { AcademicEvent, EventStatus, EventType } from '@/types/events.types';
 import { useEventsAdmin } from './hooks/useEventsAdmin';
-import { EVENT_STATUS_META, EVENT_STATUS_OPTIONS, EVENT_TYPE_OPTIONS } from './helpers/eventsAdmin';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
+import { EVENT_STATUS_META, EVENT_STATUS_OPTIONS } from './helpers/eventsAdmin';
 import { EventFormModal } from './components/EventFormModal';
 import { RegistrationsModal } from './components/RegistrationsModal';
 
 export const EventsAdmin: React.FC = () => {
+  const typeOptions = useCatalogOptions('event_types');
   const {
     list,
     editing,
@@ -137,27 +138,25 @@ export const EventsAdmin: React.FC = () => {
         emptyTitle="Sin eventos"
         emptyDescription="Crea el primero o ajusta los filtros."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por título, descripción o lugar…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={[{ value: 'all', label: 'Todos los tipos' }, ...EVENT_TYPE_OPTIONS]}
-              value={list.params.type ?? 'all'}
-              onChange={(e) => list.setParams({ type: e.target.value as EventType | 'all' })}
-              className="sm:w-44"
-            />
-            <Select
-              options={[{ value: 'all', label: 'Todos los estados' }, ...EVENT_STATUS_OPTIONS]}
-              value={list.params.status ?? 'all'}
-              onChange={(e) => list.setParams({ status: e.target.value as EventStatus | 'all' })}
-              className="sm:w-52"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por título, descripción o lugar…' }}
+            filters={[
+              {
+                key: 'type',
+                label: 'Tipo',
+                options: [{ value: 'all', label: 'Todos' }, ...typeOptions],
+                value: list.params.type ?? 'all',
+                onChange: (type) => list.setParams({ type: type as EventType | 'all' }),
+              },
+              {
+                key: 'status',
+                label: 'Estado',
+                options: [{ value: 'all', label: 'Todos' }, ...EVENT_STATUS_OPTIONS],
+                value: list.params.status ?? 'all',
+                onChange: (status) => list.setParams({ status: status as EventStatus | 'all' }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination page={list.page} totalPages={list.totalPages} total={list.total} onPageChange={list.setPage} />

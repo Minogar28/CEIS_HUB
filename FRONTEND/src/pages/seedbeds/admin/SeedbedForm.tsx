@@ -11,13 +11,15 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Textarea } from '@/components/ui/Textarea';
 import { ROUTES } from '@/routes/routes';
 import { useSeedbedForm } from '../hooks/useSeedbedForm';
-import { LINE_OPTIONS, SEEDBED_FORM_STATUS_OPTIONS } from '../helpers/seedbedForm';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
+import { SEEDBED_FORM_STATUS_OPTIONS } from '../helpers/seedbedForm';
 import { FormSection } from '../components/FormSection';
 import { SeedbedTutorsSection } from '../components/SeedbedTutorsSection';
 import { SeedbedMembersSection } from '../components/SeedbedMembersSection';
 import { SeedbedProjectsSection } from '../components/SeedbedProjectsSection';
 
 export const SeedbedForm: React.FC = () => {
+  const lineOptions = useCatalogOptions('research_lines');
   const {
     id,
     isEditing,
@@ -88,7 +90,8 @@ export const SeedbedForm: React.FC = () => {
 
             <Select
               label="Línea de investigación"
-              options={LINE_OPTIONS}
+              options={lineOptions}
+              placeholder={lineOptions.length ? 'Selecciona una línea' : 'Crea las líneas en Catálogos'}
               error={errors.researchLine?.message}
               {...register('researchLine')}
             />

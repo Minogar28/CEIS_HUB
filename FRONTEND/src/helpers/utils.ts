@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { normalizeText } from './text'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -7,23 +8,10 @@ export function cn(...inputs: ClassValue[]) {
 
 /** Convierte un texto en un identificador URL-safe (sin tildes ni simbolos). */
 export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  return normalizeText(value)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
-
-/** Normaliza un texto para comparaciones de búsqueda (minúsculas, sin tildes ni diacríticos). */
-export function normalizeSearchText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
-}
-
 
 /** Formatea bytes de forma legible: 842112 -> "822 KB". */
 export function formatBytes(bytes: number): string {
@@ -53,6 +41,11 @@ export function formatDate(iso?: string | null): string {
   return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** Fecha y hora cortas: "17 dic 2026, 3:20 p. m.". */
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
 /** Rango de fechas de un evento: "15 – 19 de septiembre de 2026" o una sola fecha. */
 export function formatDateRange(start: string, end?: string | null): string {
   if (!end || end === start) return formatDate(start);
@@ -63,3 +56,6 @@ export function formatDateRange(start: string, end?: string | null): string {
   }
   return `${formatDate(start)} – ${formatDate(end)}`;
 }
+
+/** Sube al inicio, p. ej. al cambiar de página en un listado. */
+export const scrollToTop = (): void => window.scrollTo({ top: 0, behavior: 'smooth' });

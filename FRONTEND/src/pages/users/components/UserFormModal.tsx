@@ -8,6 +8,7 @@ import { cn } from '@/helpers/utils';
 import { INSTITUTIONAL_DOMAIN } from '@/helpers/validations/auth.schema';
 import type { Role, UserAccount, UserStatus } from '@/types/security.types';
 import { ApiError } from '@/helpers/apiError';
+import { USER_STATUS_OPTIONS } from '../helpers/users';
 
 export interface UserFormValues {
   firstName: string;
@@ -26,11 +27,6 @@ export interface UserFormModalProps {
   onClose: () => void;
   onSubmit: (values: UserFormValues) => Promise<void>;
 }
-
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Activo' },
-  { value: 'inactive', label: 'Inactivo' },
-];
 
 const SEMESTER_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
   value: String(i + 1),
@@ -181,7 +177,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           />
           <Select
             label="Estado"
-            options={STATUS_OPTIONS}
+            options={USER_STATUS_OPTIONS}
             value={values.status}
             disabled={user?.isSuperadmin}
             onChange={(e) =>

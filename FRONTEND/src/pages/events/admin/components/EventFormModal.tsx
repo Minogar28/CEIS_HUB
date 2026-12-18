@@ -12,7 +12,8 @@ import { Textarea } from '@/components/ui/Textarea';
 import { applyServerErrors } from '@/helpers/formErrors';
 import { eventFormSchema, type EventFormValues } from '@/helpers/validations/event.schema';
 import type { AcademicEvent } from '@/types/events.types';
-import { EVENT_STATUS_OPTIONS, EVENT_TYPE_OPTIONS } from '../helpers/eventsAdmin';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
+import { EVENT_STATUS_OPTIONS } from '../helpers/eventsAdmin';
 
 export interface EventFormModalProps {
   /** null = creación. */
@@ -23,7 +24,7 @@ export interface EventFormModalProps {
 
 const toFormValues = (e: AcademicEvent | null): EventFormValues => ({
   title: e?.title ?? '',
-  type: e && e.type !== 'Todos' ? e.type : 'Taller',
+  type: e?.type ?? '',
   status: e?.status ?? 'open',
   startDate: e?.startDate ?? '',
   endDate: e?.endDate ?? '',
@@ -43,6 +44,7 @@ const toFormValues = (e: AcademicEvent | null): EventFormValues => ({
 });
 
 export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, onSubmit }) => {
+  const typeOptions = useCatalogOptions('event_types');
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: toFormValues(event),
@@ -100,7 +102,13 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
         />
         <Input label="Título" error={errors.title?.message} {...register('title')} />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Select label="Tipo" options={EVENT_TYPE_OPTIONS} {...register('type')} />
+          <Select
+            label="Tipo"
+            options={typeOptions}
+            placeholder={typeOptions.length ? 'Selecciona' : 'Crea tipos en Catálogos'}
+            error={errors.type?.message}
+            {...register('type')}
+          />
           <Select label="Estado" options={EVENT_STATUS_OPTIONS} {...register('status')} />
           <Input
             label="Cupos"

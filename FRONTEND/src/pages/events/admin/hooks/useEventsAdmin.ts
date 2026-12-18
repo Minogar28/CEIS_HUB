@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useCrudResource } from '@/hooks/useCrudResource';
 import {
   createEvent,
   deleteEvent,
@@ -8,7 +9,6 @@ import {
   updateEvent,
   type ListEventsParams,
 } from '@/services/event.service';
-import { ApiError } from '@/helpers/apiError';
 import { uploadPendingAttachments } from '@/services/media.service';
 import { splitList } from '@/helpers/formErrors';
 import type { EventFormValues } from '@/helpers/validations/event.schema';
@@ -46,16 +46,14 @@ export function useEventsAdmin() {
     type: 'all',
     status: 'all',
   });
-  const [editing, setEditing] = useState<AcademicEvent | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
+  const crud = useCrudResource<AcademicEvent>({
+    destroy: (event) => deleteEvent(event.id),
+    onDeleted: list.refresh,
+    deletedMessage: () => 'Evento eliminado',
+    deleteErrorMessage: 'No se pudo eliminar el evento',
+  });
+  const { editing, closeForm } = crud;
   const [viewingRegistrations, setViewingRegistrations] = useState<AcademicEvent | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<AcademicEvent | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const closeForm = () => {
-    setEditing(null);
-    setIsCreating(false);
-  };
 
   const submit = async (values: EventFormValues, pendingFiles: File[] = []) => {
     const payload = toPayload(values);
@@ -72,34 +70,5 @@ export function useEventsAdmin() {
     list.refresh();
   };
 
-  const remove = async () => {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    try {
-      await deleteEvent(pendingDelete.id);
-      toast.success('Evento eliminado');
-      setPendingDelete(null);
-      list.refresh();
-    } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar el evento');
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  return {
-    list,
-    editing,
-    isCreating,
-    viewingRegistrations,
-    pendingDelete,
-    isDeleting,
-    setEditing,
-    setIsCreating,
-    setViewingRegistrations,
-    setPendingDelete,
-    submit,
-    remove,
-    closeForm,
-  };
+  return { ...crud, list, viewingRegistrations, setViewingRegistrations, submit };
 }

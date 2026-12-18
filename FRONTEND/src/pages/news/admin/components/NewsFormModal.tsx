@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { applyServerErrors } from '@/helpers/formErrors';
 import { newsFormSchema, type NewsFormValues } from '@/helpers/validations/news.schema';
 import type { NewsArticle } from '@/types/news.types';
-import { NEWS_CATEGORIES } from '../../helpers/news';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
 
 export interface NewsFormModalProps {
   /** null = creación. */
@@ -21,16 +21,11 @@ export interface NewsFormModalProps {
   onSubmit: (values: NewsFormValues, pendingFiles: File[]) => Promise<void>;
 }
 
-const CATEGORY_OPTIONS = NEWS_CATEGORIES.filter((c) => c !== 'Todas').map((c) => ({
-  value: c,
-  label: c,
-}));
-
 const toFormValues = (article: NewsArticle | null): NewsFormValues =>
   article
     ? {
         title: article.title,
-        category: article.category === 'Todas' ? 'CEIS' : article.category,
+        category: article.category,
         author: { name: article.author.name, role: article.author.role, avatar: article.author.avatar ?? '' },
         excerpt: article.excerpt,
         content: article.content,
@@ -41,7 +36,7 @@ const toFormValues = (article: NewsArticle | null): NewsFormValues =>
       }
     : {
         title: '',
-        category: 'CEIS',
+        category: '',
         author: { name: '', role: '', avatar: '' },
         excerpt: '',
         content: '',
@@ -52,6 +47,7 @@ const toFormValues = (article: NewsArticle | null): NewsFormValues =>
       };
 
 export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, onSubmit }) => {
+  const categoryOptions = useCatalogOptions('news_categories');
   const form = useForm<NewsFormValues>({
     resolver: zodResolver(newsFormSchema),
     defaultValues: toFormValues(article),
@@ -96,7 +92,8 @@ export const NewsFormModal: React.FC<NewsFormModalProps> = ({ article, onClose, 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Select
             label="Categoría"
-            options={CATEGORY_OPTIONS}
+            options={categoryOptions}
+            placeholder={categoryOptions.length ? 'Selecciona' : 'Crea categorías en Catálogos'}
             error={errors.category?.message}
             {...register('category')}
           />

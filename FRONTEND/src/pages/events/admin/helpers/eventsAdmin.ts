@@ -1,7 +1,4 @@
 import type { EventStatus } from '@/types/events.types';
-import { EVENT_TYPES } from '../../helpers/events';
-
-export const EVENT_TYPE_OPTIONS = EVENT_TYPES.filter((t) => t !== 'Todos').map((t) => ({ value: t, label: t }));
 
 export const EVENT_STATUS_META: Record<EventStatus, { label: string; variant: 'success' | 'warning' | 'secondary' }> = {
   open: { label: 'Inscripciones abiertas', variant: 'success' },

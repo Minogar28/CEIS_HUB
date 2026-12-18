@@ -1,13 +1,12 @@
 import React from 'react';
-import { Check, Search, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { formatDate } from '@/helpers/utils';
 import type { ApplicationStatus, SeedbedApplication } from '@/types/seedbeds.types';
 import { useApplications } from '../hooks/useApplications';
@@ -125,23 +124,18 @@ export const Applications: React.FC = () => {
         emptyTitle="Sin postulaciones"
         emptyDescription="Cuando un estudiante se postule desde el sitio público, aparecerá aquí."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por nombre, correo o código…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={APPLICATION_STATUS_OPTIONS}
-              value={list.params.status ?? 'pendiente'}
-              onChange={(e) =>
-                list.setParams({ status: e.target.value as ApplicationStatus | 'all' })
-              }
-              className="sm:w-48"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}
+            filters={[
+              {
+                key: 'status',
+                label: 'Estado',
+                options: APPLICATION_STATUS_OPTIONS,
+                value: list.params.status ?? 'all',
+                onChange: (status) => list.setParams({ status: status as ApplicationStatus | 'all' }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination

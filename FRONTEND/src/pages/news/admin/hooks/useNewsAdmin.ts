@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { toast } from 'sonner';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useCrudResource } from '@/hooks/useCrudResource';
 import { uploadPendingAttachments } from '@/services/media.service';
 import { createNews, deleteNews, listNews, updateNews, type ListNewsParams } from '@/services/news.service';
-import { ApiError } from '@/helpers/apiError';
 import { splitList } from '@/helpers/formErrors';
 import { parseLinks, type NewsFormValues } from '@/helpers/validations/news.schema';
 import type { NewsArticle, NewsPayload } from '@/types/news.types';
@@ -27,15 +26,13 @@ export function useNewsAdmin() {
     sortDir: 'desc',
     category: 'all',
   });
-  const [editing, setEditing] = useState<NewsArticle | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<NewsArticle | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const closeForm = () => {
-    setEditing(null);
-    setIsCreating(false);
-  };
+  const crud = useCrudResource<NewsArticle>({
+    destroy: (article) => deleteNews(article.id),
+    onDeleted: list.refresh,
+    deletedMessage: () => 'Noticia eliminada',
+    deleteErrorMessage: 'No se pudo eliminar la noticia',
+  });
+  const { editing, closeForm } = crud;
 
   const submit = async (values: NewsFormValues, pendingFiles: File[] = []) => {
     const payload = toPayload(values);
@@ -57,32 +54,5 @@ export function useNewsAdmin() {
     list.refresh();
   };
 
-  const remove = async () => {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    try {
-      await deleteNews(pendingDelete.id);
-      toast.success('Noticia eliminada');
-      setPendingDelete(null);
-      list.refresh();
-    } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar la noticia');
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  return {
-    list,
-    editing,
-    isCreating,
-    pendingDelete,
-    isDeleting,
-    setEditing,
-    setIsCreating,
-    setPendingDelete,
-    submit,
-    remove,
-    closeForm,
-  };
+  return { ...crud, list, submit };
 }
