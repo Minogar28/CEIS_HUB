@@ -22,6 +22,7 @@ export const MODULE_LABELS: Record<SiteModule, string> = {
   calendar: 'Calendario',
   seedbeds: 'Semilleros',
   curriculum: 'Pensum',
+  studyguide: 'Guía de estudio',
   about: 'Sobre el CEIS',
 };
 
@@ -43,7 +44,11 @@ export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
       fields: ['eyebrow', 'title'],
       hint: 'Las noticias salen de Contenido → Noticias. La línea superior se muestra sobre cada noticia del carrusel.',
     },
-    contact: { label: 'Invitación a contactar', fields: ['eyebrow', 'title', 'subtitle'] },
+    contact: {
+      label: 'Invitación a contactar',
+      fields: ['eyebrow', 'title', 'subtitle'],
+      hint: 'Debajo se despliegan la oficina del CEIS (dirección, correo…) y el formulario: se editan en Sobre el CEIS → Ubicación y contacto.',
+    },
   },
   news: {
     header,
@@ -53,6 +58,7 @@ export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
   calendar: { header },
   seedbeds: { header },
   curriculum: { header },
+  studyguide: { header },
   about: {
     hero: { label: 'Presentación', fields: ['title', 'subtitle'] },
     pillars: { label: 'Pilares', fields: ['title', 'subtitle'], items: { noun: 'pilar', fields: ['description', 'icon'] } },
@@ -62,10 +68,16 @@ export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
     committees: {
       label: 'Comités',
       fields: ['title', 'subtitle'],
+      hint: 'Cada comité lleva su líder, una descripción y sus responsabilidades clave (una por línea).',
       items: { noun: 'comité', fields: ['badge', 'description', 'points'], badgeLabel: 'Líder' },
     },
     documents: { label: 'Documentos públicos', fields: ['title', 'subtitle'], hint: 'Publica los archivos desde Gestión documental con el icono del globo.' },
-    contact: { label: 'Ubicación y contacto', fields: ['title', 'subtitle'], items: { noun: 'dato', fields: ['description', 'icon'] } },
+    contact: {
+      label: 'Ubicación y contacto',
+      fields: ['title', 'subtitle'],
+      hint: 'La oficina del CEIS en campus: se muestra aquí y en el inicio, junto al formulario de contacto. Cada dato lleva título (p. ej. Correo oficial), texto e ícono.',
+      items: { noun: 'dato', fields: ['description', 'icon'] },
+    },
   },
 };
 

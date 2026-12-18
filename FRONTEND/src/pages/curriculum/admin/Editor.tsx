@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams } from 'react-router-dom';
-import { FileSpreadsheet, Lightbulb, ListVideo, Pencil, Plus, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -20,8 +20,6 @@ import { useCurriculumEditor } from './hooks/useCurriculumEditor';
 import { CurriculumFormModal } from './components/CurriculumFormModal';
 import { ImportSubjectsModal } from './components/ImportSubjectsModal';
 import { SubjectFormModal } from './components/SubjectFormModal';
-import { SemesterTipsModal } from './components/SemesterTipsModal';
-import { SubjectResourcesModal, type SubjectRef } from './components/SubjectResourcesModal';
 
 /** Asignaturas de una versión del pensum: alta manual, edición e importación desde Excel. */
 export const CurriculumEditor: React.FC = () => {
@@ -29,9 +27,6 @@ export const CurriculumEditor: React.FC = () => {
   const { id = '' } = useParams();
   const e = useCurriculumEditor(id);
   const { curriculum } = e;
-  const [resourcesSubject, setResourcesSubject] = useState<SubjectRef | null>(null);
-  const [isTipsOpen, setIsTipsOpen] = useState(false);
-  const semesters = [...new Set(e.subjects.map((s) => s.semester))].sort((a, b) => a - b);
   const pagination = useClientPagination(e.filtered, 12, `${e.search}|${e.semester}|${e.area}`);
   const semesterOptions = [
     { value: 'all', label: 'Todos los semestres' },
@@ -76,14 +71,6 @@ export const CurriculumEditor: React.FC = () => {
       render: (s) => (
         <Can do={PERMISSIONS.CURRICULA_UPDATE}>
           <div className="flex items-center justify-end gap-1">
-            {s.id && (
-              <IconButton
-                label="Recursos de estudio"
-                onClick={() => setResourcesSubject({ id: s.id!, name: s.name, code: s.code, semester: s.semester, credits: s.credits })}
-              >
-                <ListVideo className="h-4 w-4" />
-              </IconButton>
-            )}
             <IconButton label="Editar asignatura" onClick={() => e.setEditingSubject(s)}>
               <Pencil className="h-4 w-4" />
             </IconButton>
@@ -120,9 +107,6 @@ export const CurriculumEditor: React.FC = () => {
               </Button>
               <Button variant="outline" size="sm" leftIcon={<FileSpreadsheet className="h-4 w-4" />} onClick={() => e.setIsImporting(true)}>
                 Importar Excel
-              </Button>
-              <Button variant="outline" size="sm" leftIcon={<Lightbulb className="h-4 w-4" />} onClick={() => setIsTipsOpen(true)}>
-                Tips por semestre
               </Button>
               <Button variant="primary" size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => e.setIsCreatingSubject(true)}>
                 Asignatura
@@ -163,13 +147,6 @@ export const CurriculumEditor: React.FC = () => {
           onClose={() => e.setIsImporting(false)}
           onImported={e.onImported}
         />
-      )}
-
-      {curriculum && resourcesSubject && (
-        <SubjectResourcesModal curriculumId={curriculum.id} subject={resourcesSubject} onClose={() => setResourcesSubject(null)} />
-      )}
-      {curriculum && isTipsOpen && (
-        <SemesterTipsModal curriculumId={curriculum.id} semesters={semesters} onClose={() => setIsTipsOpen(false)} />
       )}
 
       <ConfirmDialog

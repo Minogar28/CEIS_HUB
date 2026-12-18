@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { normalizeText } from '@/helpers/text';
-import { getStudyGuide, listCurricula } from '@/services/curriculum.service';
+import { listCurricula } from '@/services/curriculum.service';
+import { getStudyGuide } from '@/services/studyGuide.service';
 import { pickDefaultCurriculum } from '@/pages/curriculum/helpers/curriculum';
 import type { SelectOption } from '@/components/ui/Select';
-import { CURRICULUM_SHIFT_LABELS, type GuideSubject } from '@/types/curriculum.types';
+import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
+import type { GuideSubject } from '@/types/studyGuide.types';
 
 /**
  * Guía de estudio. Pensum (?pensum=CÓDIGO) y semestre (?semestre=N) viven en la URL,

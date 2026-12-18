@@ -1,4 +1,4 @@
-import type { GuideSubject } from '@/types/curriculum.types';
+import type { GuideSubject } from '@/types/studyGuide.types';
 
 /** Simulador de notas: cortes 1 y 2 pesan 30% cada uno y el corte 3, 40%. */
 export const GRADE_MIN = 1.0;

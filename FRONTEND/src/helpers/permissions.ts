@@ -75,6 +75,9 @@ export const PERMISSIONS = {
   CURRICULA_UPDATE: 'curricula.update',
   CURRICULA_DELETE: 'curricula.delete',
 
+  // Guía de estudio: tips por semestre y recursos por asignatura
+  STUDY_GUIDES_UPDATE: 'study_guides.update',
+
   // Formularios publicados en Google Forms
   FORMS_READ: 'forms.read',
   FORMS_CREATE: 'forms.create',
@@ -214,6 +217,14 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
       { key: PERMISSIONS.CURRICULA_CREATE, label: 'Crear', description: 'Crear nuevas versiones del pensum' },
       { key: PERMISSIONS.CURRICULA_UPDATE, label: 'Editar', description: 'Editar asignaturas e importarlas desde Excel' },
       { key: PERMISSIONS.CURRICULA_DELETE, label: 'Eliminar', description: 'Eliminar una versión del pensum' },
+    ],
+  },
+  {
+    module: 'study_guides',
+    label: 'Guía de estudio',
+    description: 'Tips por semestre, recursos de apoyo por asignatura y el encabezado de la página pública',
+    permissions: [
+      { key: PERMISSIONS.STUDY_GUIDES_UPDATE, label: 'Editar', description: 'Añadir, editar y quitar tips y recursos de la guía' },
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers';
 
 test.describe('Guía de estudio', () => {
   test.beforeEach(async ({ page }) => {
@@ -69,4 +70,29 @@ test('semestre, área y pensum del pensum público van en el menú de filtros', 
   await expect(page.getByRole('button', { name: 'Filtros (2 aplicados)' })).toBeVisible();
   await filters.getByRole('button', { name: 'Limpiar filtros' }).click();
   await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeVisible();
+});
+
+test('la guía es un módulo aparte del pensum y el Administrador CEIS la edita', async ({ page }) => {
+  await loginAs(page, 'admin@unicartagena.edu.co');
+  await page.goto('/admin/guia-estudio');
+  // Tiene su propia entrada en el menú, aparte de Pensum
+  await expect(page.getByRole('navigation').getByText('Guía de estudio', { exact: true })).toHaveCount(1);
+
+  const row = page.locator('tbody tr').first();
+  await expect(row).toBeVisible();
+  const subject = (await row.locator('span.font-semibold').textContent())!.trim();
+  const semester = (await row.locator('td').nth(1).textContent())!.trim();
+  const title = `Video de repaso ${Date.now()}`;
+
+  await row.getByRole('button', { name: `Recursos de ${subject}` }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Añadir recurso' }).click();
+  await dialog.getByLabel('Título').fill(title);
+  await dialog.getByRole('button', { name: 'Añadir recurso' }).click();
+  await expect(page.getByText('Recurso añadido')).toBeVisible();
+  await expect(dialog.getByText(title)).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto(`/guia-estudio?semestre=${semester}`);
+  await expect(page.getByText(title)).toBeVisible();
 });

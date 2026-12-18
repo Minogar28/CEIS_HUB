@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GuideSubject } from '@/types/curriculum.types';
+import type { GuideSubject } from '@/types/studyGuide.types';
 import { parseGrade, simulateSubject, summarize } from './grades';
 
 const subject = (code: string, credits = 3): GuideSubject => ({ id: code, code, name: code, semester: 1, credits, resources: [] });

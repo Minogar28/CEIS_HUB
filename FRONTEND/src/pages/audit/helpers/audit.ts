@@ -7,6 +7,7 @@ const ENTITY_LABELS: Record<string, string> = {
   documents: 'Documentos',
   files: 'Archivos',
   curricula: 'Pensum',
+  study_guides: 'Guía de estudio',
   seedbeds: 'Semilleros',
   seedbed_applications: 'Postulaciones',
   board_members: 'Junta Directiva',

@@ -9,19 +9,18 @@ import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
 import { GradeSimulator } from './components/GradeSimulator';
 import { SemesterTips, SubjectResources } from './components/GuideSections';
 import { useStudyGuide } from './hooks/useStudyGuide';
+import { useSiteSection } from '@/hooks/useSiteModules';
 
 /** Guía de estudio: recursos por asignatura, tips del semestre y simulador de notas. */
 export const StudyGuide: React.FC = () => {
   const g = useStudyGuide();
+  const header = useSiteSection('studyguide', 'header');
 
   return (
     <>
       <ScrollProgressBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-        <PublicPageHeader
-          title="Guía de estudio"
-          description="Recursos de apoyo por asignatura, tips del semestre y un simulador para proyectar tus notas de los tres cortes."
-        />
+        <PublicPageHeader title={header?.title} description={header?.subtitle} />
 
         {g.curricula.length > 0 && (
           <div className="space-y-3">

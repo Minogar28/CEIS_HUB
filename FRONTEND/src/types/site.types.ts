@@ -23,7 +23,7 @@ export interface SiteFooter {
 
 // ─── Contenido de las páginas públicas (BACKEND/src/Shared/siteModules.js) ──
 
-export type SiteModule = 'home' | 'news' | 'events' | 'calendar' | 'seedbeds' | 'curriculum' | 'about';
+export type SiteModule = 'home' | 'news' | 'events' | 'calendar' | 'seedbeds' | 'curriculum' | 'studyguide' | 'about';
 
 export const SECTION_ICONS = [
   'shield', 'code', 'users', 'book', 'calendar', 'heart', 'star',

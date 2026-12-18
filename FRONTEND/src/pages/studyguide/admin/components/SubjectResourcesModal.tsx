@@ -15,9 +15,9 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useCrudResource } from '@/hooks/useCrudResource';
 import { applyServerErrors } from '@/helpers/formErrors';
-import { studyResourceFormSchema, type StudyResourceFormValues } from '@/helpers/validations/curriculum.schema';
-import { createStudyResource, deleteStudyResource, getStudyGuide, updateStudyResource } from '@/services/curriculum.service';
-import { STUDY_RESOURCE_TYPE_LABELS, type StudyResource, type StudyResourceType } from '@/types/curriculum.types';
+import { studyResourceFormSchema, type StudyResourceFormValues } from '@/helpers/validations/studyGuide.schema';
+import { createStudyResource, deleteStudyResource, getStudyGuide, updateStudyResource } from '@/services/studyGuide.service';
+import { STUDY_RESOURCE_TYPE_LABELS, type StudyResource, type StudyResourceType } from '@/types/studyGuide.types';
 import { ModalActions } from '@/components/ui/ModalActions';
 
 const TYPE_OPTIONS = (Object.keys(STUDY_RESOURCE_TYPE_LABELS) as StudyResourceType[]).map((value) => ({

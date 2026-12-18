@@ -15,9 +15,9 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useCrudResource } from '@/hooks/useCrudResource';
 import { applyServerErrors } from '@/helpers/formErrors';
-import { semesterTipFormSchema, type SemesterTipFormValues } from '@/helpers/validations/curriculum.schema';
-import { createSemesterTip, deleteSemesterTip, getStudyGuide, updateSemesterTip } from '@/services/curriculum.service';
-import { STUDY_RESOURCE_TYPE_LABELS, type SemesterTip, type StudyResourceType } from '@/types/curriculum.types';
+import { semesterTipFormSchema, type SemesterTipFormValues } from '@/helpers/validations/studyGuide.schema';
+import { createSemesterTip, deleteSemesterTip, getStudyGuide, updateSemesterTip } from '@/services/studyGuide.service';
+import { STUDY_RESOURCE_TYPE_LABELS, type SemesterTip, type StudyResourceType } from '@/types/studyGuide.types';
 import { typeLabel } from './SubjectResourcesModal';
 import { ModalActions } from '@/components/ui/ModalActions';
 
@@ -30,14 +30,16 @@ export interface SemesterTipsModalProps {
   curriculumId: string;
   /** Semestres que tienen asignaturas en el pensum. */
   semesters: number[];
+  /** Semestre abierto al entrar (el que está filtrado en la guía). */
+  initialSemester?: number;
   onClose: () => void;
   onChanged?: () => void;
 }
 
 /** CRUD de los tips y recursos generales de cada semestre del pensum. */
-export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculumId, semesters, onClose, onChanged }) => {
+export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculumId, semesters, initialSemester, onClose, onChanged }) => {
   const guide = useAsyncResource(() => getStudyGuide(curriculumId), [curriculumId]);
-  const [semester, setSemester] = useState(semesters[0] ?? 1);
+  const [semester, setSemester] = useState(initialSemester ?? semesters[0] ?? 1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const crud = useCrudResource<SemesterTip>({

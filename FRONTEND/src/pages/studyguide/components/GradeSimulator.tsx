@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calculator, GraduationCap, RotateCcw } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/helpers/utils';
-import type { GuideSubject } from '@/types/curriculum.types';
+import type { GuideSubject } from '@/types/studyGuide.types';
 import {
   WEIGHTS,
   clearGrades,

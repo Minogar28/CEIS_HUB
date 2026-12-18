@@ -8,6 +8,7 @@ import {
   FileText,
   FlaskConical,
   GraduationCap,
+  NotebookPen,
   History,
   Inbox,
   Landmark,
@@ -119,6 +120,7 @@ const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
 const ContactInbox = lazy(() => import('@/pages/contact'));
 const CurriculaAdmin = lazy(() => import('@/pages/curriculum/admin'));
 const CurriculumEditor = lazy(() => import('@/pages/curriculum/admin/Editor'));
+const StudyGuideAdmin = lazy(() => import('@/pages/studyguide/admin'));
 const CalendarAdmin = lazy(() => import('@/pages/calendar/Admin'));
 const AnalyticsPage = lazy(() => import('@/pages/analytics'));
 const AuditPage = lazy(() => import('@/pages/audit'));
@@ -223,6 +225,12 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     path: ROUTES.adminCurriculumEdit,
     page: CurriculumEditor,
     anyPermission: [PERMISSIONS.CURRICULA_CREATE, PERMISSIONS.CURRICULA_UPDATE, PERMISSIONS.CURRICULA_DELETE],
+  },
+  {
+    path: ROUTES.adminStudyGuide,
+    page: StudyGuideAdmin,
+    permission: PERMISSIONS.STUDY_GUIDES_UPDATE,
+    menu: { section: 'Institucional', label: 'Guía de estudio', icon: NotebookPen },
   },
 
   // Seguridad

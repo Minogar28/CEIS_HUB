@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, Lightbulb, Link2, Play, Wrench, type LucideIcon
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { STUDY_RESOURCE_TYPE_LABELS, type GuideSubject, type SemesterTip, type StudyResource, type StudyResourceType } from '@/types/curriculum.types';
+import { STUDY_RESOURCE_TYPE_LABELS, type GuideSubject, type SemesterTip, type StudyResource, type StudyResourceType } from '@/types/studyGuide.types';
 
 const TYPE_ICONS: Record<StudyResourceType, LucideIcon> = {
   video: Play,

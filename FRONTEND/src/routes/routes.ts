@@ -38,6 +38,7 @@ export const ROUTES = {
   adminCalendar: '/admin/calendario',
   adminCurricula: '/admin/pensum',
   adminCurriculumEdit: '/admin/pensum/:id',
+  adminStudyGuide: '/admin/guia-estudio',
   adminAnalytics: '/admin/analitica',
   adminAudit: '/admin/auditoria',
   adminSettings: '/admin/configuracion',
