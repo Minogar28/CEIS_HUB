@@ -5,9 +5,21 @@ const slugify = require('../../Shared/slugify');
 const { parseListParams, toPaginated } = require('../../Shared/pagination');
 const roleRepository = require('../../Repositories/Role');
 const permissionRepository = require('../../Repositories/Permission');
+const { isRoleManager } = require('../../Shared/authorization');
+const { PERMISSIONS: P } = require('../../Shared/permissions');
 const { toRoleDto } = require('../../Mappers/security');
 
 const SORTABLE = { name: 'name', slug: 'slug', createdAt: 'createdAt' };
+
+/** Solo sirven en los roles que pueden gestionar roles; en cualquier otro quedarían sin efecto. */
+const RESERVED = [P.ROLES_CREATE, P.ROLES_UPDATE, P.ROLES_DELETE];
+const MANAGER_SLUGS = ['superadmin', 'admin-ceis'];
+
+const assertRoleManager = (actor) => {
+  if (!isRoleManager(actor)) {
+    throw AppError.forbidden('Solo el superadministrador y el Administrador CEIS gestionan roles.', 'ROLE_MANAGERS_ONLY');
+  }
+};
 
 const getOrFail = async (id, actor, options) => {
   const role = await roleRepository.findById(id, actor.companyId, options);
@@ -17,9 +29,10 @@ const getOrFail = async (id, actor, options) => {
 
 /**
  * Traduce claves a ids. Un actor que no es superadmin solo puede conceder permisos
- * que él mismo tiene: evita que alguien con roles.update se otorgue todo.
+ * que él mismo tiene: evita que alguien con roles.update se otorgue todo. Los que el rol
+ * ya tenía se respetan, para poder editarlo sin quitárselos.
  */
-const resolvePermissionIds = async (keys, actor, transaction) => {
+const resolvePermissionIds = async (keys, actor, transaction, { slug, current = [] } = {}) => {
   const unique = [...new Set(keys)];
   const permissions = await permissionRepository.findByKeys(unique, { transaction });
   if (permissions.length !== unique.length) {
@@ -27,8 +40,12 @@ const resolvePermissionIds = async (keys, actor, transaction) => {
       permissions: 'Alguno de los permisos no existe.',
     });
   }
+  const added = unique.filter((key) => !current.includes(key));
+  if (!MANAGER_SLUGS.includes(slug) && added.some((key) => RESERVED.includes(key))) {
+    throw AppError.forbidden('Crear, editar y eliminar roles está reservado a los administradores.', 'PERMISSION_RESERVED');
+  }
   if (!actor.isSuperadmin) {
-    const foreign = unique.filter((key) => !actor.permissions.has(key));
+    const foreign = added.filter((key) => !actor.permissions.has(key));
     if (foreign.length) {
       throw AppError.forbidden('No puedes conceder permisos que tu cuenta no tiene.', 'PERMISSION_ESCALATION');
     }
@@ -54,6 +71,7 @@ const listAll = async (actor) => (await roleRepository.findAll(actor.companyId))
 const get = async (id, actor) => toRoleDto(await getOrFail(id, actor));
 
 const create = async ({ name, description, permissions }, actor) => {
+  assertRoleManager(actor);
   const id = await sequelize.transaction(async (transaction) => {
     const slug = slugify(name);
     await assertSlugFree(slug, actor, null, transaction);
@@ -70,6 +88,7 @@ const create = async ({ name, description, permissions }, actor) => {
 };
 
 const update = async (id, payload, actor) => {
+  assertRoleManager(actor);
   await sequelize.transaction(async (transaction) => {
     const role = await getOrFail(id, actor, { transaction });
     if (role.slug === 'superadmin' && !actor.isSuperadmin) {
@@ -87,7 +106,7 @@ const update = async (id, payload, actor) => {
     await roleRepository.update(role, changes, { transaction });
 
     if (payload.permissions) {
-      const permissionIds = await resolvePermissionIds(payload.permissions, actor, transaction);
+      const permissionIds = await resolvePermissionIds(payload.permissions, actor, transaction, { slug: role.slug, current: toRoleDto(role).permissions });
       await roleRepository.syncPermissions(role.id, permissionIds, { actorId: actor.id, companyId: actor.companyId, transaction });
     }
     await audit.log({ actor, action: 'roles.update', entity: 'roles', entityId: role.id, metadata: payload, transaction });
@@ -96,6 +115,7 @@ const update = async (id, payload, actor) => {
 };
 
 const remove = async (id, actor) => {
+  assertRoleManager(actor);
   await sequelize.transaction(async (transaction) => {
     const role = await getOrFail(id, actor, { transaction });
     if (role.isSystem) throw AppError.forbidden('Los roles del sistema no se pueden eliminar.', 'ROLE_PROTECTED');

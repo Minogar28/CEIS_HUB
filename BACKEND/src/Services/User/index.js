@@ -5,13 +5,14 @@ const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
-const { hasPermission } = require('../../Shared/authorization');
+const { hasPermission, isRoleManager } = require('../../Shared/authorization');
 const { PERMISSIONS } = require('../../Shared/permissions');
 const userRepository = require('../../Repositories/User');
 const roleRepository = require('../../Repositories/Role');
 const { toUserAccountDto, isSuperadmin } = require('../../Mappers/security');
 const logger = require('../../Shared/logger');
 const authService = require('../Auth');
+const media = require('../MediaFile');
 
 const SORTABLE = {
   name: 'firstName',
@@ -36,7 +37,8 @@ const getOrFail = async (id, actor) => {
 /**
  * Valida los roles a asignar:
  * - el actor necesita users.assign_roles;
- * - solo un superadmin puede otorgar el rol superadmin (evita escalada de privilegios).
+ * - solo un superadmin puede otorgar el rol superadmin, y solo un administrador el de Administrador CEIS
+ *   (evita escalada de privilegios).
  */
 const resolveRoles = async (roleIds, actor, transaction) => {
   if (!hasPermission(actor, PERMISSIONS.USERS_ASSIGN_ROLES)) {
@@ -51,6 +53,9 @@ const resolveRoles = async (roleIds, actor, transaction) => {
   }
   if (!actor.isSuperadmin && roles.some((r) => r.slug === 'superadmin')) {
     throw AppError.forbidden('Solo un superadministrador puede otorgar ese rol.', 'SUPERADMIN_PROTECTED');
+  }
+  if (!isRoleManager(actor) && roles.some((r) => r.slug === 'admin-ceis')) {
+    throw AppError.forbidden('Solo un administrador puede otorgar ese rol.', 'ROLE_MANAGERS_ONLY');
   }
   return roles;
 };
@@ -183,6 +188,10 @@ const remove = async (id, actor) => {
   if (user.id === actor.id) throw AppError.badRequest('No puedes eliminar tu propia cuenta.', 'SELF_DELETE');
 
   await sequelize.transaction(async (transaction) => {
+    // La foto es pública: no debe sobrevivir a la cuenta
+    const avatar = user.avatarUrl;
+    await userRepository.update(user, { avatarUrl: null }, { transaction });
+    await media.releaseImages([avatar], [], transaction);
     await userRepository.softDelete(user, { transaction });
     await audit.log({ actor, action: 'users.delete', entity: 'users', entityId: user.id, transaction });
   });
