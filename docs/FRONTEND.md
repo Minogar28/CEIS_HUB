@@ -15,7 +15,7 @@ Portal del Consejo Estudiantil de Ingeniería de Sistemas (UdeC). Sitio público
 | Formularios | React Hook Form + Zod |
 | Iconos / Notificaciones | lucide-react (única librería; el logo de WhatsApp va en línea) · sonner |
 | Diagramas | React Flow (`@xyflow/react`): malla curricular descargable en PNG |
-| Efectos | Componentes de React Bits copiados en `components/reactbits/` (BranchedMenu, SpotlightCard, PulseHeart, PeekRating, Lanyard, ChromaGrid, Stepper…) |
+| Efectos | Componentes de React Bits copiados en `components/reactbits/` (BranchedMenu, SpotlightCard, PulseHeart, PeekRating, Lanyard, ChromaGrid, Stepper, FoldSend, ProfileCard, ReflectiveCard…) |
 
 ## Arquitectura
 
@@ -79,7 +79,7 @@ src/
 │       ├── components/      # UI del módulo (sin lógica)
 │       ├── hooks/           # estado + efectos + llamadas a services
 │       ├── helpers/         # funciones puras, schemas zod, constantes
-│       └── admin/           # vistas del panel junto a su página pública (events, seedbeds, curriculum, about)
+│       └── admin/           # vistas del panel junto a su página pública (about, curriculum, events, news, seedbeds, studyguide)
 ├── routes/              # routes.ts (paths), appRoutes.tsx (tabla), Router.tsx, ProtectedRoute.tsx
 ├── services/            # http.ts, <dominio>.service.ts
 ├── states/              # AuthContext, ThemeContext, ScrollContext
