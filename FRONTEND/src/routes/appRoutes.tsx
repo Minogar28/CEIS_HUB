@@ -65,6 +65,7 @@ const Curriculum = lazy(() => import('@/pages/curriculum'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
+const Profile = lazy(() => import('@/pages/profile'));
 
 export const PUBLIC_ROUTES: RouteDef[] = [
   // La entrada de la app es el login: '/' exige sesión y vuelve aquí tras entrar.
@@ -76,6 +77,7 @@ export const PUBLIC_ROUTES: RouteDef[] = [
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
   { path: ROUTES.aboutCeis, page: AboutCeis },
   { path: ROUTES.contact, page: AboutCeis },
+  { path: ROUTES.profile, page: Profile, requiresAuth: true },
 ];
 
 // ─── Autenticación ──────────────────────────────────────────────────────────

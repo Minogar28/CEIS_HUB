@@ -10,6 +10,7 @@ export const ROUTES = {
   seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',
   contact: '/contacto',
+  profile: '/perfil',
 
   // Autenticación
   login: '/login',
