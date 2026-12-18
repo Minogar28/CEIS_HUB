@@ -1,0 +1,101 @@
+const { api, createUser, auth, closeDb } = require('../helpers');
+
+afterAll(closeDb);
+
+let admin;
+let editor;
+beforeAll(async () => {
+  admin = await createUser({ roles: ['superadmin'] });
+  editor = await createUser({ permissions: ['settings.read', 'news.create'] });
+});
+
+const put = (module, sections, token = admin.token) => api().put(`/api/site/modules/${module}`).set(auth(token)).send({ sections });
+const modules = async () => (await api().get('/api/site/modules')).body;
+const PNG = Buffer.from('89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D4944415478DA63FCCF00000301010018DD8DB00000000049454E44AE426082', 'hex');
+
+describe('personalización de módulos', () => {
+  it('devuelve el contenido que el seeder cargó en la BD para todas las páginas', async () => {
+    const body = await modules();
+    expect(Object.keys(body).sort()).toEqual(['about', 'calendar', 'curriculum', 'events', 'home', 'news', 'seedbeds']);
+    expect(body.home.map((s) => s.key)).toEqual(['hero', 'events', 'news', 'contact']);
+    expect(body.home.every((s) => s.visible)).toBe(true);
+    expect(body.about.find((s) => s.key === 'committees').items[0].points.length).toBeGreaterThan(0);
+  });
+
+  it('guarda textos, visibilidad y orden; las omitidas vuelven vacías y ocultas, sin texto inventado', async () => {
+    const { home } = await modules();
+    const news = { ...home.find((s) => s.key === 'news'), title: 'Lo último' };
+    const events = { ...home.find((s) => s.key === 'events'), visible: false };
+    const res = await put('home', [news, events]);
+    expect(res.status).toBe(200);
+
+    const saved = (await modules()).home;
+    expect(saved.map((s) => s.key)).toEqual(['news', 'events', 'hero', 'contact']);
+    expect(saved[0].title).toBe('Lo último');
+    expect(saved[1].visible).toBe(false);
+    expect(saved[2]).toMatchObject({ key: 'hero', visible: false, title: '', subtitle: '', items: [] });
+
+    const reset = await api().delete('/api/site/modules/home').set(auth(admin.token));
+    expect(reset.body.map((s) => s.key)).toEqual(home.map((s) => s.key));
+    expect((await modules()).home).toEqual(home);
+  });
+
+  it('exige settings.update y valida secciones, enlaces e imágenes', async () => {
+    expect((await put('home', [], editor.token)).status).toBe(403);
+    expect((await api().put('/api/site/modules/home').send({ sections: [] })).status).toBe(401);
+    expect((await put('inventado', [])).status).toBe(422);
+    expect((await put('home', [{ key: 'board' }])).status).toBe(422);
+    expect((await put('home', [{ key: 'hero' }, { key: 'hero' }])).status).toBe(422);
+
+    const bad = await put('about', [{ key: 'pillars', items: [{ title: 'X', url: 'javascript:alert(1)', image: '/etc/passwd' }] }]);
+    expect(bad.status).toBe(422);
+    expect(bad.body.fields['sections.0.items.0.url']).toBeDefined();
+    expect(bad.body.fields['sections.0.items.0.image']).toBeDefined();
+  });
+
+  it('al reemplazar una imagen de una sección se borra la anterior', async () => {
+    const image = async () =>
+      (await api().post('/api/files/images').set(auth(admin.token)).attach('file', PNG, { filename: 'logo.png', contentType: 'image/png' })).body.url;
+    const [first, second] = [await image(), await image()];
+    const section = (url) => [{ key: 'directorates', title: 'Direcciones', items: [{ title: 'Bienestar', image: url }] }];
+    expect((await put('about', section(first))).status).toBe(200);
+    expect((await put('about', section(second))).status).toBe(200);
+    expect((await api().get(first)).status).toBe(404);
+    expect((await api().get(second)).status).toBe(200);
+    await api().delete('/api/site/modules/about').set(auth(admin.token));
+    expect((await api().get(second)).status).toBe(404);
+  });
+});
+
+describe('fotos de grupo y recuerdos', () => {
+  const image = async () =>
+    (await api().post('/api/files/images').set(auth(admin.token)).attach('file', PNG, { filename: 'foto.png', contentType: 'image/png' })).body.url;
+
+  it('"Recuerdos" guarda varias fotos con su pie, es público y libera las que se quitan', async () => {
+    const [a, b] = [await image(), await image()];
+    const photos = [{ image: a, caption: 'Hackathon 2025' }, { image: b, caption: '' }];
+    expect((await api().put('/api/site/memories').set(auth(editor.token)).send({ photos })).status).toBe(403);
+    const saved = await api().put('/api/site/memories').set(auth(admin.token)).send({ photos });
+    expect(saved.status).toBe(200);
+    expect((await api().get('/api/site/memories')).body).toEqual(photos);
+
+    expect((await api().put('/api/site/memories').set(auth(admin.token)).send({ photos: [photos[1]] })).status).toBe(200);
+    expect((await api().get(a)).status).toBe(404);
+    expect((await api().get(b)).status).toBe(200);
+    const bad = await api().put('/api/site/memories').set(auth(admin.token)).send({ photos: [{ image: '/etc/passwd' }] });
+    expect(bad.status).toBe(422);
+  });
+
+  it('un periodo guarda varias fotos de grupo y suelta las que se quitan', async () => {
+    const [a, b] = [await image(), await image()];
+    const period = await api().post('/api/ceis/board-periods').set(auth(admin.token))
+      .send({ name: `Fotos ${Date.now()}`, startDate: '2024-01-01', groupPhotos: [a, b] });
+    expect(period.status).toBe(201);
+    expect(period.body.groupPhotos).toEqual([a, b]);
+    const updated = await api().patch(`/api/ceis/board-periods/${period.body.id}`).set(auth(admin.token)).send({ groupPhotos: [b] });
+    expect(updated.body.groupPhotos).toEqual([b]);
+    expect((await api().get(a)).status).toBe(404);
+    await api().delete(`/api/ceis/board-periods/${period.body.id}`).set(auth(admin.token));
+    expect((await api().get(b)).status).toBe(404);
+  });
+});

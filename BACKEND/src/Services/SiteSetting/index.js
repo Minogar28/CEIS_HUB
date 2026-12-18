@@ -1,52 +1,91 @@
 const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
+const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const { MODULES, sectionKeys, mergeSections, fillFooter } = require('../../Shared/siteModules');
+// Contenido inicial que carga el seeder; aquí solo se usa para "Restaurar contenido original"
+const initialContent = require('../../Database/seeders/data/contenido-sitio.json');
+const media = require('../MediaFile');
 const repository = require('../../Repositories/SiteSetting');
 
 const FOOTER_KEY = 'footer';
+const MODULE_PREFIX = 'module:';
+const MEMORIES_KEY = 'memories';
 
-/** Contenido de fábrica del pie de página: el que tenía el sitio antes de ser editable. */
-const DEFAULT_FOOTER = Object.freeze({
-  description:
-    'Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas de la Universidad de Cartagena. Uniendo la comunidad académica, proyectos, eventos y recursos de estudio.',
-  addressLines: ['Campus Piedra de Bolívar', 'Facultad de Ingeniería · Universidad de Cartagena'],
-  contactEmail: '',
-  columns: [
-    {
-      title: 'Navegación',
-      links: [
-        { label: 'Noticias y comunicados', url: '/noticias' },
-        { label: 'Calendario de eventos', url: '/eventos' },
-        { label: 'Semilleros de investigación', url: '/semilleros' },
-        { label: 'Pensum interactivo', url: '/pensum' },
-        { label: 'Sobre la Mesa Directiva', url: '/ceis' },
-      ],
-    },
-    {
-      title: 'Enlaces UdeC',
-      links: [
-        { label: 'Portal Universidad', url: 'https://www.unicartagena.edu.co' },
-        { label: 'Plataforma SIA', url: 'https://sia.unicartagena.edu.co' },
-        { label: 'Campus Virtual', url: 'https://aulavirtual.unicartagena.edu.co' },
-      ],
-    },
-  ],
-  copyright: '© {year} CEIS — Consejo Estudiantil de Ingeniería de Sistemas | Universidad de Cartagena',
-});
-
-/** Público. Si nunca se editó, devuelve el contenido de fábrica. */
+/** Público. Solo lo guardado en la BD; sin fila, un pie vacío. */
 const getFooter = async () => {
   const row = await repository.findByKey(FOOTER_KEY, config.companyId);
-  return { ...DEFAULT_FOOTER, ...(row ? row.value : {}) };
+  return fillFooter(row ? row.value : null);
 };
+
+const lockSetting = (key, actor, transaction) =>
+  repository.findByKey(key, actor.companyId, { transaction, lock: transaction.LOCK.UPDATE });
+
+const saveSetting = (row, key, value, actor, transaction) =>
+  row
+    ? repository.update(row, { value, updatedBy: actor.id }, { transaction })
+    : repository.create({ key, value, companyId: actor.companyId, createdBy: actor.id }, { transaction });
 
 const updateFooter = async (value, actor) =>
   sequelize.transaction(async (transaction) => {
-    const row = await repository.findByKey(FOOTER_KEY, actor.companyId, { transaction, lock: transaction.LOCK.UPDATE });
-    if (row) await repository.update(row, { value, updatedBy: actor.id }, { transaction });
-    else await repository.create({ key: FOOTER_KEY, value, companyId: actor.companyId, createdBy: actor.id }, { transaction });
-    await audit.log({ actor, action: 'settings.update_footer', entity: 'site_settings', entityId: row ? row.id : null, transaction });
-    return { ...DEFAULT_FOOTER, ...value };
+    const row = await lockSetting(FOOTER_KEY, actor, transaction);
+    const saved = await saveSetting(row, FOOTER_KEY, value, actor, transaction);
+    await audit.log({ actor, action: 'settings.update_footer', entity: 'site_settings', entityId: saved.id, transaction });
+    return fillFooter(value);
   });
 
-module.exports = { getFooter, updateFooter, DEFAULT_FOOTER };
+/** Público: fotos de "Recuerdos" (eventos pasados y trabajo con los estudiantes), en su orden. */
+const getMemories = async () => {
+  const row = await repository.findByKey(MEMORIES_KEY, config.companyId);
+  return row ? row.value.photos || [] : [];
+};
+
+const updateMemories = async (photos, actor) =>
+  sequelize.transaction(async (transaction) => {
+    const row = await lockSetting(MEMORIES_KEY, actor, transaction);
+    const previous = (row ? row.value.photos || [] : []).map((p) => p.image);
+    const saved = await saveSetting(row, MEMORIES_KEY, { photos }, actor, transaction);
+    await media.releaseImages(previous, photos.map((p) => p.image), transaction);
+    await audit.log({ actor, action: 'settings.update_memories', entity: 'site_settings', entityId: saved.id, metadata: { count: photos.length }, transaction });
+    return photos;
+  });
+
+/** Público: secciones de todas las páginas en una sola respuesta, tal como están en la BD. */
+const getModules = async () => {
+  const rows = await repository.findByPrefix(MODULE_PREFIX, config.companyId);
+  const stored = new Map(rows.map((r) => [r.key.slice(MODULE_PREFIX.length), r.value.sections]));
+  return Object.fromEntries(MODULES.map((m) => [m, mergeSections(m, stored.get(m))]));
+};
+
+const imagesOf = (sections = []) => sections.flatMap((s) => (s.items || []).map((i) => i.image));
+
+const updateModule = async (module, sections, actor) => {
+  const keys = sections.map((s) => s.key);
+  const known = sectionKeys(module);
+  if (new Set(keys).size !== keys.length || keys.some((k) => !known.includes(k))) {
+    throw AppError.validation({ sections: 'Hay secciones repetidas o que no pertenecen a esta página' });
+  }
+  return sequelize.transaction(async (transaction) => {
+    const key = MODULE_PREFIX + module;
+    const row = await lockSetting(key, actor, transaction);
+    const previous = imagesOf(row ? row.value.sections : []);
+    const saved = await saveSetting(row, key, { sections }, actor, transaction);
+    await media.releaseImages(previous, imagesOf(sections), transaction);
+    await audit.log({ actor, action: 'settings.update_module', entity: 'site_settings', entityId: saved.id, metadata: { module }, transaction });
+    return mergeSections(module, sections);
+  });
+};
+
+/** Vuelve a guardar en la BD el contenido inicial de la página (el que carga el seeder). */
+const resetModule = async (module, actor) =>
+  sequelize.transaction(async (transaction) => {
+    const key = MODULE_PREFIX + module;
+    const sections = mergeSections(module, initialContent.modules[module]);
+    const row = await lockSetting(key, actor, transaction);
+    await media.releaseImages(imagesOf(row ? row.value.sections : []), imagesOf(sections), transaction);
+    const saved = await saveSetting(row, key, { sections }, actor, transaction);
+    await audit.log({ actor, action: 'settings.reset_module', entity: 'site_settings', entityId: saved.id, metadata: { module }, transaction });
+    return sections;
+  });
+
+module.exports = { getFooter, updateFooter, getMemories, updateMemories, getModules, updateModule, resetModule };

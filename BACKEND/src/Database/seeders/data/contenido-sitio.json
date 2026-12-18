@@ -1,0 +1,262 @@
+{
+  "footer": {
+    "description": "Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas de la Universidad de Cartagena. Uniendo la comunidad académica, proyectos, eventos y recursos de estudio.",
+    "addressLines": [
+      "Campus Piedra de Bolívar",
+      "Facultad de Ingeniería · Universidad de Cartagena"
+    ],
+    "contactEmail": "",
+    "columns": [
+      {
+        "title": "Navegación",
+        "links": [
+          {
+            "label": "Noticias y comunicados",
+            "url": "/noticias"
+          },
+          {
+            "label": "Calendario de eventos",
+            "url": "/eventos"
+          },
+          {
+            "label": "Semilleros de investigación",
+            "url": "/semilleros"
+          },
+          {
+            "label": "Pensum interactivo",
+            "url": "/pensum"
+          },
+          {
+            "label": "Sobre la Junta Directiva",
+            "url": "/ceis"
+          }
+        ]
+      },
+      {
+        "title": "Enlaces UdeC",
+        "links": [
+          {
+            "label": "Portal Universidad",
+            "url": "https://www.unicartagena.edu.co"
+          },
+          {
+            "label": "Plataforma SIA",
+            "url": "https://sia.unicartagena.edu.co"
+          },
+          {
+            "label": "Campus Virtual",
+            "url": "https://aulavirtual.unicartagena.edu.co"
+          }
+        ]
+      }
+    ],
+    "copyright": "© {year} CEIS — Consejo Estudiantil de Ingeniería de Sistemas | Universidad de Cartagena"
+  },
+  "modules": {
+    "home": [
+      {
+        "key": "hero",
+        "eyebrow": "Portal Oficial Estudiantil · Universidad de Cartagena",
+        "title": "Bienvenido al Hub de",
+        "highlight": "Ingeniería de Sistemas",
+        "subtitle": "Plataforma de información, recursos académicos, eventos y gestión estudiantil liderada por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).",
+        "items": [
+          {
+            "title": "Ver eventos",
+            "url": "/eventos",
+            "icon": "calendar"
+          },
+          {
+            "title": "Ver pensum",
+            "url": "/pensum",
+            "icon": "book"
+          }
+        ]
+      },
+      {
+        "key": "events",
+        "title": "Próximos Eventos"
+      },
+      {
+        "key": "news",
+        "title": "Comunicados y Noticias",
+        "eyebrow": "Portal Oficial Estudiantil · Noticias Destacadas"
+      },
+      {
+        "key": "contact",
+        "eyebrow": "Representación y Acompañamiento Estudiantil",
+        "title": "¿Tienes dudas, peticiones o propuestas?",
+        "subtitle": "El CEIS es tu voz ante el comité curricular y el consejo de facultad. Contáctanos o radica tu solicitud para brindarte apoyo académico y administrativo."
+      }
+    ],
+    "news": [
+      {
+        "key": "header",
+        "title": "Noticias y comunicados",
+        "subtitle": "Decisiones del comité curricular, convocatorias de monitorías y pronunciamientos oficiales del Consejo Estudiantil."
+      },
+      {
+        "key": "featured",
+        "eyebrow": "Boletín Oficial de Ingeniería de Sistemas"
+      }
+    ],
+    "events": [
+      {
+        "key": "header",
+        "title": "Eventos, talleres y hackathons",
+        "subtitle": "Actividades formativas, torneos de programación, congresos y asambleas organizadas por el Consejo Estudiantil de Ingeniería de Sistemas."
+      }
+    ],
+    "calendar": [
+      {
+        "key": "header",
+        "title": "Calendario",
+        "subtitle": "Eventos y noticias del programa, mes a mes o por semana."
+      }
+    ],
+    "seedbeds": [
+      {
+        "key": "header",
+        "title": "Semilleros de Investigación",
+        "subtitle": "Grupos de estudiantes que investigan junto a docentes tutores del programa de Ingeniería de Sistemas. Conoce sus líneas de trabajo y postúlate al que se ajuste a tus intereses."
+      }
+    ],
+    "curriculum": [
+      {
+        "key": "header",
+        "title": "Pensum interactivo de Ingeniería de Sistemas",
+        "subtitle": "Consulta las asignaturas por semestre, sus prerrequisitos y simula tu avance en la carrera."
+      }
+    ],
+    "about": [
+      {
+        "key": "hero",
+        "title": "Consejo Estudiantil de Ingeniería de Sistemas (CEIS)",
+        "subtitle": "Somos el órgano representativo, democrático y autónomo de los estudiantes de Ingeniería de Sistemas de la Universidad de Cartagena. Trabajamos por la excelencia académica, la defensa de los derechos estudiantiles y la innovación tecnológica."
+      },
+      {
+        "key": "pillars",
+        "title": "Nuestros Pilares Fundamentales",
+        "subtitle": "Principios que orientan cada acción, proyecto y representación del CEIS",
+        "items": [
+          {
+            "title": "Representación Genuina",
+            "description": "Llevamos tu voz y peticiones ante el Comité Curricular, el Consejo de Facultad y la Decanatura para asegurar un trato justo y procesos transparentes.",
+            "icon": "megaphone"
+          },
+          {
+            "title": "Impulso Tecnológico",
+            "description": "Organizamos talleres de vanguardia, hackathons y creamos plataformas como CEIS HUB para potenciar las habilidades técnicas y de desarrollo de la comunidad.",
+            "icon": "code"
+          },
+          {
+            "title": "Comunidad y Bienestar",
+            "description": "Fomentamos la integración mediante la Semana de Sistemas, torneos recreativos, monitorías entre pares y asesorías personalizadas.",
+            "icon": "heart"
+          }
+        ]
+      },
+      {
+        "key": "board",
+        "title": "Junta Directiva",
+        "subtitle": "Representantes elegidos democráticamente por la asamblea de estudiantes"
+      },
+      {
+        "key": "representatives",
+        "title": "Representantes por semestre",
+        "subtitle": "Tu voz ante el consejo: busca a quien representa tu semestre y jornada."
+      },
+      {
+        "key": "directorates",
+        "title": "Direcciones del CEIS",
+        "subtitle": "Áreas estratégicas de gestión permanente, cada una representada por su emblema oficial",
+        "items": [
+          {
+            "title": "Dirección de Bienestar",
+            "description": "Pedagogía y bienestar estudiantil: salud mental, deporte, arte y actividades recreativas para toda la comunidad.",
+            "image": "/direccion-bienestar.png"
+          },
+          {
+            "title": "Dirección de Comunicaciones",
+            "description": "Imagen institucional del CEIS, gestión de redes sociales, boletines y cobertura oficial de eventos.",
+            "image": "/direccion-comunicaciones.png"
+          },
+          {
+            "title": "Dirección Financiera",
+            "description": "Administración transparente del presupuesto, tesorería y rendición de cuentas del Consejo Estudiantil.",
+            "image": "/direccion-financiera.png"
+          },
+          {
+            "title": "Dirección de Logística",
+            "description": "Planeación y coordinación operativa de espacios, recursos y cronogramas para las actividades del CEIS.",
+            "image": "/direccion-logistica.png"
+          },
+          {
+            "title": "Dirección de Veeduría",
+            "description": "Control social y seguimiento a la gestión académica y administrativa en beneficio de los estudiantes.",
+            "image": "/direccion-veeduria.png"
+          }
+        ]
+      },
+      {
+        "key": "committees",
+        "title": "Comités de Trabajo Especializados",
+        "subtitle": "Equipos de estudiantes voluntarios enfocados en áreas estratégicas del programa",
+        "items": [
+          {
+            "title": "Comité Académico y Curricular",
+            "badge": "Sofía Elena Mendoza",
+            "description": "Atiende dudas sobre homologaciones, créditos, adiciones/cancelaciones y asesora en reclamaciones ante profesores o consejo.",
+            "points": [
+              "Revisión y canalización de solicitudes PQRS académicas.",
+              "Organización de monitorías y grupos de estudio entre pares.",
+              "Representación en comités de currículo."
+            ]
+          },
+          {
+            "title": "Comité Tecnológico y de Innovación",
+            "badge": "Manuel Francisco Amell Gil",
+            "description": "Desarrolla y mantiene la infraestructura digital del programa, incluyendo el aplicativo CEIS HUB y talleres técnicos.",
+            "points": [
+              "Mantenimiento y desarrollo continuo de CEIS HUB.",
+              "Organización de Hackathons y ferias tecnológicas.",
+              "Talleres en Linux, Docker, Git y desarrollo de software."
+            ]
+          },
+          {
+            "title": "Comité de Logística, Eventos y Bienestar",
+            "badge": "Valentina Restrepo Castro",
+            "description": "Planifica la Semana de Sistemas, torneos deportivos, jornadas recreativas y actividades de integración estudiantil.",
+            "points": [
+              "Coordinación de la Semana de Ingeniería de Sistemas.",
+              "Gestión de espacios, auditorios y refrigerios.",
+              "Torneos de ajedrez, e-sports y fútbol intersemestral."
+            ]
+          }
+        ]
+      },
+      {
+        "key": "documents",
+        "title": "Estatutos y Normatividad",
+        "subtitle": "Documentos oficiales y reglamentarios de consulta pública para la comunidad"
+      },
+      {
+        "key": "contact",
+        "title": "Oficina del CEIS en Campus",
+        "subtitle": "Visítanos en la oficina estudiantil de la Facultad de Ingeniería o escríbenos directamente a través de este formulario para cualquier inquietud o propuesta académica.",
+        "items": [
+          {
+            "title": "Campus Piedra de Bolívar",
+            "description": "Av. del Consulado, Calle 30 #48-152, Bloque de Ingeniería · Cartagena, Colombia",
+            "icon": "pin"
+          },
+          {
+            "title": "Correo Oficial",
+            "description": "ceis@unicartagena.edu.co",
+            "icon": "mail"
+          }
+        ]
+      }
+    ]
+  }
+}
