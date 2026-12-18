@@ -42,7 +42,8 @@ test('Recuerdos: se suben varias fotos en Configuración y salen en carrusel en 
 test('404: el mensaje se descifra y queda legible para lectores de pantalla', async ({ page }) => {
   await page.goto('/no-existe-esta-pagina');
   await expect(page.getByRole('heading', { level: 1, name: '¡Ups!' })).toBeVisible();
-  await expect(page.getByText('parece que esto no está disponible', { exact: true })).toBeAttached();
+  // El texto real está en la copia para lectores de pantalla (las letras animadas van ocultas)
+  await expect(page.locator('.sr-only', { hasText: 'parece que esto no está disponible' })).toBeAttached();
   // Al terminar, las letras visibles muestran el texto real
   await expect(page.locator('h1 [aria-hidden]')).toHaveText('¡Ups!', { timeout: 5_000 });
   await expect(page.locator('svg .circuit-pulse').first()).toBeAttached();
