@@ -1,6 +1,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const config = require('../Config');
+const { isZip, readEntries } = require('./zip');
 
 /** Debe coincidir con ACCEPTED_MIME_TYPES de FRONTEND/src/types/documents.types.ts */
 const ACCEPTED_MIME_TYPES = [
@@ -30,23 +31,44 @@ const ATTACHMENT_MIME_TYPES = ACCEPTED_MIME_TYPES.filter((m) => m === 'applicati
 
 const PREVIEWABLE = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'text/csv'];
 
+const startsWith = (buffer, bytes, offset = 0) =>
+  buffer.length >= offset + bytes.length && bytes.every((byte, i) => buffer[offset + i] === byte);
+
+/** Carpeta que identifica cada formato OOXML dentro de su ZIP. */
+const OOXML_FOLDERS = {
+  'word/': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xl/': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'ppt/': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+};
+
+const detectZip = (buffer) => {
+  let names;
+  try {
+    names = readEntries(buffer).map((e) => e.name);
+  } catch {
+    return null;
+  }
+  if (!names.includes('[Content_Types].xml')) return 'application/zip';
+  const folder = Object.keys(OOXML_FOLDERS).find((prefix) => names.some((n) => n.startsWith(prefix)));
+  return folder ? OOXML_FOLDERS[folder] : 'application/zip';
+};
+
 /**
  * Determina el MIME REAL a partir de la firma binaria (magic numbers), no del
  * header ni de la extensión. Devuelve null si no es un tipo permitido.
  */
-const detectMimeType = async (buffer, declaredMime) => {
-  const { fromBuffer } = require('file-type'); // eslint-disable-line global-require
-  const detected = await fromBuffer(buffer);
-
-  if (!detected) {
-    // Texto plano no tiene firma: se acepta solo si lo declara y no contiene bytes nulos
-    if (TEXT.includes(declaredMime) && !buffer.subarray(0, 8192).includes(0)) return declaredMime;
-    return null;
-  }
-  if (detected.mime === 'application/x-cfb') return LEGACY_OFFICE.includes(declaredMime) ? declaredMime : null;
-  // OOXML es un zip: file-type distingue docx/xlsx/pptx; si solo ve zip se respeta el declarado OOXML
-  if (detected.mime === 'application/zip' && OOXML.includes(declaredMime)) return declaredMime;
-  return ACCEPTED_MIME_TYPES.includes(detected.mime) ? detected.mime : null;
+const detectMimeType = (buffer, declaredMime) => {
+  if (startsWith(buffer, [0x25, 0x50, 0x44, 0x46, 0x2d])) return 'application/pdf'; // %PDF-
+  if (startsWith(buffer, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+  if (startsWith(buffer, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+  if (startsWith(buffer, [0x52, 0x49, 0x46, 0x46]) && startsWith(buffer, [0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp'; // RIFF…WEBP
+  // .doc, .xls y .ppt comparten contenedor (OLE): se respeta cuál de ellos declara
+  if (startsWith(buffer, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return LEGACY_OFFICE.includes(declaredMime) ? declaredMime : null;
+  if (isZip(buffer)) return detectZip(buffer);
+  // El texto plano no tiene firma: se acepta solo si lo declara y no contiene bytes nulos ni cabecera de ejecutable
+  const isExecutable = startsWith(buffer, [0x4d, 0x5a]) || startsWith(buffer, [0x7f, 0x45, 0x4c, 0x46]);
+  if (TEXT.includes(declaredMime) && !isExecutable && !buffer.subarray(0, 8192).includes(0)) return declaredMime;
+  return null;
 };
 
 /** Neutraliza path traversal, caracteres de control y nombres reservados. */

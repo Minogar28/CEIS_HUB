@@ -2,7 +2,8 @@ const { MediaFile, News, Event, Seedbed } = require('../../Models');
 
 const ENTITY_MODELS = { news: News, events: Event, seedbeds: Seedbed };
 
-const findById = (id, options = {}) => MediaFile.findByPk(id, options);
+const findByPublicId = (publicId, options = {}) => MediaFile.findOne({ where: { publicId }, ...options });
+const findImages = (publicIds, options = {}) => MediaFile.findAll({ where: { publicId: publicIds, usage: 'imagen' }, ...options });
 
 const listAttachments = (entity, entityId, companyId) =>
   MediaFile.findAll({
@@ -24,4 +25,4 @@ const create = (data, options = {}) => MediaFile.create(data, options);
 
 const destroyMany = (ids, options = {}) => (ids.length ? MediaFile.destroy({ where: { id: ids }, ...options }) : 0);
 
-module.exports = { findById, listAttachments, findAttachments, countAttachments, entityExists, create, destroyMany };
+module.exports = { findByPublicId, findImages, listAttachments, findAttachments, countAttachments, entityExists, create, destroyMany };

@@ -6,6 +6,8 @@ const MediaFile = sequelize.define(
   'MediaFile',
   {
     id: id(),
+    /** Identificador de la URL pública: aleatorio, para que no se puedan enumerar los archivos. */
+    publicId: { type: DataTypes.UUID, allowNull: false, defaultValue: DataTypes.UUIDV4, field: 'id_publico' },
     externalId: { type: DataTypes.STRING(200), allowNull: false, field: 'id_externo' },
     name: { type: DataTypes.STRING(255), allowNull: false, field: 'nombre' },
     mimeType: { type: DataTypes.STRING(150), allowNull: false, field: 'mime_type' },

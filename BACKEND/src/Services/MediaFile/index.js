@@ -12,13 +12,14 @@ const {
   MAX_IMAGE_BYTES,
   ATTACHMENT_MIME_TYPES,
 } = require('../../Shared/files');
+const { FILE_URL } = require('../../Shared/fileUrl');
+const { stripImageMetadata } = require('../../Shared/imageMetadata');
 const repository = require('../../Repositories/MediaFile');
 const { toMediaFileDto } = require('../../Mappers/mediaFile');
 const seedbedPolicy = require('../Seedbed/policy');
 
 /** Máximo de adjuntos por registro: evita que una noticia se convierta en un repositorio. */
 const MAX_ATTACHMENTS = 10;
-const IMAGE_URL = /^\/api\/files\/(\d+)$/;
 
 const NOT_FOUND = () => AppError.notFound('El archivo no existe.');
 
@@ -39,14 +40,16 @@ const store = async (file, { usage, allowed, maxBytes, entity = null, entityId =
     const mb = Math.round(maxBytes / 1024 / 1024);
     throw AppError.badRequest(`El archivo supera el máximo de ${mb} MB.`, 'FILE_TOO_LARGE', { file: `Máximo ${mb} MB.` });
   }
-  const mimeType = await detectMimeType(file.buffer, file.mimetype);
+  const mimeType = detectMimeType(file.buffer, file.mimetype);
   if (!mimeType || !allowed.includes(mimeType)) {
     const hint = usage === 'imagen' ? 'Usa una imagen PNG, JPG o WebP.' : 'Usa un PDF, Word, Excel o PowerPoint.';
     throw AppError.badRequest(`El tipo de archivo no está permitido. ${hint}`, 'MIME_NOT_ALLOWED', { file: hint });
   }
 
   const name = fileName(file);
-  const externalId = await storage.upload({ buffer: file.buffer, name, mimeType, parentExternalId: null });
+  // Las fotos de celular llevan la ubicación en sus metadatos: no se publican
+  const buffer = usage === 'imagen' ? stripImageMetadata(file.buffer, mimeType) : file.buffer;
+  const externalId = await storage.upload({ buffer, name, mimeType, parentExternalId: null });
   try {
     return await sequelize.transaction(async (transaction) => {
       if (entity) {
@@ -56,7 +59,7 @@ const store = async (file, { usage, allowed, maxBytes, entity = null, entityId =
         }
       }
       const created = await repository.create(
-        { externalId, name, mimeType, size: file.size, usage, entity, entityId, companyId: actor.companyId, createdBy: actor.id },
+        { externalId, name, mimeType, size: buffer.length, usage, entity, entityId, companyId: actor.companyId, createdBy: actor.id },
         { transaction }
       );
       await audit.log({ actor, action: `files.upload_${usage}`, entity: 'files', entityId: created.id, metadata: { name, entity, entityId }, transaction });
@@ -81,8 +84,8 @@ const uploadAttachment = async (file, { entity, entityId }, actor) => {
 const listAttachments = async ({ entity, entityId }, companyId) =>
   (await repository.listAttachments(entity, entityId, companyId)).map(toMediaFileDto);
 
-const removeAttachment = async (id, actor) => {
-  const file = await repository.findById(id);
+const removeAttachment = async (publicId, actor) => {
+  const file = await repository.findByPublicId(publicId);
   if (!file || file.usage !== 'adjunto' || file.companyId !== actor.companyId) throw NOT_FOUND();
   if (!canEditEntity(actor, file.entity, file.entityId)) throw AppError.forbidden();
   await sequelize.transaction(async (transaction) => {
@@ -93,8 +96,8 @@ const removeAttachment = async (id, actor) => {
 };
 
 /** Público: binario de una foto o adjunto. */
-const open = async (id) => {
-  const file = await repository.findById(id);
+const open = async (publicId) => {
+  const file = await repository.findByPublicId(publicId);
   if (!file) throw NOT_FOUND();
   const stream = await storage.download(file.externalId).catch(() => {
     throw NOT_FOUND();
@@ -118,11 +121,9 @@ const removeBinariesAfterCommit = (files, transaction) => {
  */
 const releaseImages = async (urls, keep, transaction) => {
   const keepSet = new Set(keep.filter(Boolean));
-  const ids = [...new Set(urls.filter((u) => u && !keepSet.has(u)).map((u) => (IMAGE_URL.exec(u) || [])[1]).filter(Boolean))];
-  if (!ids.length) return;
-  const files = (await Promise.all(ids.map((fid) => repository.findById(fid, { transaction })))).filter(
-    (f) => f && f.usage === 'imagen'
-  );
+  const publicIds = [...new Set(urls.filter((u) => u && !keepSet.has(u)).map((u) => (FILE_URL.exec(u) || [])[1]).filter(Boolean))];
+  if (!publicIds.length) return;
+  const files = await repository.findImages(publicIds, { transaction });
   await repository.destroyMany(files.map((f) => f.id), { transaction });
   removeBinariesAfterCommit(files, transaction);
 };
