@@ -9,7 +9,8 @@ const BoardPeriod = sequelize.define(
     startDate: { type: DataTypes.DATEONLY, allowNull: false, field: 'fecha_inicio' },
     endDate: { type: DataTypes.DATEONLY, field: 'fecha_fin' },
     description: { type: DataTypes.TEXT, allowNull: false, defaultValue: '', field: 'descripcion' },
-    groupPhotoUrl: { type: DataTypes.TEXT, field: 'foto_grupo_url' },
+    /** Fotos de grupo del periodo, en el orden en que se muestran. */
+    groupPhotos: { type: DataTypes.ARRAY(DataTypes.TEXT), allowNull: false, defaultValue: [], field: 'fotos_grupo' },
     isCurrent: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'vigente' },
     ...audit(),
   },

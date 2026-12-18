@@ -8,7 +8,7 @@ const memberRepository = require('../../Repositories/BoardMember');
 const representativeRepository = require('../../Repositories/SemesterRepresentative');
 const { toBoardPeriodDto, toBoardMemberDto, toRepresentativeDto } = require('../../Mappers/boardMember');
 
-const toAttributes = ({ groupPhoto, ...rest }) => ({ ...rest, ...(groupPhoto !== undefined ? { groupPhotoUrl: groupPhoto } : {}) });
+
 
 const getOrFail = async (id, companyId, options) => {
   const period = await repository.findById(id, companyId, options);
@@ -56,7 +56,7 @@ const create = async (payload, actor) =>
   sequelize.transaction(async (transaction) => {
     await assertUniqueName(payload.name, actor.companyId, null, transaction);
     if (payload.isCurrent) await repository.clearCurrent(actor.companyId, null, { transaction });
-    const period = await repository.create({ ...toAttributes(payload), companyId: actor.companyId, createdBy: actor.id }, { transaction });
+    const period = await repository.create({ ...payload, companyId: actor.companyId, createdBy: actor.id }, { transaction });
     await audit.log({ actor, action: 'ceis_members.create_period', entity: 'board_periods', entityId: period.id, transaction });
     return toBoardPeriodDto(period);
   });
@@ -70,9 +70,9 @@ const update = async (id, payload, actor) =>
       throw AppError.validation({ endDate: 'La fecha de fin debe ser posterior al inicio' });
     }
     if (payload.isCurrent) await repository.clearCurrent(actor.companyId, period.id, { transaction });
-    const previousPhoto = period.groupPhotoUrl;
-    await repository.update(period, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
-    await media.releaseImages([previousPhoto], [period.groupPhotoUrl], transaction);
+    const previousPhotos = [...(period.groupPhotos || [])];
+    await repository.update(period, { ...payload, updatedBy: actor.id }, { transaction });
+    await media.releaseImages(previousPhotos, period.groupPhotos || [], transaction);
     await audit.log({ actor, action: 'ceis_members.update_period', entity: 'board_periods', entityId: period.id, transaction });
     return toBoardPeriodDto(period);
   });
@@ -82,7 +82,7 @@ const remove = async (id, actor) =>
   sequelize.transaction(async (transaction) => {
     const period = await getOrFail(id, actor.companyId, { transaction });
     const photos = [
-      period.groupPhotoUrl,
+      ...(period.groupPhotos || []),
       ...(await memberRepository.avatarsOfPeriod(period.id, { transaction })),
       ...(await representativeRepository.photosOfPeriod(period.id, { transaction })),
     ];

@@ -8,7 +8,7 @@ const { PERMISSIONS: P } = require('../Shared/permissions');
 
 const router = Router();
 
-// Periodos de la mesa directiva
+// Periodos de la junta directiva
 router.get('/board-periods', verifyJWT, requirePermission(P.CEIS_MEMBERS_READ), periods.findAll);
 router.get('/board-periods/current', optionalAuth, periods.current);
 router.post('/board-periods', verifyJWT, requirePermission(P.CEIS_MEMBERS_CREATE), validate(v.createPeriod), periods.create);

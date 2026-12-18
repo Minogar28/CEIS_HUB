@@ -16,6 +16,9 @@ const findCurrent = (companyId, options = {}) => BoardPeriod.findOne({ where: { 
 const findByName = (name, companyId, options = {}) =>
   BoardPeriod.findOne({ where: { companyId, name: { [Op.iLike]: name } }, ...options });
 
+/** Bloquea la fila del periodo: serializa las altas que dependen de un cupo. */
+const lock = (id, transaction) => BoardPeriod.findByPk(id, { attributes: ['id'], transaction, lock: transaction.LOCK.UPDATE });
+
 /** Deja sin vigencia a todos los periodos (menos `exceptId`) antes de marcar uno como vigente. */
 const clearCurrent = (companyId, exceptId, options) =>
   BoardPeriod.update(
@@ -26,5 +29,6 @@ const clearCurrent = (companyId, exceptId, options) =>
 const create = (data, options) => BoardPeriod.create(data, options);
 const update = (period, data, options) => period.update(data, options);
 const destroy = (period, options) => period.destroy(options);
+const count = (companyId) => BoardPeriod.count({ where: { companyId } });
 
-module.exports = { findAll, findById, findCurrent, findByName, clearCurrent, create, update, destroy };
+module.exports = { count, findAll, findById, findCurrent, findByName, lock, clearCurrent, create, update, destroy };
