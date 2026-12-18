@@ -1,4 +1,5 @@
-export type KnowledgeArea = 'software' | 'math' | 'networks' | 'data' | 'humanities';
+/** Clave de una entrada del catálogo `curriculum_areas`. */
+export type KnowledgeArea = string;
 
 /** Mismo contrato que BACKEND/src/Mappers/curriculum.js (toSubjectDto). */
 export interface Subject {
@@ -57,6 +58,74 @@ export interface SubjectPayload {
 
 export type ImportMode = 'merge' | 'replace';
 
+// ─── Guía de estudio ─────────────────────────────────────────────────────────
+
+export type StudyResourceType = 'video' | 'lectura' | 'tip' | 'herramienta' | 'otro';
+
+export const STUDY_RESOURCE_TYPE_LABELS: Record<StudyResourceType, string> = {
+  video: 'Video',
+  lectura: 'Lectura',
+  tip: 'Tip',
+  herramienta: 'Herramienta',
+  otro: 'Otro',
+};
+
+/** Mismo contrato que toStudyResourceDto del backend. */
+export interface StudyResource {
+  id: string;
+  subjectId: string;
+  type: StudyResourceType;
+  title: string;
+  url?: string;
+  description: string;
+  order: number;
+}
+
+export interface StudyResourcePayload {
+  type: StudyResourceType;
+  title: string;
+  url: string;
+  description: string;
+  order: number;
+}
+
+/** Tip o recurso general de un semestre (sin asignatura). */
+export interface SemesterTip {
+  id: string;
+  curriculumId: string;
+  semester: number;
+  type: StudyResourceType;
+  title: string;
+  url?: string;
+  description: string;
+  order: number;
+}
+
+export interface SemesterTipPayload {
+  semester: number;
+  type: StudyResourceType;
+  title: string;
+  url: string;
+  description: string;
+  order: number;
+}
+
+/** Asignatura dentro de la guía: lo mínimo que muestra la página pública. */
+export interface GuideSubject {
+  id: string;
+  code: string;
+  name: string;
+  semester: number;
+  credits: number;
+  resources: StudyResource[];
+}
+
+/** GET /curricula/:idOrCode/guide — tips del semestre y recursos por asignatura. */
+export interface StudyGuide {
+  tips: SemesterTip[];
+  subjects: GuideSubject[];
+}
+
 export interface ImportResult {
   created: number;
   updated: number;
@@ -71,9 +140,3 @@ export interface ImportRowError {
   message: string;
 }
 
-export interface AreaFilter {
-  key: KnowledgeArea | 'all';
-  label: string;
-  color: string;
-  badgeClass: string;
-}

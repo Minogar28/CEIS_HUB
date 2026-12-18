@@ -1,3 +1,4 @@
+import { includesText } from '@/helpers/text';
 import type { Curriculum, KnowledgeArea, Subject } from '@/types/curriculum.types';
 
 const PASSED_SUBJECTS_PREFIX = 'ceis_passed_subjects';
@@ -7,12 +8,6 @@ export function semestersOf(subjects: Subject[]): number[] {
   return [...new Set(subjects.map((s) => s.semester))].sort((a, b) => a - b);
 }
 
-const normalize = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
 /** Filtra materias por semestre, área y búsqueda (sin distinguir tildes). */
 export function filterSubjects(
   subjects: Subject[],
@@ -20,16 +15,11 @@ export function filterSubjects(
   area: KnowledgeArea | 'all',
   searchTerm: string
 ): Subject[] {
-  const needle = normalize(searchTerm.trim());
   return subjects.filter(
     (subj) =>
       (semester === 'all' || subj.semester === semester) &&
       (area === 'all' || subj.area === area) &&
-      (!needle ||
-        normalize(subj.name).includes(needle) ||
-        normalize(subj.code).includes(needle) ||
-        normalize(subj.description).includes(needle) ||
-        (subj.syllabusSummary ?? []).some((t) => normalize(t).includes(needle)))
+      includesText(searchTerm, subj.name, subj.code, subj.description, ...(subj.syllabusSummary ?? []))
   );
 }
 

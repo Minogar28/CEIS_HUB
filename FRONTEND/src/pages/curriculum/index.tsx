@@ -1,38 +1,37 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BookOpen, GraduationCap, ListChecks, RotateCcw, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CardGridState } from '@/components/ui/CardGridState';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FilterChip } from '@/components/ui/FilterChip';
 import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { Switch } from '@/components/ui/Switch';
-import { AREA_FILTERS } from '@/data/curriculum';
-import { cn } from '@/helpers/utils';
+import { useSiteSection } from '@/hooks/useSiteModules';
+import { useAreas } from './hooks/useAreas';
 import { useCurriculum } from './hooks/useCurriculum';
+import { CurriculumPicker } from './components/CurriculumPicker';
 import { SemesterSection } from './components/SemesterSection';
 import { SubjectDetailModal } from './components/SubjectDetailModal';
 
-const chip = (active: boolean) =>
-  cn(
-    'px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ceis-primary/40',
-    active ? 'bg-ceis-primary text-white' : 'bg-surface text-fg-muted border border-border hover:bg-surface-2 hover:text-fg'
-  );
+// React Flow solo se descarga si se abre la malla
+const CurriculumMap = lazy(() => import('./components/CurriculumMap'));
 
 export const Curriculum: React.FC = () => {
   const c = useCurriculum();
-  const currentVersions = c.curricula.filter((v) => v.isCurrent);
-  const previousVersions = c.curricula.filter((v) => !v.isCurrent);
+  const header = useSiteSection('curriculum', 'header');
+  const areas = useAreas(c.subjects);
 
   return (
     <>
       <ScrollProgressBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
         <PublicPageHeader
-          title="Pensum interactivo de Ingeniería de Sistemas"
+          title={header?.title}
           description={
             c.curriculum
               ? `${c.curriculum.name}: ${c.subjects.length} asignaturas en ${c.semesters.length} semestres y ${c.programCredits} créditos. Consulta prerrequisitos y simula tu avance.`
-              : 'Consulta las asignaturas por semestre, sus prerrequisitos y simula tu avance en la carrera.'
+              : header?.subtitle
           }
           actions={
             <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
@@ -47,30 +46,14 @@ export const Curriculum: React.FC = () => {
           }
         />
 
-        {/* Versiones del pensum */}
-        {c.curricula.length > 1 && (
-          <nav aria-label="Versión del pensum" className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {currentVersions.map((v) => (
-                <button key={v.id} type="button" onClick={() => c.selectCurriculum(v.code)} className={chip(v.code === c.activeCode)} aria-pressed={v.code === c.activeCode}>
-                  {v.name} <span className="opacity-75 tabular-nums">· {v.year}</span>
-                </button>
-              ))}
-              {previousVersions.length > 0 && (
-                <>
-                  <span className="mx-1 text-xs text-fg-subtle">Anteriores</span>
-                  {previousVersions.map((v) => (
-                    <button key={v.id} type="button" onClick={() => c.selectCurriculum(v.code)} className={chip(v.code === c.activeCode)} aria-pressed={v.code === c.activeCode}>
-                      {v.name} <span className="opacity-75 tabular-nums">· {v.year}</span>
-                    </button>
-                  ))}
-                </>
-              )}
-            </div>
+        {/* Versiones del pensum: se busca entre todas y la malla de abajo es la de la elegida */}
+        {c.curricula.length > 0 && (
+          <div className="space-y-2">
+            <CurriculumPicker curricula={c.curricula} activeCode={c.activeCode} onSelect={c.selectCurriculum} />
             {c.curriculum && !c.curriculum.isCurrent && (
               <p className="text-xs text-amber-700 dark:text-amber-300">Esta versión ya no está vigente; se conserva como referencia.</p>
             )}
-          </nav>
+          </div>
         )}
 
         {c.simulatorMode && (
@@ -109,6 +92,14 @@ export const Curriculum: React.FC = () => {
 
         {/* Filtros */}
         <div className="space-y-4">
+          <div className="flex items-center gap-1" role="group" aria-label="Vista">
+            <FilterChip selected={c.view === 'malla'} onClick={() => c.setView('malla')}>
+              Malla
+            </FilterChip>
+            <FilterChip selected={c.view === 'lista'} onClick={() => c.setView('lista')}>
+              Lista por semestre
+            </FilterChip>
+          </div>
           <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <div className="relative w-full sm:max-w-md">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" />
@@ -133,22 +124,27 @@ export const Curriculum: React.FC = () => {
             </div>
 
             <div className="flex w-full items-center gap-1 overflow-x-auto pb-1 scrollbar-none sm:w-auto" role="group" aria-label="Semestre">
-              <button type="button" onClick={() => c.setSelectedSemester('all')} className={chip(c.selectedSemester === 'all')}>
+              <FilterChip selected={c.selectedSemester === 'all'} onClick={() => c.setSelectedSemester('all')}>
                 Todos
-              </button>
+              </FilterChip>
               {c.semesters.map((sem) => (
-                <button key={sem} type="button" onClick={() => c.setSelectedSemester(sem)} className={chip(c.selectedSemester === sem)} aria-label={`Semestre ${sem}`}>
+                <FilterChip key={sem} selected={c.selectedSemester === sem} onClick={() => c.setSelectedSemester(sem)}>
                   S{sem}
-                </button>
+                  <span className="sr-only">: semestre {sem}</span>
+                </FilterChip>
               ))}
             </div>
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Área de conocimiento">
-            {AREA_FILTERS.map((area) => (
-              <button key={area.key} type="button" onClick={() => c.setSelectedArea(area.key)} className={chip(c.selectedArea === area.key)}>
-                {area.label}
-              </button>
+            <FilterChip selected={c.selectedArea === 'all'} onClick={() => c.setSelectedArea('all')}>
+              Todas las áreas
+            </FilterChip>
+            {areas.used.map((area) => (
+              <FilterChip key={area.key} selected={c.selectedArea === area.key} onClick={() => c.setSelectedArea(area.key)}>
+                <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: area.color }} aria-hidden />
+                {area.name}
+              </FilterChip>
             ))}
           </div>
         </div>
@@ -158,6 +154,19 @@ export const Curriculum: React.FC = () => {
             <EmptyState icon={<BookOpen className="h-6 w-6" />} title="Aún no hay pensum publicado" description="La administración del programa lo publicará pronto." />
           ) : c.filteredCount === 0 ? (
             <EmptyState icon={<Search className="h-6 w-6" />} title="Ninguna materia coincide" description="Prueba con otro semestre, área o término de búsqueda." />
+          ) : c.view === 'malla' && c.curriculum ? (
+            <Suspense fallback={<div className="h-[min(78vh,760px)] min-h-[480px] animate-pulse rounded-2xl bg-surface-3" />}>
+              <CurriculumMap
+                curriculum={c.curriculum}
+                subjects={c.subjects}
+                matches={c.matchingCodes}
+                simulatorMode={c.simulatorMode}
+                passedCodes={c.passedSubjectCodes}
+                hasUnmetPrerequisites={c.hasUnmetPrerequisites}
+                onSubjectClick={c.onSubjectClick}
+                onMarkSemesterPassed={c.onMarkSemesterPassed}
+              />
+            </Suspense>
           ) : (
             <div className="space-y-10">
               {c.groupedBySemester.map(([semester, subjects]) => (

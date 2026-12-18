@@ -26,11 +26,12 @@ test.describe('Pensum con varias versiones', () => {
     dialog = page.getByRole('dialog');
     await dialog.getByLabel('Código').fill('E2E101');
     await dialog.getByLabel('Nombre').fill('Fundamentos E2E');
+    await dialog.getByLabel('Área').selectOption({ label: 'Matemáticas y Ciencias Básicas' });
     await dialog.getByRole('button', { name: 'Añadir asignatura' }).click();
     await expect(page.getByText('Asignatura añadida')).toBeVisible();
 
     await page.goto(`/pensum?pensum=${code}`);
-    await expect(page.getByRole('button', { name: new RegExp(`Pensum ${code}`) })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('radio', { name: new RegExp(`Pensum ${code}`) })).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByText('Fundamentos E2E')).toBeVisible();
   });
 
@@ -51,6 +52,7 @@ test.describe('Pie de página editable', () => {
     await loginAs(page, 'superadmin@unicartagena.edu.co');
     await page.goto('/admin/configuracion');
     const firstLink = page.getByLabel('Texto del enlace').first();
+    const original = await firstLink.inputValue();
     await firstLink.fill(label);
     await page.getByRole('button', { name: 'Guardar pie de página' }).click();
     await expect(page.getByText('Pie de página actualizado')).toBeVisible();
@@ -60,7 +62,7 @@ test.describe('Pie de página editable', () => {
 
     // Deja el contenido como estaba para no afectar otras pruebas
     await page.goto('/admin/configuracion');
-    await page.getByRole('button', { name: 'Restaurar contenido original' }).click();
+    await page.getByLabel('Texto del enlace').first().fill(original);
     await page.getByRole('button', { name: 'Guardar pie de página' }).click();
     await expect(page.getByText('Pie de página actualizado')).toBeVisible();
   });

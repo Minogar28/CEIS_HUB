@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Lock, Unlock } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { AREA_FILTERS } from '@/data/curriculum';
+import { areaBadgeStyle } from '@/data/curriculum';
+import { useCatalog } from '@/hooks/useCatalogs';
 import type { Subject } from '@/types/curriculum.types';
 
 interface SubjectCardProps {
@@ -19,7 +20,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
   hasUnmetPrerequisites,
   onClick,
 }) => {
-  const areaMeta = AREA_FILTERS.find((a) => a.key === subj.area) || AREA_FILTERS[0];
+  const areaColor = useCatalog('curriculum_areas').find((a) => a.key === subj.area)?.color;
 
   return (
     <Card
@@ -34,8 +35,8 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
     >
       {/* Top Badges */}
       <div className="flex items-center justify-between gap-1 mb-2">
-        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${areaMeta.badgeClass}`}>
-          {subj.areaLabel.split(' ')[0]}
+        <span className="min-w-0 truncate text-[10px] font-bold px-2 py-0.5 rounded-md border" style={areaBadgeStyle(areaColor)} title={subj.areaLabel}>
+          {subj.areaLabel}
         </span>
         <span className="text-[11px] font-bold text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md">
           {subj.credits} CR

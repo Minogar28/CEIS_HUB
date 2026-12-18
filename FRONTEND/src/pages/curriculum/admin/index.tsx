@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ListTree, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
@@ -7,19 +7,33 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { useClientPagination } from '@/hooks/useClientPagination';
+import { includesText } from '@/helpers/text';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { buildPath, ROUTES } from '@/routes/routes';
 import type { Curriculum } from '@/types/curriculum.types';
 import { useCurriculaAdmin } from './hooks/useCurriculaAdmin';
 import { CurriculumFormModal } from './components/CurriculumFormModal';
 
+const CURRENT_FILTER = [
+  { value: 'all', label: 'Todos' },
+  { value: 'current', label: 'Vigentes' },
+  { value: 'previous', label: 'No vigentes' },
+];
+
 /** Versiones del pensum. Puede haber varias vigentes (cohortes distintas). */
 export const CurriculaAdmin: React.FC = () => {
   const { list, editing, isCreating, pendingDelete, isDeleting, setEditing, setIsCreating, setPendingDelete, submit, remove, closeForm } =
     useCurriculaAdmin();
-  const pagination = useClientPagination(list.data ?? [], 10);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const curricula = list.data ?? [];
+  const filtered = curricula.filter(
+    (c) => (status === 'all' || c.isCurrent === (status === 'current')) && includesText(search, c.name, c.code, String(c.year))
+  );
+  const pagination = useClientPagination(filtered, 10, `${search}|${status}`);
 
   const columns: Column<Curriculum>[] = [
     {
@@ -93,8 +107,14 @@ export const CurriculaAdmin: React.FC = () => {
         data={pagination.pageItems}
         rowKey={(c) => c.id}
         isLoading={list.isLoading}
-        emptyTitle="Aún no hay pensums"
-        emptyDescription="Crea el primero y añade sus asignaturas a mano o desde un archivo de Excel."
+        emptyTitle={curricula.length ? 'Ningún pensum coincide' : 'Aún no hay pensums'}
+        emptyDescription={curricula.length ? 'Prueba con otro filtro.' : 'Crea el primero y añade sus asignaturas a mano o desde un archivo de Excel.'}
+        toolbar={
+          <TableToolbar
+            search={{ value: search, onChange: setSearch, placeholder: 'Buscar por nombre, código o año…' }}
+            filters={[{ key: 'status', label: 'Estado', options: CURRENT_FILTER, value: status, onChange: setStatus }]}
+          />
+        }
         footer={<Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />}
       />
 

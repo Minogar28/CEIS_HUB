@@ -4,6 +4,11 @@ import type {
   CurriculumPayload,
   ImportMode,
   ImportResult,
+  SemesterTip,
+  SemesterTipPayload,
+  StudyGuide,
+  StudyResource,
+  StudyResourcePayload,
   SubjectPayload,
 } from '@/types/curriculum.types';
 
@@ -53,6 +58,35 @@ export function importSubjects(
   form.append('mode', mode);
   form.append('file', file);
   return upload<ImportResult>(`/curricula/${curriculumId}/import`, form, onProgress);
+}
+
+/** GET /api/curricula/:idOrCode/guide — público; sin `semester` devuelve todo el pensum. */
+export function getStudyGuide(idOrCode: string, semester?: number): Promise<StudyGuide> {
+  return request<StudyGuide>({ url: `/curricula/${encodeURIComponent(idOrCode)}/guide`, params: semester ? { semester } : {} });
+}
+
+export function createStudyResource(subjectId: string, payload: StudyResourcePayload): Promise<StudyResource> {
+  return request<StudyResource>({ method: 'POST', url: `/curricula/subjects/${subjectId}/resources`, data: payload });
+}
+
+export function updateStudyResource(resourceId: string, payload: Partial<StudyResourcePayload>): Promise<StudyResource> {
+  return request<StudyResource>({ method: 'PATCH', url: `/curricula/resources/${resourceId}`, data: payload });
+}
+
+export function deleteStudyResource(resourceId: string): Promise<void> {
+  return request<void>({ method: 'DELETE', url: `/curricula/resources/${resourceId}` });
+}
+
+export function createSemesterTip(curriculumId: string, payload: SemesterTipPayload): Promise<SemesterTip> {
+  return request<SemesterTip>({ method: 'POST', url: `/curricula/${curriculumId}/semester-tips`, data: payload });
+}
+
+export function updateSemesterTip(tipId: string, payload: Partial<SemesterTipPayload>): Promise<SemesterTip> {
+  return request<SemesterTip>({ method: 'PATCH', url: `/curricula/semester-tips/${tipId}`, data: payload });
+}
+
+export function deleteSemesterTip(tipId: string): Promise<void> {
+  return request<void>({ method: 'DELETE', url: `/curricula/semester-tips/${tipId}` });
 }
 
 /** Plantilla vacía o, con `curriculum`, sus asignaturas listas para editar y reimportar. */

@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { Textarea } from '@/components/ui/Textarea';
-import { AREA_FILTERS } from '@/data/curriculum';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
 import { applyServerErrors } from '@/helpers/formErrors';
 import { cn } from '@/helpers/utils';
 import { subjectFormSchema, type SubjectFormValues } from '@/helpers/validations/curriculum.schema';
@@ -23,9 +23,8 @@ export interface SubjectFormModalProps {
   onSubmit: (values: SubjectFormValues) => Promise<void>;
 }
 
-const AREA_OPTIONS = AREA_FILTERS.filter((a) => a.key !== 'all').map((a) => ({ value: a.key, label: a.label }));
-
 export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, subjects, onClose, onSubmit }) => {
+  const areaOptions = useCatalogOptions('curriculum_areas', 'key');
   const form = useForm<SubjectFormValues>({
     resolver: zodResolver(subjectFormSchema),
     defaultValues: subject
@@ -40,7 +39,7 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, sub
           syllabusSummary: (subject.syllabusSummary ?? []).join('\n'),
           prerequisites: subject.prerequisites,
         }
-      : { code: '', name: '', semester: 1, credits: 3, area: 'software', description: '', isElective: false, syllabusSummary: '', prerequisites: [] },
+      : { code: '', name: '', semester: 1, credits: 3, area: '', description: '', isElective: false, syllabusSummary: '', prerequisites: [] },
   });
   const {
     register,
@@ -91,7 +90,13 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, sub
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input type="number" min={1} max={12} label="Semestre" error={errors.semester?.message} {...register('semester')} />
           <Input type="number" min={0} max={20} label="Créditos" error={errors.credits?.message} {...register('credits')} />
-          <Select label="Área" options={AREA_OPTIONS} error={errors.area?.message} {...register('area')} />
+          <Select
+            label="Área"
+            options={areaOptions}
+            placeholder={areaOptions.length ? 'Selecciona' : 'Crea las áreas en Catálogos'}
+            error={errors.area?.message}
+            {...register('area')}
+          />
         </div>
         <Textarea label="Descripción" rows={3} error={errors.description?.message} {...register('description')} />
         <Textarea

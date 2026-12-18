@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { ApiError } from '@/helpers/apiError';
+import { useCrudResource } from '@/hooks/useCrudResource';
+import { includesText } from '@/helpers/text';
 import { linesToList, type CurriculumFormValues, type SubjectFormValues } from '@/helpers/validations/curriculum.schema';
 import { createSubject, deleteSubject, getCurriculum, updateCurriculum, updateSubject } from '@/services/curriculum.service';
 import type { Curriculum, KnowledgeArea, Subject } from '@/types/curriculum.types';
-
-const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const toPayload = (values: SubjectFormValues) => ({ ...values, syllabusSummary: linesToList(values.syllabusSummary) });
 
@@ -24,27 +23,24 @@ export function useCurriculumEditor(id: string) {
   const [semester, setSemester] = useState<'all' | string>('all');
   const [area, setArea] = useState<KnowledgeArea | 'all'>('all');
 
-  const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
-  const [isCreatingSubject, setIsCreatingSubject] = useState(false);
+  const subjectCrud = useCrudResource<Subject>({
+    destroy: async (subject) => setLatest(await deleteSubject(id, subject.id!)),
+    onDeleted: () => {}, // la respuesta ya trae el pensum sin la asignatura
+    deletedMessage: () => 'Asignatura eliminada',
+    deleteErrorMessage: 'No se pudo eliminar la asignatura',
+  });
+  const { editing: editingSubject, closeForm: closeSubjectForm } = subjectCrud;
   const [isEditingInfo, setIsEditingInfo] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<Subject | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const filtered = useMemo(() => {
-    const needle = normalize(search.trim());
     return subjects.filter(
       (s) =>
         (semester === 'all' || s.semester === Number(semester)) &&
         (area === 'all' || s.area === area) &&
-        (!needle || normalize(s.name).includes(needle) || normalize(s.code).includes(needle))
+        includesText(search, s.name, s.code)
     );
   }, [subjects, search, semester, area]);
-
-  const closeSubjectForm = () => {
-    setEditingSubject(null);
-    setIsCreatingSubject(false);
-  };
 
   const submitSubject = async (values: SubjectFormValues) => {
     const updated = editingSubject?.id
@@ -60,20 +56,6 @@ export function useCurriculumEditor(id: string) {
     setLatest({ ...updated, subjects });
     toast.success('Datos del pensum actualizados');
     setIsEditingInfo(false);
-  };
-
-  const removeSubject = async () => {
-    if (!pendingDelete?.id) return;
-    setIsDeleting(true);
-    try {
-      setLatest(await deleteSubject(id, pendingDelete.id));
-      toast.success('Asignatura eliminada');
-      setPendingDelete(null);
-    } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar la asignatura');
-    } finally {
-      setIsDeleting(false);
-    }
   };
 
   const onImported = (updated: Curriculum) => {
@@ -93,9 +75,9 @@ export function useCurriculumEditor(id: string) {
     area,
     setArea,
     editingSubject,
-    setEditingSubject,
-    isCreatingSubject,
-    setIsCreatingSubject,
+    setEditingSubject: subjectCrud.setEditing,
+    isCreatingSubject: subjectCrud.isCreating,
+    setIsCreatingSubject: subjectCrud.setIsCreating,
     closeSubjectForm,
     submitSubject,
     isEditingInfo,
@@ -104,9 +86,9 @@ export function useCurriculumEditor(id: string) {
     isImporting,
     setIsImporting,
     onImported,
-    pendingDelete,
-    setPendingDelete,
-    isDeleting,
-    removeSubject,
+    pendingDelete: subjectCrud.pendingDelete,
+    setPendingDelete: subjectCrud.setPendingDelete,
+    isDeleting: subjectCrud.isDeleting,
+    removeSubject: subjectCrud.remove,
   };
 }

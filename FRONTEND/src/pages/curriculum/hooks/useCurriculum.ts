@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -20,8 +20,26 @@ import {
  * Pensum público: versión elegida (?pensum=CÓDIGO, compartible), filtros y
  * simulador de progreso guardado por versión en localStorage.
  */
+export type CurriculumView = 'malla' | 'lista';
+
+/** En pantallas angostas la malla obliga a desplazarse en dos ejes: ahí arranca la lista. */
+const defaultView = (): CurriculumView =>
+  typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1023px)').matches ? 'lista' : 'malla';
+
 export function useCurriculum() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const requestedView = searchParams.get('vista');
+  const [fallbackView] = useState(defaultView);
+  const view: CurriculumView = requestedView === 'malla' || requestedView === 'lista' ? requestedView : fallbackView;
+  const setView = (next: CurriculumView) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        params.set('vista', next);
+        return params;
+      },
+      { replace: true }
+    );
   const versions = useAsyncResource(() => listCurricula(), []);
   const curricula = useMemo(() => versions.data ?? [], [versions.data]);
 
@@ -45,8 +63,10 @@ export function useCurriculum() {
 
   // El avance pertenece a una versión: si cambia la versión se lee el de la nueva
   const [passed, setPassed] = useState<{ code: string | null; codes: string[] }>({ code: null, codes: [] });
-  const passedSubjectCodes =
-    passed.code === activeCode ? passed.codes : activeCode ? loadPassedSubjects(activeCode) : [];
+  const passedSubjectCodes = useMemo(
+    () => (passed.code === activeCode ? passed.codes : activeCode ? loadPassedSubjects(activeCode) : []),
+    [passed, activeCode]
+  );
 
   const updatePassed = (codes: string[]) => {
     if (!activeCode) return;
@@ -64,6 +84,7 @@ export function useCurriculum() {
       { replace: true }
     );
     setSelectedSemester('all');
+    setSelectedArea('all'); // cada pensum tiene sus propias áreas
   };
 
   const toggleSubjectPassed = (code: string) =>
@@ -94,18 +115,31 @@ export function useCurriculum() {
     () => filterSubjects(subjects, selectedSemester, selectedArea, searchTerm),
     [subjects, selectedSemester, selectedArea, searchTerm]
   );
+  const matchingCodes = useMemo(() => new Set(filteredSubjects.map((s) => s.code)), [filteredSubjects]);
   const groupedBySemester = useMemo(() => groupBySemester(filteredSubjects), [filteredSubjects]);
 
   const isPassed = (code: string) => passedSubjectCodes.includes(code);
-  const hasUnmetPrerequisites = (subj: Subject) =>
-    simulatorMode &&
-    subj.prerequisites.length > 0 &&
-    !subj.prerequisites.every((code) => passedSubjectCodes.includes(code));
+  // Estables: la malla vuelve a pintar sus nodos solo cuando cambian de verdad
+  const hasUnmetPrerequisites = useCallback(
+    (subj: Subject) =>
+      simulatorMode && subj.prerequisites.length > 0 && !subj.prerequisites.every((code) => passedSubjectCodes.includes(code)),
+    [simulatorMode, passedSubjectCodes]
+  );
 
-  const onSubjectClick = (subj: Subject) => {
-    if (simulatorMode) toggleSubjectPassed(subj.code);
-    else setSelectedSubject(subj);
-  };
+  const toggleRef = useRef(toggleSubjectPassed);
+  const markRef = useRef(markSemesterPassed);
+  useEffect(() => {
+    toggleRef.current = toggleSubjectPassed;
+    markRef.current = markSemesterPassed;
+  });
+  const onSubjectClick = useCallback(
+    (subj: Subject) => {
+      if (simulatorMode) toggleRef.current(subj.code);
+      else setSelectedSubject(subj);
+    },
+    [simulatorMode]
+  );
+  const onMarkSemesterPassed = useCallback((semester: number) => markRef.current(semester), []);
 
   const toggleFromModal = (subj: Subject) => {
     const wasPassed = isPassed(subj.code);
@@ -141,6 +175,10 @@ export function useCurriculum() {
     approvedCredits,
     progressPercentage,
     groupedBySemester,
+    matchingCodes,
+    view,
+    setView,
+    onMarkSemesterPassed,
     filteredCount: filteredSubjects.length,
     isPassed,
     hasUnmetPrerequisites,

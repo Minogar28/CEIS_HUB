@@ -1,17 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { FileSpreadsheet, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, Lightbulb, ListVideo, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
-import { AREA_FILTERS } from '@/data/curriculum';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
 import { useClientPagination } from '@/hooks/useClientPagination';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { ROUTES } from '@/routes/routes';
@@ -20,14 +19,18 @@ import { useCurriculumEditor } from './hooks/useCurriculumEditor';
 import { CurriculumFormModal } from './components/CurriculumFormModal';
 import { ImportSubjectsModal } from './components/ImportSubjectsModal';
 import { SubjectFormModal } from './components/SubjectFormModal';
-
-const AREA_OPTIONS = AREA_FILTERS.map((a) => ({ value: a.key, label: a.key === 'all' ? 'Todas las áreas' : a.label }));
+import { SemesterTipsModal } from './components/SemesterTipsModal';
+import { SubjectResourcesModal, type SubjectRef } from './components/SubjectResourcesModal';
 
 /** Asignaturas de una versión del pensum: alta manual, edición e importación desde Excel. */
 export const CurriculumEditor: React.FC = () => {
+  const areaOptions = [{ value: 'all', label: 'Todas las áreas' }, ...useCatalogOptions('curriculum_areas', 'key')];
   const { id = '' } = useParams();
   const e = useCurriculumEditor(id);
   const { curriculum } = e;
+  const [resourcesSubject, setResourcesSubject] = useState<SubjectRef | null>(null);
+  const [isTipsOpen, setIsTipsOpen] = useState(false);
+  const semesters = [...new Set(e.subjects.map((s) => s.semester))].sort((a, b) => a - b);
   const pagination = useClientPagination(e.filtered, 12, `${e.search}|${e.semester}|${e.area}`);
   const semesterOptions = [
     { value: 'all', label: 'Todos los semestres' },
@@ -72,6 +75,17 @@ export const CurriculumEditor: React.FC = () => {
       render: (s) => (
         <Can do={PERMISSIONS.CURRICULA_UPDATE}>
           <div className="flex items-center justify-end gap-1">
+            {s.id && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="p-2"
+                title="Recursos de estudio"
+                onClick={() => setResourcesSubject({ id: s.id!, name: s.name, code: s.code, semester: s.semester, credits: s.credits })}
+              >
+                <ListVideo className="h-4 w-4" />
+              </Button>
+            )}
             <Button variant="ghost" size="sm" className="p-2" title="Editar asignatura" onClick={() => e.setEditingSubject(s)}>
               <Pencil className="h-4 w-4" />
             </Button>
@@ -109,6 +123,9 @@ export const CurriculumEditor: React.FC = () => {
               <Button variant="outline" size="sm" leftIcon={<FileSpreadsheet className="h-4 w-4" />} onClick={() => e.setIsImporting(true)}>
                 Importar Excel
               </Button>
+              <Button variant="outline" size="sm" leftIcon={<Lightbulb className="h-4 w-4" />} onClick={() => setIsTipsOpen(true)}>
+                Tips por semestre
+              </Button>
               <Button variant="primary" size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => e.setIsCreatingSubject(true)}>
                 Asignatura
               </Button>
@@ -125,17 +142,13 @@ export const CurriculumEditor: React.FC = () => {
         emptyTitle={e.subjects.length ? 'Ninguna asignatura coincide' : 'Este pensum aún no tiene asignaturas'}
         emptyDescription={e.subjects.length ? 'Prueba con otro filtro.' : 'Añádelas una por una o súbelas todas desde un archivo de Excel.'}
         toolbar={
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input
-              placeholder="Buscar por nombre o código…"
-              leftIcon={<Search className="h-4 w-4" />}
-              value={e.search}
-              onChange={(ev) => e.setSearch(ev.target.value)}
-              className="sm:max-w-xs"
-            />
-            <Select aria-label="Semestre" options={semesterOptions} value={e.semester} onChange={(ev) => e.setSemester(ev.target.value)} className="sm:w-48" />
-            <Select aria-label="Área" options={AREA_OPTIONS} value={e.area} onChange={(ev) => e.setArea(ev.target.value as KnowledgeArea | 'all')} className="sm:w-56" />
-          </div>
+          <TableToolbar
+            search={{ value: e.search, onChange: e.setSearch, placeholder: 'Buscar por nombre o código…' }}
+            filters={[
+              { key: 'semester', label: 'Semestre', options: semesterOptions, value: e.semester, onChange: e.setSemester },
+              { key: 'area', label: 'Área', options: areaOptions, value: e.area, onChange: (area) => e.setArea(area as KnowledgeArea | 'all') },
+            ]}
+          />
         }
         footer={<Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />}
       />
@@ -152,6 +165,13 @@ export const CurriculumEditor: React.FC = () => {
           onClose={() => e.setIsImporting(false)}
           onImported={e.onImported}
         />
+      )}
+
+      {curriculum && resourcesSubject && (
+        <SubjectResourcesModal curriculumId={curriculum.id} subject={resourcesSubject} onClose={() => setResourcesSubject(null)} />
+      )}
+      {curriculum && isTipsOpen && (
+        <SemesterTipsModal curriculumId={curriculum.id} semesters={semesters} onClose={() => setIsTipsOpen(false)} />
       )}
 
       <ConfirmDialog
