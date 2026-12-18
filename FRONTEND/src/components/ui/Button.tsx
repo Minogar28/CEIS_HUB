@@ -30,7 +30,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-gradient-to-r from-ceis-primary to-ceis-accent hover:from-[#146670] hover:to-ceis-accent-dark text-white shadow-md hover:shadow-lg focus:ring-ceis-primary/40',
+        // Un solo color (sin degradado): turquesa de la marca algo más oscuro para 5:1 con el texto blanco
+        'bg-ceis-primary-strong hover:bg-ceis-primary-deep text-white shadow-md hover:shadow-lg focus:ring-ceis-primary/40',
       secondary:
         'bg-surface-3 text-fg hover:brightness-95 dark:hover:brightness-125 focus:ring-border-strong',
       outline:

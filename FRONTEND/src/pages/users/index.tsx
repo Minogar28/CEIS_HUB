@@ -1,19 +1,20 @@
 import React from 'react';
-import { Crown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Crown, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { formatDate } from '@/helpers/utils';
 import type { UserAccount, UserStatus } from '@/types/security.types';
 import { useUsers } from './hooks/useUsers';
-import { STATUS_META, STATUS_OPTIONS } from './helpers/users';
+import { STATUS_META, USER_STATUS_FILTER } from './helpers/users';
 import { UserFormModal } from './components/UserFormModal';
 
 export const Users: React.FC = () => {
@@ -39,9 +40,7 @@ export const Users: React.FC = () => {
       sortable: true,
       render: (user) => (
         <div className="flex items-center gap-3">
-          <div className="shrink-0 w-9 h-9 rounded-xl bg-ceis-primary/10 text-ceis-primary flex items-center justify-center text-xs font-bold">
-            {user.name.slice(0, 2).toUpperCase()}
-          </div>
+          <Avatar name={user.name} src={user.avatarUrl} size="sm" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-fg truncate">{user.name}</span>
@@ -105,31 +104,23 @@ export const Users: React.FC = () => {
       render: (user) => (
         <div className="flex items-center justify-end gap-1">
           <Can any={[PERMISSIONS.USERS_UPDATE, PERMISSIONS.USERS_ASSIGN_ROLES]}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditing(user)}
-              title="Editar usuario"
-              className="p-2"
-            >
+            <IconButton label="Editar usuario" onClick={() => setEditing(user)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
           <Can do={PERMISSIONS.USERS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(user)}
-              title={
+            <IconButton
+              label={
                 user.isSuperadmin
                   ? 'La cuenta de superadministrador no se elimina'
                   : 'Eliminar cuenta'
               }
+              danger
+              onClick={() => setPendingDelete(user)}
               disabled={user.isSuperadmin}
-              className="p-2 hover:text-rose-600"
             >
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),
@@ -165,30 +156,25 @@ export const Users: React.FC = () => {
         emptyTitle="Sin usuarios que coincidan"
         emptyDescription="Ajusta la búsqueda o los filtros para ver otros resultados."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por nombre, correo o código…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={STATUS_OPTIONS}
-              value={list.params.status ?? 'all'}
-              onChange={(e) => list.setParams({ status: e.target.value as UserStatus | 'all' })}
-              className="sm:w-48"
-            />
-            <Select
-              options={[
-                { value: 'all', label: 'Todos los roles' },
-                ...roles.map((role) => ({ value: role.id, label: role.name })),
-              ]}
-              value={list.params.roleId ?? 'all'}
-              onChange={(e) => list.setParams({ roleId: e.target.value })}
-              className="sm:w-52"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}
+            filters={[
+              {
+                key: 'status',
+                label: 'Estado',
+                options: USER_STATUS_FILTER,
+                value: list.params.status ?? 'all',
+                onChange: (status) => list.setParams({ status: status as UserStatus | 'all' }),
+              },
+              {
+                key: 'role',
+                label: 'Rol',
+                options: [{ value: 'all', label: 'Todos' }, ...roles.map((role) => ({ value: role.id, label: role.name }))],
+                value: list.params.roleId ?? 'all',
+                onChange: (roleId) => list.setParams({ roleId }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination

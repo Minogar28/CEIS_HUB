@@ -29,13 +29,11 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
   } = form;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
       <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-border p-6 sm:p-8 space-y-5">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-xs font-bold text-ceis-primary uppercase tracking-wider">
-              Inscripción Gratuita
-            </span>
+            <span className="text-xs font-bold text-ceis-primary uppercase tracking-wider">Inscripción Gratuita</span>
             <h3 className="text-lg font-bold text-fg mt-1">{evt.title}</h3>
           </div>
           <button onClick={onClose} className="p-1 text-fg-subtle hover:text-fg rounded-full">

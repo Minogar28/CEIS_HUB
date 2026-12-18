@@ -1,13 +1,7 @@
 import type { AcademicEvent, EventType } from '@/types/events.types';
 
-export const EVENT_TYPES: EventType[] = [
-  'Todos',
-  'Congreso',
-  'Hackathon',
-  'Taller',
-  'Asamblea',
-  'Torneo',
-];
+/** Valor del filtro que no filtra; los tipos salen del catálogo (useCatalogNames('event_types')). */
+export const ALL_EVENT_TYPES = 'Todos';
 
 export type EventTab = 'upcoming' | 'past';
 
@@ -38,3 +32,6 @@ export const SEMESTER_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
   value: String(i + 1),
   label: `Semestre ${i + 1}`,
 }));
+
+/** Hackathon va en ámbar para destacar; el resto con el color principal. */
+export const eventTypeVariant = (type: EventType): 'warning' | 'primary' => (type === 'Hackathon' ? 'warning' : 'primary');

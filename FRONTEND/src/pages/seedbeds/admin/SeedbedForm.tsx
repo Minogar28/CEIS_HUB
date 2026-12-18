@@ -1,6 +1,9 @@
 import React from 'react';
+import { Controller } from 'react-hook-form';
 import { Save } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
+import { AttachmentsField } from '@/components/media/AttachmentsField';
+import { ImageUploadField } from '@/components/media/ImageUploadField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -8,13 +11,15 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Textarea } from '@/components/ui/Textarea';
 import { ROUTES } from '@/routes/routes';
 import { useSeedbedForm } from '../hooks/useSeedbedForm';
-import { LINE_OPTIONS, SEEDBED_FORM_STATUS_OPTIONS } from '../helpers/seedbedForm';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
+import { SEEDBED_FORM_STATUS_OPTIONS } from '../helpers/seedbedForm';
 import { FormSection } from '../components/FormSection';
 import { SeedbedTutorsSection } from '../components/SeedbedTutorsSection';
 import { SeedbedMembersSection } from '../components/SeedbedMembersSection';
 import { SeedbedProjectsSection } from '../components/SeedbedProjectsSection';
 
 export const SeedbedForm: React.FC = () => {
+  const lineOptions = useCatalogOptions('research_lines');
   const {
     id,
     isEditing,
@@ -27,9 +32,12 @@ export const SeedbedForm: React.FC = () => {
     canEditTutors,
     form,
     submit,
+    pendingFiles,
+    setPendingFiles,
   } = useSeedbedForm();
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = form;
@@ -82,7 +90,8 @@ export const SeedbedForm: React.FC = () => {
 
             <Select
               label="Línea de investigación"
-              options={LINE_OPTIONS}
+              options={lineOptions}
+              placeholder={lineOptions.length ? 'Selecciona una línea' : 'Crea las líneas en Catálogos'}
               error={errors.researchLine?.message}
               {...register('researchLine')}
             />
@@ -105,11 +114,30 @@ export const SeedbedForm: React.FC = () => {
               {...register('fullDescription')}
             />
 
-            <Input
-              label="URL del logo (opcional)"
-              placeholder="https://…"
-              error={errors.logoUrl?.message}
-              {...register('logoUrl')}
+            <Controller
+              control={control}
+              name="logoUrl"
+              render={({ field }) => (
+                <ImageUploadField
+                  variant="logo"
+                  label="Logo del semillero"
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  name={form.getValues('acronym') || form.getValues('name')}
+                  error={errors.logoUrl?.message}
+                  hint="Preferible PNG con fondo transparente. Máximo 5 MB."
+                />
+              )}
+            />
+          </FormSection>
+
+          <FormSection title="Documentos" hint="Reglamento, convocatorias, presentaciones… Se publican en la ficha del semillero.">
+            <AttachmentsField
+              entity="seedbeds"
+              entityId={seedbed?.id}
+              pending={pendingFiles}
+              onPendingChange={setPendingFiles}
+              disabled={isSubmitting}
             />
           </FormSection>
 

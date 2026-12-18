@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RESEARCH_LINES } from '@/types/seedbeds.types';
+import { optionalImageSchema } from '@/helpers/media';
 
 const optionalUrl = z
   .string()
@@ -16,9 +16,8 @@ export const seedbedSchema = z.object({
     .min(2, 'La sigla debe tener al menos 2 caracteres')
     .max(15, 'La sigla es demasiado larga')
     .regex(/^[A-Za-z0-9\s-]+$/, 'La sigla solo admite letras, números y guiones'),
-  researchLine: z.enum(RESEARCH_LINES as [string, ...string[]], {
-    errorMap: () => ({ message: 'Selecciona una línea de investigación' }),
-  }),
+  // Sale del catálogo de líneas (editable en Catálogos); el backend comprueba que exista
+  researchLine: z.string().min(1, 'Selecciona una línea de investigación'),
   description: z
     .string()
     .trim()
@@ -53,7 +52,7 @@ export const seedbedSchema = z.object({
   instagram: optionalUrl,
   github: optionalUrl,
   website: optionalUrl,
-  logoUrl: optionalUrl,
+  logoUrl: optionalImageSchema,
 
   /** Separadas por coma; se convierten a arreglo al enviar. */
   tags: z.string().trim().optional(),

@@ -1,30 +1,23 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CEIS HUB | Consejo Estudiantil de Ingeniería de Sistemas — Universidad de Cartagena</title>
-    <meta name="description" content="Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) de la Universidad de Cartagena" />
-    <script>
-      // Anti-FOUC: aplica el tema guardado antes del primer pintado.
-      // Debe mantenerse en sincronía con src/context/ThemeContext.tsx (clave y valores).
-      (function () {
-        try {
-          var stored = localStorage.getItem('ceis_theme');
-          var isDark =
-            stored === 'dark' ||
-            ((!stored || stored === 'system') &&
-              window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.classList.toggle('dark', isDark);
-        } catch (e) {
-          /* localStorage bloqueado: se queda en light */
-        }
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEIS HUB | Consejo Estudiantil de Ingeniería de Sistemas — Universidad de Cartagena</title>
+  <meta name="description"
+    content="Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas (CEIS) de la Universidad de Cartagena" />
+  <!-- Aplica el tema guardado antes del primer pintado. Va en un archivo para que la CSP no admita scripts en línea -->
+  <script src="/theme-init.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

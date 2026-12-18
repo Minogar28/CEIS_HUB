@@ -1,3 +1,6 @@
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPagination } from '@/hooks/useClientPagination';
+import { Avatar } from '@/components/ui/Avatar';
 import React from 'react';
 import { Plus, Trash2, UserPlus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -9,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import type { Seedbed, SeedbedMember } from '@/types/seedbeds.types';
 import { useSeedbedMembers } from '../hooks/useSeedbedMembers';
 import { SEMESTER_OPTIONS } from '../helpers/apply.schema';
+import { IconButton } from '@/components/ui/IconButton';
 
 export interface SeedbedMembersSectionProps {
   seedbedId: string;
@@ -36,6 +40,7 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
     addMember,
     removeMember,
   } = useSeedbedMembers({ seedbedId, onChange });
+  const pagination = useClientPagination(members, 6);
 
   return (
     <Card className="p-5 sm:p-6">
@@ -55,32 +60,24 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
         />
       ) : (
         <div className="space-y-2 mb-4">
-          {members.map((member) => (
+          {pagination.pageItems.map((member) => (
             <div
               key={member.id}
               className="flex items-center gap-3 p-3 rounded-xl bg-surface-2 border border-border"
             >
-              <div className="shrink-0 w-9 h-9 rounded-xl bg-ceis-primary/10 text-ceis-primary flex items-center justify-center text-xs font-bold">
-                {member.name.slice(0, 2).toUpperCase()}
-              </div>
+              <Avatar name={member.name} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
                 <p className="text-xs text-fg-muted truncate">
                   {member.role} · Semestre {member.semester} · {member.studentCode}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setPendingRemove(member)}
-                title="Quitar integrante"
-                className="p-2 shrink-0 hover:text-rose-600"
-              >
+              <IconButton label="Quitar integrante" danger className="shrink-0" onClick={() => setPendingRemove(member)}>
                 <Trash2 className="w-4 h-4" />
-              </Button>
+              </IconButton>
             </div>
           ))}
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />
         </div>
       )}
 

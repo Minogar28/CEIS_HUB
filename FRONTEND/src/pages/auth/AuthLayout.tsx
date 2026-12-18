@@ -1,52 +1,34 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { ShieldCheck, GraduationCap } from 'lucide-react';
+import { CircuitBackdrop } from '@/components/effects/CircuitBackdrop';
+import { BrandMark } from '@/components/ui/BrandMark';
 import { Card } from '@/components/ui/Card';
 import { SkipToContent } from '@/components/ui/SkipToContent';
 
 export const AuthLayout: React.FC = () => {
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-ceis-primary via-ceis-dark to-udec-blue"
+      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative isolate overflow-hidden bg-udec-blue"
     >
       <SkipToContent />
+      {/* Mismo fondo de circuitos del sitio, quieto: no compite con el formulario */}
+      <CircuitBackdrop variant="full" color="var(--color-circuit)" />
 
-      {/* Background SVG Grid Texture */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-10"
-        style={{
-          backgroundImage: `radial-gradient(circle at 25px 25px, white 2%, transparent 0%), radial-gradient(circle at 75px 75px, white 2%, transparent 0%)`,
-          backgroundSize: '100px 100px',
-        }}
-      />
-
-      {/* Decorative Blur Circles */}
-      <div className="absolute -top-24 -left-24 w-96 h-96 bg-ceis-secondary/25 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-ceis-accent/25 rounded-full blur-3xl pointer-events-none" />
+      {/* Luz de marca que el vidrio de la tarjeta refracta */}
+      <div className="absolute -top-32 -left-24 w-[28rem] h-[28rem] bg-ceis-secondary/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-24 w-[30rem] h-[30rem] bg-ceis-accent/30 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10 my-auto">
         {/* Card Principal con Glassmorphism */}
-        <Card glass className="border-white/50 shadow-2xl rounded-3xl p-6 sm:p-8">
+        <Card glass className="p-6 sm:p-8 animate-glass-in">
           {/* Header Institucional */}
           <div className="text-center mb-6">
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-2.5 mb-3 group transition-transform hover:scale-105"
+              className="inline-flex mb-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ceis-primary/40"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-ceis-primary to-ceis-accent flex items-center justify-center text-white shadow-lg shadow-ceis-primary/30">
-                <GraduationCap className="w-7 h-7" />
-              </div>
-              <div className="text-left">
-                <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-ceis-dark to-ceis-primary dark:from-ceis-secondary dark:to-ceis-accent bg-clip-text text-transparent leading-none">
-                  CEIS HUB
-                </h1>
-                <p className="text-[10px] font-medium text-fg-muted tracking-wider uppercase mt-0.5">
-                  Ingeniería de Sistemas · UdeC
-                </p>
-              </div>
+              <BrandMark size="lg" subtitle="Ingeniería de Sistemas · UdeC" />
             </Link>
-
-            <div className="w-12 h-1 bg-gradient-to-r from-ceis-secondary to-ceis-accent rounded-full mx-auto mt-2 mb-4" />
           </div>
 
           {/* Contenido de la página de auth */}
@@ -54,11 +36,7 @@ export const AuthLayout: React.FC = () => {
             <Outlet />
           </main>
 
-          {/* Sello de Seguridad */}
-          <div className="mt-6 pt-4 border-t border-border flex items-center justify-center gap-1.5 text-fg-subtle text-xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>Acceso seguro y protegido para la comunidad UdeC</span>
-          </div>
+         
         </Card>
 
         {/* Footer Institucional Obligatorio */}

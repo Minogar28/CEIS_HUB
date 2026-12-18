@@ -11,10 +11,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-3xl p-6 sm:p-8 transition-all duration-300',
+          'rounded-2xl p-6 sm:p-8 transition-[box-shadow,border-color,transform] duration-200',
           glass
-            ? 'bg-surface/90 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-2xl shadow-slate-900/10'
-            : 'bg-surface border border-border shadow-sm hover:shadow-md',
+            ? 'glass-strong'
+            : 'bg-surface border border-border shadow-[0_1px_2px_rgb(15_23_42/0.04)]',
           className
         )}
         {...props}

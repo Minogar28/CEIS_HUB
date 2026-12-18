@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, FlaskConical, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { ExternalLink, FlaskConical, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { Can } from '@/components/auth/Can';
 import { CanManageSeedbed } from '@/components/auth/CanManageSeedbed';
 import { PERMISSIONS } from '@/helpers/permissions';
@@ -20,9 +20,11 @@ import {
   type SeedbedStatus,
 } from '@/types/seedbeds.types';
 import { useSeedbedsList } from '../hooks/useSeedbedsList';
-import { RESEARCH_LINE_OPTIONS, SEEDBED_STATUS_OPTIONS, STATUS_VARIANT } from '../helpers/seedbeds';
+import { useCatalogOptions } from '@/hooks/useCatalogs';
+import { ALL_LINES_OPTION, SEEDBED_STATUS_OPTIONS, STATUS_VARIANT } from '../helpers/seedbeds';
 
 export const SeedbedsList: React.FC = () => {
+  const lineOptions = [ALL_LINES_OPTION, ...useCatalogOptions('research_lines')];
   const { list, pendingDelete, setPendingDelete, isDeleting, remove, goToEdit } =
     useSeedbedsList();
 
@@ -86,31 +88,19 @@ export const SeedbedsList: React.FC = () => {
       render: (seedbed) => (
         <div className="flex items-center justify-end gap-1">
           <Link to={buildPath(ROUTES.seedbedDetail, { slug: seedbed.slug })} target="_blank">
-            <Button variant="ghost" size="sm" title="Ver ficha pública" className="p-2">
+            <IconButton label="Ver ficha pública">
               <ExternalLink className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Link>
           <CanManageSeedbed seedbed={seedbed}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => goToEdit(seedbed)}
-              title="Editar semillero"
-              className="p-2"
-            >
+            <IconButton label="Editar semillero" onClick={() => goToEdit(seedbed)}>
               <Pencil className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </CanManageSeedbed>
           <Can do={PERMISSIONS.SEEDBEDS_DELETE}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setPendingDelete(seedbed)}
-              title="Eliminar semillero"
-              className="p-2 hover:text-rose-600"
-            >
+            <IconButton label="Eliminar semillero" danger onClick={() => setPendingDelete(seedbed)}>
               <Trash2 className="w-4 h-4" />
-            </Button>
+            </IconButton>
           </Can>
         </div>
       ),
@@ -143,29 +133,25 @@ export const SeedbedsList: React.FC = () => {
         emptyTitle="Sin semilleros registrados"
         emptyDescription="Crea el primer semillero para que aparezca en el sitio público."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por nombre, sigla o descripción…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={RESEARCH_LINE_OPTIONS}
-              value={list.params.researchLine ?? 'all'}
-              onChange={(e) =>
-                list.setParams({ researchLine: e.target.value as ResearchLine | 'all' })
-              }
-              className="sm:w-60"
-            />
-            <Select
-              options={SEEDBED_STATUS_OPTIONS}
-              value={list.params.status ?? 'all'}
-              onChange={(e) => list.setParams({ status: e.target.value as SeedbedStatus | 'all' })}
-              className="sm:w-48"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, sigla o descripción…' }}
+            filters={[
+              {
+                key: 'researchLine',
+                label: 'Línea de investigación',
+                options: lineOptions,
+                value: list.params.researchLine ?? 'all',
+                onChange: (line) => list.setParams({ researchLine: line as ResearchLine | 'all' }),
+              },
+              {
+                key: 'status',
+                label: 'Estado',
+                options: SEEDBED_STATUS_OPTIONS,
+                value: list.params.status ?? 'all',
+                onChange: (status) => list.setParams({ status: status as SeedbedStatus | 'all' }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination

@@ -1,7 +1,7 @@
 import type { PermissionKey } from '@/helpers/permissions';
 
 /** Estado de una cuenta de usuario. */
-export type UserStatus = 'active' | 'inactive' | 'pending';
+export type UserStatus = 'active' | 'inactive';
 
 /**
  * Rol dinámico definido desde el módulo de Seguridad.
@@ -16,6 +16,7 @@ export interface Role {
   permissions: PermissionKey[];
   /** Los roles de sistema no se pueden eliminar ni renombrar. */
   isSystem: boolean;
+  isActive?: boolean;
   /** Cantidad de usuarios que lo tienen asignado (lo calcula el backend). */
   usersCount?: number;
   createdAt: string;
@@ -25,8 +26,13 @@ export interface Role {
 /** Fila del listado de usuarios en el panel de Seguridad. */
 export interface UserAccount {
   id: string;
+  username?: string;
+  firstName: string;
+  lastName: string;
+  /** Nombre completo derivado por el backend (firstName + lastName). */
   name: string;
   email: string;
+  avatarUrl?: string;
   studentCode?: string;
   semester?: number;
   status: UserStatus;
@@ -44,7 +50,8 @@ export interface UserAccount {
 }
 
 export interface CreateUserPayload {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   studentCode?: string;
   semester?: number;

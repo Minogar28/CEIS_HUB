@@ -1,0 +1,63 @@
+/** Tipos de registro tal como los guarda el backend. */
+const ENTITY_LABELS: Record<string, string> = {
+  users: 'Usuarios',
+  roles: 'Roles',
+  news: 'Noticias',
+  events: 'Eventos',
+  documents: 'Documentos',
+  files: 'Archivos',
+  curricula: 'Pensum',
+  study_guides: 'Guía de estudio',
+  seedbeds: 'Semilleros',
+  seedbed_applications: 'Postulaciones',
+  board_members: 'Junta Directiva',
+  board_periods: 'Periodos de la junta',
+  semester_representatives: 'Representantes',
+  contact_messages: 'Mensajes de contacto',
+  site_settings: 'Configuración del sitio',
+  forms: 'Formularios',
+  integrations: 'Integración con Google',
+};
+
+const ACTION_LABELS: Record<string, string> = {
+  login: 'Inició sesión',
+  register: 'Creó su cuenta',
+  reset_password: 'Cambió su contraseña',
+  change_password: 'Cambió su contraseña',
+  create: 'Creó',
+  update: 'Editó',
+  delete: 'Eliminó',
+  upload: 'Subió un archivo',
+  create_folder: 'Creó una carpeta',
+  create_period: 'Creó un periodo',
+  update_period: 'Editó un periodo',
+  delete_period: 'Eliminó un periodo',
+  create_representative: 'Añadió un representante',
+  update_representative: 'Editó un representante',
+  delete_representative: 'Eliminó un representante',
+  subject_create: 'Añadió una asignatura',
+  subject_update: 'Editó una asignatura',
+  subject_delete: 'Eliminó una asignatura',
+  import: 'Importó asignaturas',
+  'members.add': 'Añadió un integrante',
+  'members.remove': 'Quitó un integrante',
+  'projects.create': 'Creó un proyecto',
+  'projects.update': 'Editó un proyecto',
+  'projects.delete': 'Eliminó un proyecto',
+  update_footer: 'Editó el pie de página',
+  update_module: 'Editó el contenido de una página',
+  reset_module: 'Restauró el contenido de una página',
+  publish: 'Publicó en Google Forms',
+  close: 'Cerró un formulario',
+  reopen: 'Reabrió un formulario',
+  'google.update': 'Editó la configuración de Google',
+  'google.connect': 'Conectó la cuenta de Google',
+  'google.sync': 'Sincronizó las carpetas de Drive',
+  'google.disconnect': 'Desconectó la cuenta de Google',
+  'google.create_file': 'Creó un archivo de Google',
+};
+
+export const entityLabel = (entity: string): string => ENTITY_LABELS[entity] ?? entity;
+
+/** "news.update" → "Editó"; si la acción es nueva se muestra su clave. */
+export const actionLabel = (action: string): string => ACTION_LABELS[action.slice(action.indexOf('.') + 1)] ?? action;

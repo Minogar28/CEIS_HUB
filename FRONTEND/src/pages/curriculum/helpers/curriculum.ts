@@ -1,63 +1,67 @@
-import { SUBJECTS_DATA } from '@/mocks/curriculumData';
-import type { KnowledgeArea, Subject } from '@/types/curriculum.types';
+import { includesText } from '@/helpers/text';
+import type { Curriculum, KnowledgeArea, Subject } from '@/types/curriculum.types';
 
-export const PASSED_SUBJECTS_KEY = 'ceis_passed_subjects';
+const PASSED_SUBJECTS_PREFIX = 'ceis_passed_subjects';
 
-export const SEMESTERS = Array.from({ length: 10 }, (_, i) => i + 1);
+/** Semestres presentes en el pensum, en orden. */
+export function semestersOf(subjects: Subject[]): number[] {
+  return [...new Set(subjects.map((s) => s.semester))].sort((a, b) => a - b);
+}
 
-/** Filtra materias por semestre, área de conocimiento y término de búsqueda. */
+/** Filtra materias por semestre, área y búsqueda (sin distinguir tildes). */
 export function filterSubjects(
   subjects: Subject[],
   semester: number | 'all',
   area: KnowledgeArea | 'all',
   searchTerm: string
 ): Subject[] {
-  const needle = searchTerm.toLowerCase();
   return subjects.filter(
     (subj) =>
       (semester === 'all' || subj.semester === semester) &&
       (area === 'all' || subj.area === area) &&
-      (subj.name.toLowerCase().includes(needle) ||
-        subj.code.includes(searchTerm) ||
-        subj.description.toLowerCase().includes(needle))
+      includesText(searchTerm, subj.name, subj.code, subj.description, ...(subj.syllabusSummary ?? []))
   );
 }
 
-/** Agrupa materias por semestre (1..10) para la visualización en secciones. */
-export function groupBySemester(subjects: Subject[]): Record<number, Subject[]> {
-  const groups: Record<number, Subject[]> = Object.fromEntries(
-    SEMESTERS.map((sem) => [sem, [] as Subject[]])
-  );
+/** Agrupa materias por semestre, solo con los semestres que tienen materias. */
+export function groupBySemester(subjects: Subject[]): [number, Subject[]][] {
+  const groups = new Map<number, Subject[]>();
   subjects.forEach((subj) => {
-    groups[subj.semester]?.push(subj);
+    if (!groups.has(subj.semester)) groups.set(subj.semester, []);
+    groups.get(subj.semester)!.push(subj);
   });
-  return groups;
+  return [...groups.entries()].sort(([a], [b]) => a - b);
 }
 
-export function getSubjectByCode(code: string): Subject | undefined {
-  return SUBJECTS_DATA.find((s) => s.code === code);
+export function countApprovedCredits(subjects: Subject[], passedCodes: string[]): number {
+  const passed = new Set(passedCodes);
+  return subjects.filter((s) => passed.has(s.code)).reduce((acc, s) => acc + s.credits, 0);
 }
 
-export function countApprovedCredits(passedCodes: string[]): number {
-  return SUBJECTS_DATA.filter((s) => passedCodes.includes(s.code)).reduce(
-    (acc, s) => acc + s.credits,
-    0
-  );
+export const totalCredits = (subjects: Subject[]) => subjects.reduce((acc, s) => acc + s.credits, 0);
+
+/** Pensum por defecto: el vigente más reciente; si no hay vigentes, el más reciente. */
+export function pickDefaultCurriculum(list: Curriculum[]): Curriculum | undefined {
+  const byYear = [...list].sort((a, b) => b.year - a.year);
+  return byYear.find((c) => c.isCurrent) ?? byYear[0];
 }
 
-export function loadPassedSubjects(): string[] {
+/** El avance del simulador se guarda por pensum: las materias de dos versiones no se mezclan. */
+const storageKey = (curriculumCode: string) => `${PASSED_SUBJECTS_PREFIX}:${curriculumCode}`;
+
+export function loadPassedSubjects(curriculumCode: string): string[] {
   try {
-    const saved = localStorage.getItem(PASSED_SUBJECTS_KEY);
+    const saved = localStorage.getItem(storageKey(curriculumCode));
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
   }
 }
 
-export function savePassedSubjects(codes: string[]): void {
-  localStorage.setItem(PASSED_SUBJECTS_KEY, JSON.stringify(codes));
+export function savePassedSubjects(curriculumCode: string, codes: string[]): void {
+  localStorage.setItem(storageKey(curriculumCode), JSON.stringify(codes));
 }
 
-export function clearPassedSubjects(): void {
-  localStorage.removeItem(PASSED_SUBJECTS_KEY);
+export function clearPassedSubjects(curriculumCode: string): void {
+  localStorage.removeItem(storageKey(curriculumCode));
 }

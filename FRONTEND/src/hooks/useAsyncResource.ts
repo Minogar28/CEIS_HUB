@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ApiError, toApiError } from '@/helpers/apiError';
 
 interface ResourceState<T> {
@@ -32,10 +32,13 @@ export function useAsyncResource<T>(
 
   const key = `${JSON.stringify(deps)}|${reloadToken}`;
 
+  // El cargador se recrea en cada render: se lee el último al disparar, sin que su identidad cuente
+  const load = useEffectEvent(() => loader());
+
   useEffect(() => {
     let cancelled = false;
 
-    loader()
+    load()
       .then((data) => {
         if (!cancelled) setState({ key, data, error: null });
       })
@@ -46,8 +49,6 @@ export function useAsyncResource<T>(
     return () => {
       cancelled = true;
     };
-    // `loader` se recrea en cada render; la identidad de la petición es `key`
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return {

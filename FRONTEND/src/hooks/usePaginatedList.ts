@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { toast } from 'sonner';
 import type { ListParams, Paginated } from '@/types/api.types';
 import type { SortState } from '@/components/ui/DataTable';
@@ -56,10 +56,13 @@ export function usePaginatedList<T, P extends ListParams>(
 
   const key = `${JSON.stringify(params)}|${reloadToken}`;
 
+  // La identidad de la petición es `key`; el fetcher y los parámetros se leen al dispararse
+  const fetchPage = useEffectEvent(() => fetcher(params));
+
   useEffect(() => {
     let cancelled = false;
 
-    fetcher(params)
+    fetchPage()
       .then((result) => {
         if (cancelled) return;
         setState({
@@ -80,8 +83,6 @@ export function usePaginatedList<T, P extends ListParams>(
     return () => {
       cancelled = true;
     };
-    // La identidad de la petición es `key`; `fetcher` se asume estable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const setParams = useCallback((patch: Partial<P>) => {

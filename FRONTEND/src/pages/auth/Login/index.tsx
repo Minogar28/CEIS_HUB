@@ -4,7 +4,6 @@ import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ROUTES } from '@/routes/routes';
-import { USE_MOCKS } from '@/services/mockGate';
 import { useLogin } from '../hooks/useLogin';
 
 export const Login: React.FC = () => {
@@ -27,9 +26,9 @@ export const Login: React.FC = () => {
       <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
         <Input
           label="Correo Electrónico / Usuario"
-          type="email"
+          type="text"
           placeholder="ejemplo@unicartagena.edu.co"
-          autoComplete="email"
+          autoComplete="username"
           leftIcon={<Mail className="w-4 h-4" />}
           error={errors.email?.message}
           {...register('email')}
@@ -76,14 +75,6 @@ export const Login: React.FC = () => {
           Iniciar Sesión
         </Button>
 
-        {USE_MOCKS && (
-          <div className="text-[11px] text-fg-muted bg-surface-3 rounded-xl p-3 leading-relaxed">
-            <strong className="text-fg">Modo demostración</strong> — sin backend conectado. Prueba
-            con <code className="font-mono">superadmin@unicartagena.edu.co</code>,{' '}
-            <code className="font-mono">admin@</code>, <code className="font-mono">editor@</code> o{' '}
-            <code className="font-mono">estudiante@</code> y cualquier contraseña de 6+ caracteres.
-          </div>
-        )}
 
         <div className="text-center pt-3 border-t border-border">
           <p className="text-xs text-fg-muted">

@@ -57,15 +57,37 @@ export const PERMISSIONS = {
   EVENTS_UPDATE: 'events.update',
   EVENTS_DELETE: 'events.delete',
 
+  // Bandeja de mensajes del formulario de contacto
+  CONTACT_READ: 'contact.read',
+  CONTACT_UPDATE: 'contact.update',
+
   // Configuración general de la plataforma
   SETTINGS_READ: 'settings.read',
   SETTINGS_UPDATE: 'settings.update',
 
-  // Mesa Directiva del CEIS (página pública "Sobre el CEIS")
+  // Junta Directiva del CEIS (página pública "Sobre el CEIS")
   CEIS_MEMBERS_READ: 'ceis_members.read',
   CEIS_MEMBERS_CREATE: 'ceis_members.create',
   CEIS_MEMBERS_UPDATE: 'ceis_members.update',
   CEIS_MEMBERS_DELETE: 'ceis_members.delete',
+
+  CURRICULA_CREATE: 'curricula.create',
+  CURRICULA_UPDATE: 'curricula.update',
+  CURRICULA_DELETE: 'curricula.delete',
+
+  // Guía de estudio: tips por semestre y recursos por asignatura
+  STUDY_GUIDES_UPDATE: 'study_guides.update',
+
+  // Formularios publicados en Google Forms
+  FORMS_READ: 'forms.read',
+  FORMS_CREATE: 'forms.create',
+  FORMS_UPDATE: 'forms.update',
+  FORMS_DELETE: 'forms.delete',
+  FORMS_PUBLISH: 'forms.publish',
+
+  // Visitas del sitio y registro de acciones del panel
+  ANALYTICS_READ: 'analytics.read',
+  AUDIT_READ: 'audit.read',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -159,6 +181,15 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
     ],
   },
   {
+    module: 'contact',
+    label: 'Contacto',
+    description: 'Mensajes recibidos desde el formulario público',
+    permissions: [
+      { key: PERMISSIONS.CONTACT_READ, label: 'Ver', description: 'Leer los mensajes de contacto' },
+      { key: PERMISSIONS.CONTACT_UPDATE, label: 'Gestionar', description: 'Marcar como leídos o archivar' },
+    ],
+  },
+  {
     module: 'settings',
     label: 'Configuración',
     description: 'Parámetros generales de la plataforma',
@@ -169,14 +200,56 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
   },
   {
     module: 'ceis_members',
-    label: 'Mesa Directiva (CEIS)',
+    label: 'Junta Directiva (CEIS)',
     description: 'Integrantes mostrados en la página pública "Sobre el CEIS"',
     permissions: [
       { key: PERMISSIONS.CEIS_MEMBERS_READ, label: 'Ver', description: 'Consultar el listado de integrantes en el panel' },
       { key: PERMISSIONS.CEIS_MEMBERS_CREATE, label: 'Crear', description: 'Añadir nuevos integrantes' },
       { key: PERMISSIONS.CEIS_MEMBERS_UPDATE, label: 'Editar', description: 'Modificar datos de un integrante' },
-      { key: PERMISSIONS.CEIS_MEMBERS_DELETE, label: 'Eliminar', description: 'Quitar un integrante de la mesa directiva' },
+      { key: PERMISSIONS.CEIS_MEMBERS_DELETE, label: 'Eliminar', description: 'Quitar un integrante de la junta directiva' },
     ],
+  },
+  {
+    module: 'curricula',
+    label: 'Pensum',
+    description: 'Versiones del plan de estudios y sus asignaturas',
+    permissions: [
+      { key: PERMISSIONS.CURRICULA_CREATE, label: 'Crear', description: 'Crear nuevas versiones del pensum' },
+      { key: PERMISSIONS.CURRICULA_UPDATE, label: 'Editar', description: 'Editar asignaturas e importarlas desde Excel' },
+      { key: PERMISSIONS.CURRICULA_DELETE, label: 'Eliminar', description: 'Eliminar una versión del pensum' },
+    ],
+  },
+  {
+    module: 'study_guides',
+    label: 'Guía de estudio',
+    description: 'Tips por semestre, recursos de apoyo por asignatura y el encabezado de la página pública',
+    permissions: [
+      { key: PERMISSIONS.STUDY_GUIDES_UPDATE, label: 'Editar', description: 'Añadir, editar y quitar tips y recursos de la guía' },
+    ],
+  },
+  {
+    module: 'forms',
+    label: 'Formularios',
+    description: 'Formularios armados en el panel y publicados en Google Forms',
+    permissions: [
+      { key: PERMISSIONS.FORMS_READ, label: 'Ver', description: 'Consultar formularios y su número de respuestas' },
+      { key: PERMISSIONS.FORMS_CREATE, label: 'Crear', description: 'Armar formularios nuevos' },
+      { key: PERMISSIONS.FORMS_UPDATE, label: 'Editar', description: 'Cambiar preguntas y textos' },
+      { key: PERMISSIONS.FORMS_DELETE, label: 'Eliminar', description: 'Quitarlos del panel (Google los conserva)' },
+      { key: PERMISSIONS.FORMS_PUBLISH, label: 'Publicar', description: 'Publicar, cerrar y reabrir en Google Forms' },
+    ],
+  },
+  {
+    module: 'analytics',
+    label: 'Analítica',
+    description: 'Visitas por módulo, tipo de usuario y fecha',
+    permissions: [{ key: PERMISSIONS.ANALYTICS_READ, label: 'Ver', description: 'Consultar las visitas del sitio' }],
+  },
+  {
+    module: 'audit',
+    label: 'Auditoría',
+    description: 'Registro de las acciones hechas en el panel',
+    permissions: [{ key: PERMISSIONS.AUDIT_READ, label: 'Ver', description: 'Consultar el registro de auditoría' }],
   },
 ];
 
@@ -184,6 +257,22 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
 export const ALL_PERMISSIONS: PermissionKey[] = PERMISSION_CATALOG.flatMap((m) =>
   m.permissions.map((p) => p.key)
 );
+
+/**
+ * Lo que tiene cualquier estudiante registrado (rol "estudiante"): con solo esto no hay nada
+ * que hacer en el panel. Cualquier otro permiso (tutor, editor, roles nuevos…) sí da acceso.
+ */
+export const BASELINE_PERMISSIONS: string[] = [PERMISSIONS.SEEDBEDS_READ, PERMISSIONS.DOCUMENTS_READ];
+
+/** ¿La cuenta tiene algo que administrar? Decide si se ofrece el botón «Panel». */
+export function canUsePanel(user: { isSuperadmin?: boolean; permissions?: string[] } | null | undefined): boolean {
+  if (!user) return false;
+  return Boolean(user.isSuperadmin) || (user.permissions ?? []).some((key) => !BASELINE_PERMISSIONS.includes(key));
+}
+
+/** El backend solo los admite en los roles administradores (Services/Role). */
+export const RESERVED_PERMISSIONS: PermissionKey[] = [PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_UPDATE, PERMISSIONS.ROLES_DELETE];
+export const ROLE_MANAGER_SLUGS = ['superadmin', 'admin-ceis'];
 
 /** Etiqueta legible de una clave, con fallback a la clave cruda. */
 export function permissionLabel(key: string): string {

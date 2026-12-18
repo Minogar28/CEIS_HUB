@@ -6,12 +6,28 @@ import type { Role, UserStatus } from './security.types';
  */
 export type UserRole = string;
 
+/** Cargo activo en el periodo vigente del CEIS, emparejado por correo en el backend. */
+export interface CeisMembership {
+  kind: 'board' | 'representative';
+  /** Cargo en la junta o "Representante de N° semestre…". */
+  title: string;
+  photo?: string;
+  period: { name: string; startDate: string; endDate: string | null };
+}
+
 export interface User {
   id: string;
+  /** Cuenta creada con el código estudiantil como clave: debe cambiarla al entrar. */
+  mustChangePassword?: boolean;
+  username?: string;
+  firstName: string;
+  lastName: string;
+  /** Nombre completo derivado por el backend. */
   name: string;
   email: string;
   studentCode?: string;
   semester?: number;
+  phone?: string;
   /** Roles asignados; un usuario puede tener más de uno. */
   roles: Role[];
   /**
@@ -25,6 +41,7 @@ export interface User {
   tutoredSeedbedId?: string | null;
   status: UserStatus;
   avatarUrl?: string;
+  ceisMembership?: CeisMembership | null;
   createdAt?: string;
 }
 
@@ -33,16 +50,25 @@ export interface LoginCredentials {
   password: string;
 }
 
+/** PATCH /auth/me: lo que cada persona puede corregir de su cuenta. */
+export interface UpdateProfilePayload {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  semester: number | null;
+}
+
 export interface RegisterData {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   studentCode: string;
   semester: number;
   password: string;
 }
 
+/** Los tokens viajan en cookies HttpOnly, no en el cuerpo. */
 export interface AuthResponse {
-  token: string;
   user: User;
 }
 

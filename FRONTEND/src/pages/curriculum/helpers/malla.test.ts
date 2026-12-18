@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import type { Subject } from '@/types/curriculum.types';
+import { buildMalla, NODE_H, NODE_W, relatedCodes, roundedPath } from './malla';
+
+const subject = (code: string, semester: number, prerequisites: string[] = []): Subject => ({
+  code,
+  name: `Materia ${code}`,
+  semester,
+  credits: 3,
+  area: 'software',
+  areaLabel: 'Software',
+  prerequisites,
+  unlocks: [],
+  description: '',
+});
+
+const overlaps = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  a.x < b.x + NODE_W && b.x < a.x + NODE_W && a.y < b.y + NODE_H && b.y < a.y + NODE_H;
+
+describe('malla curricular', () => {
+  const subjects = [
+    subject('A', 1),
+    subject('B', 1),
+    subject('C', 1),
+    subject('D', 2, ['B']),
+    subject('E', 2, ['A']),
+    subject('F', 3, ['D']),
+    subject('G', 4, ['A', 'E']),
+  ];
+  const layout = buildMalla(subjects);
+  const node = (code: string) => layout.nodes.find((n) => n.subject.code === code)!;
+
+  it('un semestre por columna, de izquierda a derecha, sin tarjetas encimadas', () => {
+    expect(layout.columns.map((c) => c.semester)).toEqual([1, 2, 3, 4]);
+    expect(node('A').col).toBe(0);
+    expect(node('G').col).toBe(3);
+    for (const a of layout.nodes) for (const b of layout.nodes) if (a !== b) expect(overlaps(a, b)).toBe(false);
+  });
+
+  it('cada materia queda en la fila de su prerrequisito si está libre', () => {
+    expect(node('D').row).toBe(node('B').row);
+    expect(node('E').row).toBe(node('A').row);
+    expect(node('F').row).toBe(node('D').row);
+  });
+
+  it('una flecha por prerrequisito, del borde derecho al izquierdo', () => {
+    expect(layout.links.map((l) => l.id).sort()).toEqual(['A->E', 'A->G', 'B->D', 'D->F', 'E->G']);
+    for (const link of layout.links) {
+      const [start, end] = [link.points[0], link.points[link.points.length - 1]];
+      expect(start[0]).toBe(node(link.source).x + NODE_W);
+      expect(end[0]).toBe(node(link.target).x);
+    }
+  });
+
+  it('las flechas largas no cruzan ninguna tarjeta', () => {
+    const inside = (x: number, y: number) => layout.nodes.some((n) => x > n.x && x < n.x + NODE_W && y > n.y && y < n.y + NODE_H);
+    for (const link of layout.links) {
+      for (let i = 1; i < link.points.length; i++) {
+        const [a, b] = [link.points[i - 1], link.points[i]];
+        for (let t = 0.05; t < 1; t += 0.05) expect(inside(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)).toBe(false);
+      }
+    }
+  });
+
+  it('resalta toda la cadena de una materia', () => {
+    const { ancestors, descendants } = relatedCodes(subjects, 'E');
+    expect([...ancestors]).toEqual(['A']);
+    expect([...descendants]).toEqual(['G']);
+  });
+
+  it('redondea las esquinas y une los tramos rectos', () => {
+    expect(roundedPath([[0, 0], [10, 0], [20, 0]])).toBe('M 0 0 L 20 0');
+    expect(roundedPath([[0, 0], [20, 0], [20, 20]])).toContain('Q 20 0');
+  });
+});

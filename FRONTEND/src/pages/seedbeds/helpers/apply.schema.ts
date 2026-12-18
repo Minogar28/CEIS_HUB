@@ -15,7 +15,7 @@ export const applySchema = z.object({
     .string()
     .trim()
     .regex(/^\d{8,12}$/, 'El código debe tener entre 8 y 12 dígitos'),
-  semester: z.coerce.number().int().min(1).max(10),
+  semester: z.coerce.number<number>().int().min(1).max(10),
   motivation: z
     .string()
     .trim()

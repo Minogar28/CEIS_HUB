@@ -3,81 +3,86 @@ import type {
   LoginCredentials,
   RegisterData,
   ResetPasswordPayload,
+  UpdateProfilePayload,
   User,
 } from '@/types/auth.types';
-import { request, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './http';
-import { USE_MOCKS, withMock } from './mockGate';
-import { authMock } from '@/mocks/handlers/auth';
+import { request, upload } from './http';
+import { USER_STORAGE_KEY } from './session';
 
-function persistSession(response: AuthResponse): AuthResponse {
-  try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, response.token);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user));
-  } catch {
-    /* sin persistencia: la sesión dura lo que la pestaña */
-  }
-  return response;
-}
-
-/** POST /api/auth/login */
-export async function loginUser(credentials: LoginCredentials): Promise<AuthResponse> {
-  const response = await withMock(
-    () => request<AuthResponse>({ method: 'POST', url: '/auth/login', data: credentials }),
-    () => authMock.login(credentials)
-  );
-  return persistSession(response);
-}
-
-/** POST /api/auth/register */
-export async function registerUser(data: RegisterData): Promise<AuthResponse> {
-  const response = await withMock(
-    () => request<AuthResponse>({ method: 'POST', url: '/auth/register', data }),
-    () => authMock.register(data)
-  );
-  return persistSession(response);
-}
-
-/**
- * GET /api/auth/me — revalida el token guardado y devuelve los permisos vigentes.
- * Se llama al arrancar la app: los permisos guardados en localStorage pueden estar obsoletos.
- */
-export async function fetchCurrentUser(): Promise<User> {
-  const user = await withMock(
-    () => request<User>({ method: 'GET', url: '/auth/me' }),
-    () => authMock.me()
-  );
+const cacheUser = (user: User): User => {
   try {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
   } catch {
-    /* sin persistencia */
+    /* sin persistencia: se volverá a pedir al recargar */
   }
   return user;
+};
+
+/** POST /api/auth/login — la sesión queda en cookies HttpOnly. */
+export async function loginUser(credentials: LoginCredentials): Promise<User> {
+  const { user } = await request<AuthResponse>({ method: 'POST', url: '/auth/login', data: credentials });
+  return cacheUser(user);
+}
+
+/** POST /api/auth/register — crea la cuenta e inicia sesión. */
+export async function registerUser(data: RegisterData): Promise<User> {
+  const { user } = await request<AuthResponse>({ method: 'POST', url: '/auth/register', data });
+  return cacheUser(user);
+}
+
+/**
+ * GET /api/auth/me — revalida la sesión y devuelve los permisos vigentes.
+ * Se llama al arrancar la app: los permisos cacheados pueden estar obsoletos.
+ */
+export async function fetchCurrentUser(): Promise<User> {
+  return cacheUser(await request<User>({ method: 'GET', url: '/auth/me' }));
+}
+
+/** PATCH /api/auth/me */
+export async function updateProfile(payload: UpdateProfilePayload): Promise<User> {
+  return cacheUser(await request<User>({ method: 'PATCH', url: '/auth/me', data: payload }));
+}
+
+/** POST /api/auth/me/password — cierra las demás sesiones; esta sigue abierta. */
+export function changePassword(payload: { currentPassword: string; password: string }): Promise<void> {
+  return request<void>({ method: 'POST', url: '/auth/me/password', data: payload });
+}
+
+/** POST /api/auth/me/avatar — sube y asigna la foto en un paso. */
+export async function uploadAvatar(file: File, onProgress?: (percent: number) => void): Promise<User> {
+  const form = new FormData();
+  form.append('file', file);
+  return cacheUser(await upload<User>('/auth/me/avatar', form, onProgress));
+}
+
+/** DELETE /api/auth/me/avatar */
+export async function removeAvatar(): Promise<User> {
+  return cacheUser(await request<User>({ method: 'DELETE', url: '/auth/me/avatar' }));
 }
 
 /** POST /api/auth/forgot-password */
 export async function requestPasswordReset(email: string): Promise<{ message: string }> {
-  return withMock(
-    () => request<{ message: string }>({ method: 'POST', url: '/auth/forgot-password', data: { email } }),
-    () => authMock.requestPasswordReset(email)
-  );
+  return request<{ message: string }>({ method: 'POST', url: '/auth/forgot-password', data: { email } });
 }
 
 /** POST /api/auth/reset-password */
 export async function resetPassword(payload: ResetPasswordPayload): Promise<{ message: string }> {
-  return withMock(
-    () => request<{ message: string }>({ method: 'POST', url: '/auth/reset-password', data: payload }),
-    () => authMock.resetPassword(payload)
-  );
+  return request<{ message: string }>({ method: 'POST', url: '/auth/reset-password', data: payload });
 }
 
-export function logoutUser(): void {
+/** POST /api/auth/logout — revoca la sesión en el servidor y borra sus cookies. */
+export function logoutUser(): Promise<void> {
+  clearStoredUser();
+  return request<void>({ method: 'POST', url: '/auth/logout' });
+}
+
+export function clearStoredUser(): void {
   try {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem('ceis_token'); // versiones anteriores guardaban aquí el token
   } catch {
     /* sin persistencia */
   }
-  if (USE_MOCKS) authMock.logout();
 }
 
 /** Usuario cacheado, solo para pintar la UI antes de que responda /auth/me. */
@@ -85,14 +90,6 @@ export function getStoredUser(): User | null {
   try {
     const stored = localStorage.getItem(USER_STORAGE_KEY);
     return stored ? (JSON.parse(stored) as User) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function getStoredToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }

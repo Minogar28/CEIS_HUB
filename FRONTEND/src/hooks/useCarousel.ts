@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface UseCarouselOptions {
   /** Número total de diapositivas. */
@@ -73,20 +73,18 @@ export function useCarousel({
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
-  const nextRef = useRef(next);
-  nextRef.current = next;
-
+  // activeIndex en las dependencias reinicia el temporizador tras cada cambio manual
   useEffect(() => {
     if (!isPlaying || isTemporarilyPaused || count <= 1) return;
 
-    const id = window.setInterval(() => {
-      nextRef.current();
-    }, intervalMs);
-
+    const id = window.setInterval(next, intervalMs);
     return () => window.clearInterval(id);
-  }, [isPlaying, isTemporarilyPaused, intervalMs, activeIndex, count]);
+  }, [isPlaying, isTemporarilyPaused, intervalMs, activeIndex, count, next]);
 
-  return { activeIndex, isPlaying, next, prev, goTo, togglePlay, pause, resume };
+  // Las diapositivas pueden llegar después (p. ej. noticias del backend) o disminuir
+  const safeIndex = count > 0 ? activeIndex % count : 0;
+
+  return { activeIndex: safeIndex, isPlaying, next, prev, goTo, togglePlay, pause, resume };
 }
 
 export default useCarousel;

@@ -9,14 +9,8 @@
 export type DriveItemKind = 'file' | 'folder';
 
 /** Categoría documental del consejo (mapea a subcarpetas en Drive). */
-export type DocumentCategory =
-  | 'Estatutos'
-  | 'Reglamentos'
-  | 'Actas'
-  | 'Guías'
-  | 'Convocatorias'
-  | 'Semilleros'
-  | 'General';
+/** Nombre de una entrada del catálogo `document_categories`. */
+export type DocumentCategory = string;
 
 export interface DriveItem {
   id: string;
@@ -28,6 +22,8 @@ export interface DriveItem {
   size?: number;
   category?: DocumentCategory;
   description?: string;
+  /** Publicado en "Sobre el CEIS"; solo en archivos. */
+  isPublic?: boolean;
   /** Carpeta contenedora; null en la raíz. */
   parentId: string | null;
   /** URL de miniatura servida por el backend (proxy de Drive). */
@@ -81,17 +77,22 @@ export interface UpdateDriveItemPayload {
   category?: DocumentCategory;
   description?: string;
   parentId?: string | null;
+  isPublic?: boolean;
 }
 
-export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
-  'Estatutos',
-  'Reglamentos',
-  'Actas',
-  'Guías',
-  'Convocatorias',
-  'Semilleros',
-  'General',
-];
+/** Documento publicado en el sitio (GET /documents/public). */
+export interface PublicDocument {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  category: DocumentCategory;
+  description: string;
+  updatedAt: string;
+  /** Descarga directa, sin sesión. */
+  url: string;
+}
+
 
 /** Restricciones que el backend DEBE validar también en servidor. */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB

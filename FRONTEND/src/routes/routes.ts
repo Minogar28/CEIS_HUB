@@ -5,11 +5,14 @@ export const ROUTES = {
   newsDetail: '/noticias/:id',
   events: '/eventos',
   eventDetail: '/eventos/:id',
+  calendar: '/calendario',
   curriculum: '/pensum',
+  studyGuide: '/guia-estudio',
   seedbeds: '/semilleros',
   seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',
   contact: '/contacto',
+  profile: '/perfil',
 
   // Autenticación
   login: '/login',
@@ -26,11 +29,24 @@ export const ROUTES = {
   adminDocuments: '/admin/documentos',
   adminUsers: '/admin/seguridad/usuarios',
   adminRoles: '/admin/seguridad/roles',
-  adminCeisBoard: '/admin/ceis/mesa-directiva',
+  adminCeisBoard: '/admin/ceis/junta-directiva',
+  adminCeisPeriod: '/admin/ceis/junta-directiva/:id',
+  adminNews: '/admin/noticias',
+  adminEvents: '/admin/eventos',
+  adminContact: '/admin/contacto',
+  adminForms: '/admin/formularios',
+  adminCalendar: '/admin/calendario',
+  adminCurricula: '/admin/pensum',
+  adminCurriculumEdit: '/admin/pensum/:id',
+  adminStudyGuide: '/admin/guia-estudio',
+  adminAnalytics: '/admin/analitica',
+  adminAudit: '/admin/auditoria',
   adminSettings: '/admin/configuracion',
+  adminCatalogs: '/admin/catalogos',
 
   // Errores
   forbidden: '/403',
+  farewell: '/hasta-pronto',
 } as const;
 
 /** Reemplaza los parámetros de una ruta: buildPath(ROUTES.seedbedDetail, { slug: 'sidca' }) */

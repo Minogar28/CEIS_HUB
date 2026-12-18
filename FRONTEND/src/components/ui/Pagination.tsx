@@ -26,22 +26,16 @@ function buildRange(page: number, totalPages: number): (number | null)[] {
   return pages;
 }
 
-export const Pagination: React.FC<PaginationProps> = ({
-  page,
-  totalPages,
-  total,
-  onPageChange,
-  className,
-}) => {
-  if (totalPages <= 1) return null;
-
+/** Siempre visible, también con una sola página: el total y la posición nunca desaparecen. */
+export const Pagination: React.FC<PaginationProps> = ({ page, totalPages: pages, total, onPageChange, className }) => {
+  const totalPages = Math.max(1, pages);
   const btn =
     'inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
   return (
     <div className={cn('flex items-center justify-between gap-4 flex-wrap', className)}>
       {typeof total === 'number' && (
-        <p className="text-xs text-fg-muted">
+        <p className="text-xs text-fg-muted tabular-nums" aria-live="polite">
           {total} {total === 1 ? 'registro' : 'registros'} · página {page} de {totalPages}
         </p>
       )}
@@ -66,12 +60,11 @@ export const Pagination: React.FC<PaginationProps> = ({
               key={p}
               type="button"
               onClick={() => onPageChange(p)}
+              aria-label={`Página ${p}`}
               aria-current={p === page ? 'page' : undefined}
               className={cn(
                 btn,
-                p === page
-                  ? 'bg-ceis-primary text-white'
-                  : 'text-fg-muted hover:bg-surface-3 hover:text-fg'
+                p === page ? 'bg-ceis-primary text-white' : 'text-fg-muted hover:bg-surface-3 hover:text-fg'
               )}
             >
               {p}

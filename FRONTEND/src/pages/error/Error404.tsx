@@ -1,62 +1,52 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Home, FileQuestion } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { ArrowLeft, Home } from 'lucide-react';
+import { CircuitBackdrop } from '@/components/effects/CircuitBackdrop';
+import { HyperText } from '@/components/dusk/HyperText';
 import { ROUTES } from '@/routes/routes';
 
+const action =
+  'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+/** Página 404: el mensaje se descifra letra a letra sobre circuitos con pulsos de luz. */
 export const NotFound: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-ceis-primary via-ceis-dark to-udec-blue"
-    >
-      <div className="w-full max-w-lg relative z-10 text-center">
-        <Card glass className="border-white/50 shadow-2xl rounded-3xl p-8 sm:p-10">
-          <div className="w-20 h-20 bg-rose-50 dark:bg-rose-500/10 text-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
-            <FileQuestion className="w-10 h-10" />
-          </div>
+    <main className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-udec-blue via-ceis-dark to-night p-6 text-center">
+      <CircuitBackdrop variant="full" color="var(--color-circuit)" animated />
 
-          <h1 className="text-6xl font-extrabold bg-gradient-to-r from-ceis-dark to-ceis-primary bg-clip-text text-transparent mb-2">
-            404
-          </h1>
-          <h2 className="text-xl font-bold text-fg mb-2">Página no encontrada</h2>
-          <p className="text-sm text-fg-muted mb-8 max-w-sm mx-auto">
-            La ruta o recurso que intentas consultar no existe, ha sido movido o no está disponible
-            temporalmente.
-          </p>
+      <div className="max-w-4xl space-y-8">
+        <p className="text-sm font-semibold tracking-wide text-sky-200">Error 404</p>
+        <HyperText as="h1" trigger="mount" replayOnHover duration={900} className="font-mono text-6xl font-bold text-white sm:text-8xl">
+          ¡Ups!
+        </HyperText>
+        <HyperText
+          as="p"
+          trigger="mount"
+          replayOnHover
+          delay={350}
+          duration={1400}
+          seed={7}
+          className="font-mono text-xl font-semibold text-sky-100 sm:text-3xl"
+        >
+          parece que esto no está disponible
+        </HyperText>
+        <p className="mx-auto max-w-md text-sm leading-relaxed text-sky-100/90 sm:text-base">
+          La página que buscas no existe, cambió de dirección o ya no se publica. Pasa el cursor por el mensaje o vuelve a un
+          lugar conocido.
+        </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button
-              variant="outline"
-              size="md"
-              leftIcon={<ArrowLeft className="w-4 h-4" />}
-              onClick={() => navigate(-1)}
-              className="w-full sm:w-auto"
-            >
-              Volver Atrás
-            </Button>
-            <Link to={ROUTES.home} className="w-full sm:w-auto">
-              <Button
-                variant="primary"
-                size="md"
-                leftIcon={<Home className="w-4 h-4" />}
-                className="w-full"
-              >
-                Ir al Inicio
-              </Button>
-            </Link>
-          </div>
-        </Card>
-
-        <footer className="mt-6 text-center">
-          <p className="text-xs text-white/80 font-medium drop-shadow-sm">
-            © 2026 CEIS — Consejo Estudiantil de Ingeniería de Sistemas | Universidad de Cartagena
-          </p>
-        </footer>
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button type="button" onClick={() => navigate(-1)} className={`${action} cursor-pointer border border-white/40 text-white hover:bg-white/10`}>
+            <ArrowLeft className="h-4 w-4" aria-hidden /> Volver atrás
+          </button>
+          <Link to={ROUTES.home} className={`${action} bg-white text-ceis-dark hover:bg-sky-50`}>
+            <Home className="h-4 w-4" aria-hidden /> Ir al inicio
+          </Link>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 

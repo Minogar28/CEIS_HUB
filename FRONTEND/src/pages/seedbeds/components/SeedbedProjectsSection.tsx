@@ -1,8 +1,11 @@
+import { Pagination } from '@/components/ui/Pagination';
+import { useClientPagination } from '@/hooks/useClientPagination';
 import React from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { Seedbed, SeedbedProject } from '@/types/seedbeds.types';
@@ -33,6 +36,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
     saveProject,
     deleteProject,
   } = useSeedbedProjects({ seedbedId, onChange });
+  const pagination = useClientPagination(projects, 5);
 
   return (
     <Card className="p-5 sm:p-6">
@@ -58,7 +62,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
         <EmptyState icon={<FolderKanban className="w-6 h-6" />} title="Sin proyectos todavía" className="py-8" />
       ) : (
         <div className="space-y-2">
-          {projects.map((project) => (
+          {pagination.pageItems.map((project) => (
             <div key={project.id} className="p-3 rounded-xl bg-surface-2 border border-border">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -72,30 +76,17 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
                   <p className="text-xs text-fg-subtle mt-1">{project.year}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditing(project)}
-                    title="Editar proyecto"
-                    className="p-2"
-                  >
+                  <IconButton label="Editar proyecto" type="button" onClick={() => setEditing(project)}>
                     <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setPendingDelete(project)}
-                    title="Eliminar proyecto"
-                    className="p-2 hover:text-rose-600"
-                  >
+                  </IconButton>
+                  <IconButton label="Eliminar proyecto" danger type="button" onClick={() => setPendingDelete(project)}>
                     <Trash2 className="w-4 h-4" />
-                  </Button>
+                  </IconButton>
                 </div>
               </div>
             </div>
           ))}
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onPageChange={pagination.setPage} />
         </div>
       )}
 

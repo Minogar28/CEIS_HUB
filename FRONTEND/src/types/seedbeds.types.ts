@@ -1,16 +1,8 @@
 /** Estado del semillero dentro del programa de investigación. */
 export type SeedbedStatus = 'activo' | 'inactivo' | 'en_formacion';
 
-/** Línea de investigación a la que se adscribe el semillero. */
-export type ResearchLine =
-  | 'Ingeniería de Software'
-  | 'Inteligencia Artificial'
-  | 'Ciencia de Datos'
-  | 'Redes y Telecomunicaciones'
-  | 'Ciberseguridad'
-  | 'Sistemas Embebidos'
-  | 'Realidad Extendida'
-  | 'Informática Educativa';
+/** Línea de investigación: nombre de una entrada del catálogo `research_lines`. */
+export type ResearchLine = string;
 
 export interface SeedbedMember {
   id: string;
@@ -167,13 +159,3 @@ export const SEEDBED_STATUS_LABEL: Record<SeedbedStatus, string> = {
   en_formacion: 'En formación',
 };
 
-export const RESEARCH_LINES: ResearchLine[] = [
-  'Ingeniería de Software',
-  'Inteligencia Artificial',
-  'Ciencia de Datos',
-  'Redes y Telecomunicaciones',
-  'Ciberseguridad',
-  'Sistemas Embebidos',
-  'Realidad Extendida',
-  'Informática Educativa',
-];

@@ -1,0 +1,18 @@
+/* Pulsos que recorren las pistas del 404. pathLength=1 en cada pista: el guion mide 6 % de ella. */
+.circuit-pulse {
+  stroke-dasharray: 0.06 0.94;
+  stroke-dashoffset: 1;
+  animation: circuit-pulse var(--pulse-duration, 3s) linear var(--pulse-delay, 0s) infinite;
+}
+
+@keyframes circuit-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-pulse {
+    display: none;
+  }
+}

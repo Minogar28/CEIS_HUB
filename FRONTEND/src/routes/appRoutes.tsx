@@ -1,13 +1,23 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
+  CalendarDays,
+  CalendarRange,
+  ChartLine,
+  ClipboardList,
   FileText,
   FlaskConical,
+  GraduationCap,
+  NotebookPen,
+  History,
   Inbox,
   Landmark,
   LayoutDashboard,
+  Mail,
+  Newspaper,
   Settings,
   ShieldCheck,
+  Tags,
   Users,
 } from 'lucide-react';
 import { PERMISSIONS } from '@/helpers/permissions';
@@ -30,6 +40,8 @@ type LazyPage = LazyExoticComponent<ComponentType>;
 export interface RouteDef {
   path: string;
   page: LazyPage;
+  /** Si exige sesión (ProtectedRoute). El resto de públicas queda abierto. */
+  requiresAuth?: boolean;
 }
 
 export interface MenuItemMeta {
@@ -55,20 +67,27 @@ export interface GuardedRouteDef extends RouteDef {
 const Home = lazy(() => import('@/pages/home'));
 const News = lazy(() => import('@/pages/news'));
 const Events = lazy(() => import('@/pages/events'));
+const Calendar = lazy(() => import('@/pages/calendar'));
 const Curriculum = lazy(() => import('@/pages/curriculum'));
+const StudyGuide = lazy(() => import('@/pages/studyguide'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
+const Profile = lazy(() => import('@/pages/profile'));
 
 export const PUBLIC_ROUTES: RouteDef[] = [
-  { path: ROUTES.home, page: Home },
+  // La entrada de la app es el login: '/' exige sesión y vuelve aquí tras entrar.
+  { path: ROUTES.home, page: Home, requiresAuth: true },
   { path: ROUTES.news, page: News },
   { path: ROUTES.events, page: Events },
+  { path: ROUTES.calendar, page: Calendar },
   { path: ROUTES.curriculum, page: Curriculum },
+  { path: ROUTES.studyGuide, page: StudyGuide },
   { path: ROUTES.seedbeds, page: Seedbeds },
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
   { path: ROUTES.aboutCeis, page: AboutCeis },
   { path: ROUTES.contact, page: AboutCeis },
+  { path: ROUTES.profile, page: Profile, requiresAuth: true },
 ];
 
 // ─── Autenticación ──────────────────────────────────────────────────────────
@@ -94,8 +113,20 @@ const Applications = lazy(() => import('@/pages/seedbeds/admin/Applications'));
 const DocumentManager = lazy(() => import('@/pages/documents'));
 const UsersPage = lazy(() => import('@/pages/users'));
 const RolesPage = lazy(() => import('@/pages/roles'));
-const CeisBoard = lazy(() => import('@/pages/ceis'));
+const CeisBoard = lazy(() => import('@/pages/about/admin'));
+const CeisPeriod = lazy(() => import('@/pages/about/admin/Period'));
+const NewsAdmin = lazy(() => import('@/pages/news/admin/NewsAdmin'));
+const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
+const ContactInbox = lazy(() => import('@/pages/contact'));
+const CurriculaAdmin = lazy(() => import('@/pages/curriculum/admin'));
+const CurriculumEditor = lazy(() => import('@/pages/curriculum/admin/Editor'));
+const StudyGuideAdmin = lazy(() => import('@/pages/studyguide/admin'));
+const CalendarAdmin = lazy(() => import('@/pages/calendar/Admin'));
+const AnalyticsPage = lazy(() => import('@/pages/analytics'));
+const AuditPage = lazy(() => import('@/pages/audit'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
+const CatalogsPage = lazy(() => import('@/pages/catalogs'));
+const FormsPage = lazy(() => import('@/pages/forms'));
 
 export const ADMIN_ROUTES: GuardedRouteDef[] = [
   {
@@ -144,12 +175,62 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     menu: { section: 'Documentos', label: 'Gestión documental', icon: FileText },
   },
 
+  // Contenido
+  {
+    path: ROUTES.adminNews,
+    page: NewsAdmin,
+    permission: PERMISSIONS.NEWS_READ,
+    menu: { section: 'Contenido', label: 'Noticias', icon: Newspaper },
+  },
+  {
+    path: ROUTES.adminEvents,
+    page: EventsAdmin,
+    permission: PERMISSIONS.EVENTS_READ,
+    menu: { section: 'Contenido', label: 'Eventos', icon: CalendarDays },
+  },
+  {
+    path: ROUTES.adminCalendar,
+    page: CalendarAdmin,
+    anyPermission: [PERMISSIONS.NEWS_READ, PERMISSIONS.EVENTS_READ],
+    menu: { section: 'Contenido', label: 'Calendario', icon: CalendarRange },
+  },
+  {
+    path: ROUTES.adminContact,
+    page: ContactInbox,
+    permission: PERMISSIONS.CONTACT_READ,
+    menu: { section: 'Contenido', label: 'Mensajes de contacto', icon: Mail },
+  },
+  {
+    path: ROUTES.adminForms,
+    page: FormsPage,
+    permission: PERMISSIONS.FORMS_READ,
+    menu: { section: 'Contenido', label: 'Formularios', icon: ClipboardList },
+  },
+
   // Institucional
   {
     path: ROUTES.adminCeisBoard,
     page: CeisBoard,
     permission: PERMISSIONS.CEIS_MEMBERS_READ,
-    menu: { section: 'Institucional', label: 'Mesa Directiva', icon: Landmark },
+    menu: { section: 'Institucional', label: 'Junta Directiva', icon: Landmark },
+  },
+  { path: ROUTES.adminCeisPeriod, page: CeisPeriod, permission: PERMISSIONS.CEIS_MEMBERS_READ },
+  {
+    path: ROUTES.adminCurricula,
+    page: CurriculaAdmin,
+    anyPermission: [PERMISSIONS.CURRICULA_CREATE, PERMISSIONS.CURRICULA_UPDATE, PERMISSIONS.CURRICULA_DELETE],
+    menu: { section: 'Institucional', label: 'Pensum', icon: GraduationCap },
+  },
+  {
+    path: ROUTES.adminCurriculumEdit,
+    page: CurriculumEditor,
+    anyPermission: [PERMISSIONS.CURRICULA_CREATE, PERMISSIONS.CURRICULA_UPDATE, PERMISSIONS.CURRICULA_DELETE],
+  },
+  {
+    path: ROUTES.adminStudyGuide,
+    page: StudyGuideAdmin,
+    permission: PERMISSIONS.STUDY_GUIDES_UPDATE,
+    menu: { section: 'Institucional', label: 'Guía de estudio', icon: NotebookPen },
   },
 
   // Seguridad
@@ -168,9 +249,27 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
 
   // Sistema
   {
+    path: ROUTES.adminAnalytics,
+    page: AnalyticsPage,
+    permission: PERMISSIONS.ANALYTICS_READ,
+    menu: { section: 'Sistema', label: 'Analítica', icon: ChartLine },
+  },
+  {
+    path: ROUTES.adminAudit,
+    page: AuditPage,
+    permission: PERMISSIONS.AUDIT_READ,
+    menu: { section: 'Sistema', label: 'Auditoría', icon: History },
+  },
+  {
     path: ROUTES.adminSettings,
     page: SettingsPage,
     permission: PERMISSIONS.SETTINGS_READ,
     menu: { section: 'Sistema', label: 'Configuración', icon: Settings },
+  },
+  {
+    path: ROUTES.adminCatalogs,
+    page: CatalogsPage,
+    permission: PERMISSIONS.SETTINGS_READ,
+    menu: { section: 'Sistema', label: 'Catálogos', icon: Tags },
   },
 ];

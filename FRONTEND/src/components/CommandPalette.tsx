@@ -1,117 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import {
-  BookOpen,
-  Calendar,
-  Compass,
-  FlaskConical,
-  GraduationCap,
-  Home,
-  Info,
-  LogIn,
-  Newspaper,
-  Search,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { Compass, Search, X } from 'lucide-react';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-import { normalizeSearchText, cn } from '@/helpers/utils';
-import { ROUTES, buildPath } from '@/routes/routes';
-import { listSeedbeds } from '@/services/seedbed.service';
-import { MOCK_NEWS } from '@/mocks/mockNewsData';
-import { MOCK_EVENTS } from '@/mocks/mockEventsData';
-import { SUBJECTS_DATA } from '@/mocks/curriculumData';
-import type { Seedbed } from '@/types/seedbeds.types';
-
-export type SearchCategory = 'navigation' | 'seedbed' | 'curriculum' | 'news' | 'event';
-
-export interface SearchResultItem {
-  id: string;
-  category: SearchCategory;
-  categoryLabel: string;
-  title: string;
-  subtitle?: string;
-  path: string;
-  tags?: string[];
-  icon?: React.ReactNode;
-}
-
-const STATIC_NAV_ITEMS: SearchResultItem[] = [
-  {
-    id: 'nav-home',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Inicio',
-    subtitle: 'Página principal de CEIS HUB',
-    path: ROUTES.home,
-    icon: <Home className="w-4 h-4 text-ceis-primary" />,
-  },
-  {
-    id: 'nav-news',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Noticias y Comunicados',
-    subtitle: 'Boletín oficial, adiciones, cancelaciones y convocatorias',
-    path: ROUTES.news,
-    icon: <Newspaper className="w-4 h-4 text-ceis-accent" />,
-  },
-  {
-    id: 'nav-events',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Eventos y Actividades',
-    subtitle: 'Semana de Sistemas, Hackathons y Talleres',
-    path: ROUTES.events,
-    icon: <Calendar className="w-4 h-4 text-amber-500" />,
-  },
-  {
-    id: 'nav-seedbeds',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Semilleros de Investigación',
-    subtitle: 'Grupos estudiantiles y líneas de investigación',
-    path: ROUTES.seedbeds,
-    icon: <FlaskConical className="w-4 h-4 text-emerald-500" />,
-  },
-  {
-    id: 'nav-curriculum',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Pensum Interactivo',
-    subtitle: 'Malla curricular de 10 semestres y simulador de créditos',
-    path: ROUTES.curriculum,
-    icon: <BookOpen className="w-4 h-4 text-indigo-500" />,
-  },
-  {
-    id: 'nav-about',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Sobre el CEIS',
-    subtitle: 'Mesa directiva, comités de trabajo, estatutos y contacto',
-    path: ROUTES.aboutCeis,
-    icon: <Info className="w-4 h-4 text-teal-500" />,
-  },
-  {
-    id: 'nav-register',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Registro de Estudiante',
-    subtitle: 'Crea tu cuenta institucional en CEIS HUB',
-    path: ROUTES.register,
-    icon: <UserPlus className="w-4 h-4 text-emerald-600" />,
-  },
-  {
-    id: 'nav-login',
-    category: 'navigation',
-    categoryLabel: 'Navegación',
-    title: 'Iniciar Sesión',
-    subtitle: 'Acceso a la plataforma con tu correo institucional',
-    path: ROUTES.login,
-    icon: <LogIn className="w-4 h-4 text-blue-600" />,
-  },
-];
+import { cn } from '@/helpers/utils';
+import { usePaletteSearch, type SearchResultItem } from './command-palette/usePaletteSearch';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -125,25 +19,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [seedbeds, setSeedbeds] = useState<Seedbed[]>([]);
 
   useBodyScrollLock(open);
   useEscapeKey(onClose, open);
-
-  // Cargar semilleros a través del servicio oficial (cumpliendo con mockGate)
-  useEffect(() => {
-    let mounted = true;
-    if (open && seedbeds.length === 0) {
-      listSeedbeds({ limit: 100 })
-        .then((res) => {
-          if (mounted) setSeedbeds(res.data);
-        })
-        .catch(() => {});
-    }
-    return () => {
-      mounted = false;
-    };
-  }, [open, seedbeds.length]);
 
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
@@ -163,108 +41,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
   }, [open]);
 
   // Filtrado multi-entidad normalizado e insensible a tildes
-  const filteredResults = useMemo<SearchResultItem[]>(() => {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      return STATIC_NAV_ITEMS;
-    }
-
-    const normQuery = normalizeSearchText(trimmed);
-
-    // 1. Navegación estática
-    const navMatches = STATIC_NAV_ITEMS.filter(
-      (item) =>
-        normalizeSearchText(item.title).includes(normQuery) ||
-        (item.subtitle && normalizeSearchText(item.subtitle).includes(normQuery))
-    );
-
-    // 2. Semilleros
-    const seedbedMatches: SearchResultItem[] = seedbeds
-      .filter(
-        (s) =>
-          normalizeSearchText(s.name).includes(normQuery) ||
-          normalizeSearchText(s.acronym).includes(normQuery) ||
-          normalizeSearchText(s.researchLine).includes(normQuery) ||
-          normalizeSearchText(s.description).includes(normQuery) ||
-          s.tags.some((tag) => normalizeSearchText(tag).includes(normQuery))
-      )
-      .slice(0, 5)
-      .map((s) => ({
-        id: `seedbed-${s.id}`,
-        category: 'seedbed',
-        categoryLabel: 'Semilleros',
-        title: `${s.acronym} — ${s.name}`,
-        subtitle: `${s.researchLine} · ${s.members.length} integrantes`,
-        path: buildPath(ROUTES.seedbedDetail, { slug: s.slug }),
-        icon: <FlaskConical className="w-4 h-4 text-emerald-500" />,
-      }));
-
-    // 3. Noticias
-    const newsMatches: SearchResultItem[] = MOCK_NEWS.filter(
-      (n) =>
-        normalizeSearchText(n.title).includes(normQuery) ||
-        normalizeSearchText(n.excerpt).includes(normQuery) ||
-        normalizeSearchText(n.category).includes(normQuery) ||
-        n.tags.some((tag) => normalizeSearchText(tag).includes(normQuery))
-    )
-      .slice(0, 4)
-      .map((n) => ({
-        id: `news-${n.id}`,
-        category: 'news',
-        categoryLabel: 'Noticias',
-        title: n.title,
-        subtitle: `${n.category} · ${n.date}`,
-        path: ROUTES.news,
-        icon: <Newspaper className="w-4 h-4 text-ceis-accent" />,
-      }));
-
-    // 4. Eventos
-    const eventMatches: SearchResultItem[] = MOCK_EVENTS.filter(
-      (e) =>
-        normalizeSearchText(e.title).includes(normQuery) ||
-        normalizeSearchText(e.description).includes(normQuery) ||
-        normalizeSearchText(e.type).includes(normQuery) ||
-        normalizeSearchText(e.location).includes(normQuery) ||
-        (e.speaker?.name && normalizeSearchText(e.speaker.name).includes(normQuery))
-    )
-      .slice(0, 4)
-      .map((e) => ({
-        id: `event-${e.id}`,
-        category: 'event',
-        categoryLabel: 'Eventos',
-        title: e.title,
-        subtitle: `${e.type} · ${e.date} (${e.isVirtual ? 'Virtual' : 'Presencial'})`,
-        path: ROUTES.events,
-        icon: <Calendar className="w-4 h-4 text-amber-500" />,
-      }));
-
-    // 5. Asignaturas del Pensum
-    const curriculumMatches: SearchResultItem[] = SUBJECTS_DATA.filter(
-      (subj) =>
-        normalizeSearchText(subj.name).includes(normQuery) ||
-        normalizeSearchText(subj.code).includes(normQuery) ||
-        normalizeSearchText(subj.areaLabel).includes(normQuery) ||
-        normalizeSearchText(subj.description).includes(normQuery)
-    )
-      .slice(0, 6)
-      .map((subj) => ({
-        id: `curriculum-${subj.code}`,
-        category: 'curriculum',
-        categoryLabel: 'Pensum',
-        title: `${subj.name} (${subj.code})`,
-        subtitle: `Semestre ${subj.semester} · ${subj.credits} créditos · ${subj.areaLabel}`,
-        path: ROUTES.curriculum,
-        icon: <GraduationCap className="w-4 h-4 text-indigo-500" />,
-      }));
-
-    return [
-      ...navMatches,
-      ...seedbedMatches,
-      ...curriculumMatches,
-      ...newsMatches,
-      ...eventMatches,
-    ];
-  }, [query, seedbeds]);
+  const filteredResults = usePaletteSearch(open, query);
 
   const activeIndex =
     filteredResults.length > 0
@@ -297,14 +74,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   return createPortal(
     <div
-      className="fixed inset-0 z-100 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-overlay backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-100 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-overlay backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Búsqueda global en CEIS HUB"
-        className="w-full max-w-2xl bg-surface border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl glass-strong rounded-2xl overflow-hidden flex flex-col max-h-[80vh] animate-glass-in"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
@@ -391,7 +168,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
                         : 'bg-surface-2 border-border/80'
                     )}
                   >
-                    {item.icon}
+                    <item.icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

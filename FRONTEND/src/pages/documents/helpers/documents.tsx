@@ -21,3 +21,13 @@ export function itemIcon(item: DriveItem) {
 export const isPreviewable = (item: DriveItem) =>
   Boolean(item.previewUrl) &&
   (item.mimeType?.startsWith('image/') || item.mimeType === 'application/pdf');
+
+/** Filtros del gestor; 'all' = sin filtrar. Las carpetas no tienen categoría ni visibilidad. */
+export function filterItems(items: DriveItem[], filters: { kind: string; category: string; visibility: string }): DriveItem[] {
+  return items.filter(
+    (item) =>
+      (filters.kind === 'all' || item.kind === filters.kind) &&
+      (filters.category === 'all' || item.category === filters.category) &&
+      (filters.visibility === 'all' || (item.kind === 'file' && Boolean(item.isPublic) === (filters.visibility === 'public')))
+  );
+}

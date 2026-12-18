@@ -7,13 +7,28 @@
 
 @theme {
   /* Identidad de marca CEIS — constante en ambos temas */
-  --color-ceis-primary: #1c8793;
+  --color-ceis-primary: #15717b;
   --color-ceis-secondary: #32c5af;
   --color-ceis-dark: #0f4c81;
   --color-ceis-accent: #4677ea;
   --color-ceis-accent-dark: #2727aa;
   --color-udec-blue: #003366;
   --color-udec-yellow: #f59e0b;
+  /* Turquesa de botones con texto blanco (5:1) y su hover */
+  --color-ceis-primary-strong: #15717b;
+  --color-ceis-primary-deep: #115e67;
+  /* Pistas del fondo de circuitos sobre azul oscuro, y ese azul */
+  --color-circuit: #60a5fa;
+  --color-night: #0b1e3f;
+  /* Pie de página: siempre oscuro, en los dos temas */
+  --color-footer: #0f172a;
+  --color-footer-line: #1e293b;
+  --color-footer-heading: #e2e8f0;
+  --color-footer-text: #cbd5e1;
+  --color-footer-muted: #94a3b8;
+  /* Marca de WhatsApp y su texto (contraste ~10:1) */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-ink: #0b1f14;
 
   /* Tokens semánticos: apuntan a variables conmutables por tema.
      Usar `bg-surface`, `text-fg`, `border-border`… en vez de slate-* crudo. */
@@ -27,7 +42,7 @@
   --color-border-strong: var(--border-strong);
   --color-overlay: var(--overlay);
 
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 :root {
@@ -35,11 +50,22 @@
   --surface-2: #f8fafc;
   --surface-3: #f1f5f9;
   --fg: #1e293b;
-  --fg-muted: #64748b;
+  --fg-muted: #5b6474;
   --fg-subtle: #94a3b8;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --overlay: rgb(15 23 42 / 0.45);
+
+  /* Cristal sereno: vidrio solo en capas flotantes (barras, sidebar, modales, menús) */
+  --glass-bg: rgb(255 255 255 / 0.66);
+  --glass-bg-strong: rgb(255 255 255 / 0.86);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(15 76 129 / 0.09);
+  --glass-highlight: rgb(255 255 255 / 0.85);
+  --glass-shadow: 0 12px 32px -14px rgb(15 76 129 / 0.22), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --halo-teal: rgb(28 135 147 / 0.13);
+  --halo-azure: rgb(70 119 234 / 0.11);
+  --halo-mint: rgb(50 197 175 / 0.09);
   color-scheme: light;
 }
 
@@ -53,6 +79,16 @@
   --border: #334155;
   --border-strong: #475569;
   --overlay: rgb(2 6 23 / 0.7);
+
+  --glass-bg: rgb(15 23 42 / 0.58);
+  --glass-bg-strong: rgb(15 23 42 / 0.86);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.06);
+  --glass-highlight: rgb(255 255 255 / 0.07);
+  --glass-shadow: 0 14px 36px -14px rgb(0 0 0 / 0.6);
+  --halo-teal: rgb(28 135 147 / 0.2);
+  --halo-azure: rgb(70 119 234 / 0.14);
+  --halo-mint: rgb(50 197 175 / 0.08);
   color-scheme: dark;
 }
 
@@ -75,10 +111,125 @@
     color: var(--fg);
     background-color: var(--surface-2);
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* Halo suave de marca detrás de todo: es lo que el vidrio deja ver */
+  body {
+    background-image:
+      radial-gradient(56rem 36rem at -8% -12%, var(--halo-teal), transparent 62%),
+      radial-gradient(48rem 32rem at 108% -6%, var(--halo-azure), transparent 60%),
+      radial-gradient(44rem 30rem at 50% 115%, var(--halo-mint), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  /* Superficies del navegador también llevan la marca */
+  ::selection {
+    background-color: rgb(28 135 147 / 0.22);
+  }
+  html {
+    caret-color: var(--color-ceis-primary);
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
+  }
+  :focus-visible {
+    outline-color: var(--color-ceis-primary);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  table,
+  time {
+    font-variant-numeric: tabular-nums;
   }
 
   /* El cambio de tema no debe animar cada propiedad de cada nodo, solo el color */
   body {
     transition: background-color 200ms ease, color 200ms ease;
   }
+}
+
+/* ─── Cristal sereno ─────────────────────────────────────────────────────────
+   glass        → paneles flotantes (sidebar, menús, paleta)
+   glass-strong → modales: más opaco para que el formulario se lea perfecto
+   glass-bar    → barras pegadas arriba (solo borde inferior) */
+@utility glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--glass-edge),
+    var(--glass-shadow);
+}
+
+@utility glass-strong {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--glass-edge),
+    0 24px 60px -20px rgb(15 23 42 / 0.35);
+}
+
+@utility glass-bar {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: inset 0 -1px 0 var(--glass-highlight);
+}
+
+/* Sin backdrop-filter el vidrio sería ilegible: se vuelve superficie sólida */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-bar,
+  .glass-strong {
+    background-color: var(--surface);
+  }
+}
+
+/* Entrada del vidrio: aparece enfocándose, sin rebote */
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+/* Brillo que cruza un botón al pasar el cursor (Contactar al CEIS) */
+@keyframes shine {
+  from { transform: translateX(0) skewX(-12deg); }
+  to { transform: translateX(400%) skewX(-12deg); }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@utility animate-glass-in {
+  animation: glass-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@utility animate-fade-in {
+  animation: fade-in 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Atribución de React Flow (pensum): gris con contraste AA sobre el fondo del lienzo */
+.react-flow__attribution a {
+  color: var(--fg-muted) !important;
 }

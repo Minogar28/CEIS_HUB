@@ -1,4 +1,5 @@
-export type EventType = 'Todos' | 'Congreso' | 'Hackathon' | 'Taller' | 'Asamblea' | 'Torneo';
+/** Nombre de una entrada del catálogo `event_types`; 'Todos' solo en filtros. */
+export type EventType = string;
 export type EventStatus = 'open' | 'closed' | 'finished';
 
 export interface AcademicEvent {
@@ -7,7 +8,9 @@ export interface AcademicEvent {
   slug: string;
   type: EventType;
   status: EventStatus;
-  date: string;
+  /** Fecha de inicio AAAA-MM-DD. */
+  startDate: string;
+  /** Fecha de fin AAAA-MM-DD (eventos de varios días). */
   endDate?: string;
   time: string;
   location: string;
@@ -15,6 +18,7 @@ export interface AcademicEvent {
   virtualLink?: string;
   description: string;
   fullDescription: string;
+  imageUrl?: string;
   capacity?: number;
   registeredCount: number;
   speaker?: {
@@ -26,10 +30,36 @@ export interface AcademicEvent {
   tags: string[];
 }
 
-export interface EventRegistration {
-  eventId: string;
+export interface EventRegistrationPayload {
   name: string;
   email: string;
   studentCode: string;
   semester: number;
+}
+
+export interface EventRegistration extends EventRegistrationPayload {
+  id: string;
+  eventId: string;
+  createdAt: string;
+}
+
+export type AcademicEventType = string;
+
+export interface EventPayload {
+  title: string;
+  type: AcademicEventType;
+  status: EventStatus;
+  startDate: string;
+  endDate?: string | null;
+  time: string;
+  location: string;
+  isVirtual: boolean;
+  virtualLink?: string;
+  description: string;
+  fullDescription: string;
+  imageUrl?: string;
+  capacity?: number | null;
+  speaker?: { name: string; role: string; organization?: string } | null;
+  requirements: string[];
+  tags: string[];
 }

@@ -1,112 +1,76 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, FlaskConical, GraduationCap } from 'lucide-react';
-import { ROUTES } from '@/routes/routes';
+import { ExternalLink, Mail } from 'lucide-react';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
+import { renderCopyright, useSiteFooter } from '@/hooks/useSiteFooter';
+import type { FooterLink } from '@/types/site.types';
 
-/** Footer institucional del sitio público. */
-export const PublicFooter: React.FC = () => (
-  <footer className="bg-slate-900 text-white border-t border-slate-800 pt-12 pb-8">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-slate-800">
-        {/* Columna 1: Identidad */}
-        <div className="md:col-span-2 space-y-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-ceis-secondary to-ceis-accent flex items-center justify-center text-white">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-lg text-white">CEIS HUB</span>
+const linkClass = 'inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors';
+
+const FooterAnchor: React.FC<{ link: FooterLink }> = ({ link }) =>
+  link.url.startsWith('/') ? (
+    <Link to={link.url} className={linkClass}>
+      {link.label}
+    </Link>
+  ) : (
+    <a
+      href={link.url}
+      className={linkClass}
+      {...(link.url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+    >
+      {link.label}
+      {!link.url.startsWith('mailto:') && <ExternalLink className="h-3 w-3" aria-hidden />}
+    </a>
+  );
+
+/** Pie de página institucional. Su contenido sale de la BD y se edita en Configuración. */
+export const PublicFooter: React.FC = () => {
+  // Mientras llega (o si no hay nada guardado) solo se ve la marca
+  const footer = useSiteFooter() ?? { description: '', addressLines: [], contactEmail: '', whatsappUrl: '', columns: [], copyright: '' };
+
+  return (
+    <footer className="border-t border-footer-line bg-footer pt-12 pb-8 text-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 grid grid-cols-1 gap-8 border-b border-footer-line pb-8 md:grid-cols-4">
+          <div className="space-y-3 md:col-span-2">
+            <BrandMark tone="inverse" />
+            {footer.description && <p className="max-w-md text-sm text-footer-muted">{footer.description}</p>}
+            {footer.addressLines.length > 0 && (
+              <address className="text-xs not-italic text-footer-muted">
+                {footer.addressLines.map((line, i) => (
+                  <p key={i} className={i === 0 ? 'font-medium text-footer-text' : undefined}>
+                    {line}
+                  </p>
+                ))}
+              </address>
+            )}
+            {footer.contactEmail && (
+              <a href={`mailto:${footer.contactEmail}`} className={`${linkClass} text-sm text-footer-text`}>
+                <Mail className="h-3.5 w-3.5" aria-hidden /> {footer.contactEmail}
+              </a>
+            )}
+            <WhatsAppButton variant="inline" className="mt-1" />
           </div>
-          <p className="text-slate-400 text-sm max-w-md">
-            Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas de la Universidad de
-            Cartagena. Uniendo la comunidad académica, proyectos, eventos y recursos de estudio.
-          </p>
-          <div className="text-xs text-slate-400">
-            <p className="font-medium text-slate-300">Campus Piedra de Bolívar</p>
-            <p>Facultad de Ingeniería · Universidad de Cartagena</p>
-          </div>
+
+          {footer.columns.map((column, i) => (
+            <nav key={i} aria-label={column.title} className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-footer-heading">{column.title}</h3>
+              <ul className="space-y-1.5 text-sm text-footer-muted">
+                {column.links.map((link, j) => (
+                  <li key={j}>
+                    <FooterAnchor link={link} />
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Columna 2: Enlaces Rápidos */}
-        <div className="space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Navegación</h3>
-          <ul className="space-y-1.5 text-sm text-slate-400">
-            <li>
-              <Link to={ROUTES.news} className="hover:text-ceis-secondary transition-colors">
-                Noticias y Comunicados
-              </Link>
-            </li>
-            <li>
-              <Link to={ROUTES.events} className="hover:text-ceis-secondary transition-colors">
-                Calendario de Eventos
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={ROUTES.seedbeds}
-                className="inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors"
-              >
-                <FlaskConical className="w-3 h-3" /> Semilleros de Investigación
-              </Link>
-            </li>
-            <li>
-              <Link to={ROUTES.curriculum} className="hover:text-ceis-secondary transition-colors">
-                Pensum Interactivo
-              </Link>
-            </li>
-            <li>
-              <Link to={ROUTES.aboutCeis} className="hover:text-ceis-secondary transition-colors">
-                Sobre la Mesa Directiva
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Columna 3: Enlaces Institucionales */}
-        <div className="space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Enlaces UdeC</h3>
-          <ul className="space-y-1.5 text-sm text-slate-400">
-            <li>
-              <a
-                href="https://www.unicartagena.edu.co"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors"
-              >
-                Portal Universidad <ExternalLink className="w-3 h-3" />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://sia.unicartagena.edu.co"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors"
-              >
-                Plataforma SIA <ExternalLink className="w-3 h-3" />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://aulavirtual.unicartagena.edu.co"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors"
-              >
-                Campus Virtual <ExternalLink className="w-3 h-3" />
-              </a>
-            </li>
-          </ul>
-        </div>
+        {footer.copyright && <p className="text-center text-xs font-medium text-footer-muted">{renderCopyright(footer.copyright)}</p>}
       </div>
-
-      {/* Copyright Oficial */}
-      <div className="text-center">
-        <p className="text-xs text-slate-400 font-medium tracking-wide">
-          © 2026 CEIS — Consejo Estudiantil de Ingeniería de Sistemas | Universidad de Cartagena
-        </p>
-      </div>
-    </div>
-  </footer>
-);
+    </footer>
+  );
+};
 
 export default PublicFooter;

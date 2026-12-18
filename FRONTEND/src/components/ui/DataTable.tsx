@@ -35,9 +35,9 @@ export interface DataTableProps<T> {
   emptyTitle?: string;
   emptyDescription?: React.ReactNode;
   emptyAction?: React.ReactNode;
-  /** Fila de filtros/búsqueda por encima de la tabla. */
+  /** Normalmente <TableToolbar />: búsqueda y un único icono de filtros. */
   toolbar?: React.ReactNode;
-  /** Normalmente <Pagination />. */
+  /** <Pagination />, siempre visible. */
   footer?: React.ReactNode;
   className?: string;
 }
@@ -67,13 +67,14 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        'bg-surface border border-border rounded-2xl overflow-hidden flex flex-col',
+        'bg-surface border border-border rounded-2xl flex flex-col',
         className
       )}
     >
       {toolbar && <div className="p-4 border-b border-border">{toolbar}</div>}
 
-      <div className="overflow-x-auto">
+      {/* Sin overflow-hidden en el marco: recortaría el panel de filtros */}
+      <div className="overflow-x-auto first:rounded-t-2xl">
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="bg-surface-2 border-b border-border">

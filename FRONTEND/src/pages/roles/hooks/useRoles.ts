@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { toast } from 'sonner';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useCrudResource } from '@/hooks/useCrudResource';
 import { createRole, deleteRole, listRoles, updateRole } from '@/services/role.service';
-import { ApiError } from '@/helpers/apiError';
 import type { PermissionKey } from '@/helpers/permissions';
 import type { Role } from '@/types/security.types';
 import type { ListParams } from '@/types/api.types';
@@ -20,10 +19,13 @@ export function useRoles() {
     sortDir: 'asc',
   });
 
-  const [editing, setEditing] = useState<Role | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<Role | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const crud = useCrudResource<Role>({
+    destroy: (role) => deleteRole(role.id),
+    onDeleted: list.refresh,
+    deletedMessage: (role) => `Rol "${role.name}" eliminado`,
+    deleteErrorMessage: 'No se pudo eliminar el rol',
+  });
+  const { editing, closeForm } = crud;
 
   const submit = async (values: RoleFormSubmitValues) => {
     if (editing) {
@@ -37,37 +39,5 @@ export function useRoles() {
     list.refresh();
   };
 
-  const remove = async () => {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    try {
-      await deleteRole(pendingDelete.id);
-      toast.success(`Rol "${pendingDelete.name}" eliminado`);
-      setPendingDelete(null);
-      list.refresh();
-    } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar el rol');
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const closeForm = () => {
-    setEditing(null);
-    setIsCreating(false);
-  };
-
-  return {
-    list,
-    editing,
-    isCreating,
-    pendingDelete,
-    isDeleting,
-    setEditing,
-    setIsCreating,
-    setPendingDelete,
-    submit,
-    remove,
-    closeForm,
-  };
+  return { ...crud, list, submit };
 }

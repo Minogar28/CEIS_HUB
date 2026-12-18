@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Textarea';
 import { cn } from '@/helpers/utils';
-import type { PermissionKey, PermissionModule } from '@/helpers/permissions';
+import { useAuth } from '@/hooks/useAuth';
+import { RESERVED_PERMISSIONS, ROLE_MANAGER_SLUGS, type PermissionKey, type PermissionModule } from '@/helpers/permissions';
 import type { Role } from '@/types/security.types';
 import { ApiError } from '@/helpers/apiError';
 
@@ -44,6 +45,12 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const { hasPermission } = useAuth();
+  /** Mismas reglas que el backend: lo que el rol ya tenía se puede conservar. */
+  const canGrant = (key: PermissionKey) =>
+    Boolean(role?.permissions.includes(key)) ||
+    (hasPermission(key) && (!RESERVED_PERMISSIONS.includes(key) || ROLE_MANAGER_SLUGS.includes(role?.slug ?? '')));
+
   const selected = useMemo(() => new Set(values.permissions), [values.permissions]);
 
   const togglePermission = (key: PermissionKey) => {
@@ -56,7 +63,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
   };
 
   const toggleModule = (module: PermissionModule) => {
-    const keys = module.permissions.map((p) => p.key);
+    const keys = module.permissions.map((p) => p.key).filter(canGrant);
     const allSelected = keys.every((k) => selected.has(k));
     setValues((prev) => ({
       ...prev,
@@ -99,14 +106,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
       title={role ? `Editar rol: ${role.name}` : 'Nuevo rol'}
       description="Marca las acciones que este rol podrá realizar en cada módulo."
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
-            {role ? 'Guardar cambios' : 'Crear rol'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit} confirmLabel={role ? 'Guardar cambios' : 'Crear rol'} busy={isSubmitting} />
       }
     >
       <div className="space-y-5">
@@ -148,8 +148,8 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
 
           <div className="space-y-3">
             {catalog.map((module) => {
-              const keys = module.permissions.map((p) => p.key);
-              const allSelected = keys.every((k) => selected.has(k));
+              const keys = module.permissions.map((p) => p.key).filter(canGrant);
+              const allSelected = keys.length > 0 && keys.every((k) => selected.has(k));
               const someSelected = !allSelected && keys.some((k) => selected.has(k));
 
               return (
@@ -162,8 +162,9 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => toggleModule(module)}
+                      disabled={keys.length === 0}
                       className={cn(
-                        'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer',
+                        'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:invisible',
                         allSelected
                           ? 'bg-ceis-primary/10 text-ceis-primary'
                           : someSelected
@@ -179,11 +180,13 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
                     {module.permissions.map((permission) => (
                       <label
                         key={permission.key}
-                        className="flex items-start gap-2.5 px-4 py-2.5 cursor-pointer hover:bg-surface-2 transition-colors"
+                        title={canGrant(permission.key) ? undefined : 'No puedes conceder este permiso'}
+                        className="flex items-start gap-2.5 px-4 py-2.5 cursor-pointer hover:bg-surface-2 transition-colors has-disabled:cursor-not-allowed has-disabled:opacity-60"
                       >
                         <input
                           type="checkbox"
                           checked={selected.has(permission.key)}
+                          disabled={!canGrant(permission.key)}
                           onChange={() => togglePermission(permission.key)}
                           className="mt-0.5 w-4 h-4 shrink-0 rounded border-border-strong text-ceis-primary focus:ring-ceis-primary/40 cursor-pointer accent-ceis-primary"
                         />

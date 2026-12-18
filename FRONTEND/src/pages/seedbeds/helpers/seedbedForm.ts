@@ -1,6 +1,5 @@
 import type { SeedbedFormValues } from '@/helpers/validations/seedbed.schema';
 import {
-  RESEARCH_LINES,
   SEEDBED_STATUS_LABEL,
   type ResearchLine,
   type Seedbed,
@@ -8,8 +7,6 @@ import {
   type SeedbedStatus,
   type SeedbedTutor,
 } from '@/types/seedbeds.types';
-
-export const LINE_OPTIONS = RESEARCH_LINES.map((line) => ({ value: line, label: line }));
 
 export const SEEDBED_FORM_STATUS_OPTIONS = (
   Object.keys(SEEDBED_STATUS_LABEL) as SeedbedStatus[]
@@ -21,7 +18,7 @@ export const SEEDBED_FORM_STATUS_OPTIONS = (
 export const EMPTY_SEEDBED_FORM: SeedbedFormValues = {
   name: '',
   acronym: '',
-  researchLine: RESEARCH_LINES[0],
+  researchLine: '',
   description: '',
   fullDescription: '',
   status: 'en_formacion',
@@ -97,7 +94,8 @@ export function toPayload(values: SeedbedFormValues, tutors: SeedbedTutor[]): Se
       github: values.github || undefined,
       website: values.website || undefined,
     },
-    logoUrl: values.logoUrl || undefined,
+    // Vacío = quitar el logo
+    logoUrl: values.logoUrl ?? '',
     tags: (values.tags ?? '')
       .split(',')
       .map((tag) => tag.trim())

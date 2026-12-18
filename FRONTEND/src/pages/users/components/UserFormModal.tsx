@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -8,9 +8,11 @@ import { cn } from '@/helpers/utils';
 import { INSTITUTIONAL_DOMAIN } from '@/helpers/validations/auth.schema';
 import type { Role, UserAccount, UserStatus } from '@/types/security.types';
 import { ApiError } from '@/helpers/apiError';
+import { USER_STATUS_OPTIONS } from '../helpers/users';
 
 export interface UserFormValues {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   studentCode: string;
   semester: number;
@@ -26,19 +28,14 @@ export interface UserFormModalProps {
   onSubmit: (values: UserFormValues) => Promise<void>;
 }
 
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Activo' },
-  { value: 'pending', label: 'Pendiente de verificación' },
-  { value: 'inactive', label: 'Inactivo' },
-];
-
 const SEMESTER_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
   value: String(i + 1),
   label: `Semestre ${i + 1}`,
 }));
 
 const EMPTY: UserFormValues = {
-  name: '',
+  firstName: '',
+  lastName: '',
   email: '',
   studentCode: '',
   semester: 1,
@@ -59,7 +56,8 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
   const [values, setValues] = useState<UserFormValues>(() =>
     user
       ? {
-          name: user.name,
+          firstName: user.firstName,
+          lastName: user.lastName,
           email: user.email,
           studentCode: user.studentCode ?? '',
           semester: user.semester ?? 1,
@@ -82,7 +80,8 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
 
   const handleSubmit = async () => {
     const nextErrors: Record<string, string> = {};
-    if (values.name.trim().length < 3) nextErrors.name = 'Ingresa el nombre completo';
+    if (values.firstName.trim().length < 2) nextErrors.firstName = 'Ingresa los nombres';
+    if (values.lastName.trim().length < 2) nextErrors.lastName = 'Ingresa los apellidos';
     if (!values.email.toLowerCase().endsWith(INSTITUTIONAL_DOMAIN)) {
       nextErrors.email = `Debe ser un correo institucional (${INSTITUTIONAL_DOMAIN})`;
     }
@@ -98,7 +97,8 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
     try {
       await onSubmit({
         ...values,
-        name: values.name.trim(),
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
         email: values.email.trim().toLowerCase(),
       });
     } catch (error) {
@@ -120,27 +120,29 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
       description={
         user
           ? 'Actualiza los datos de la cuenta y los roles asignados.'
-          : 'La cuenta se crea con una contraseña temporal que el backend enviará por correo.'
+          : 'Se enviará un correo para que la persona defina su contraseña.'
       }
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
-            {user ? 'Guardar cambios' : 'Crear usuario'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={handleSubmit} confirmLabel={user ? 'Guardar cambios' : 'Crear usuario'} busy={isSubmitting} />
       }
     >
       <div className="space-y-4">
-        <Input
-          label="Nombre completo"
-          placeholder="Nombres y apellidos"
-          value={values.name}
-          error={errors.name}
-          onChange={(e) => setValues((prev) => ({ ...prev, name: e.target.value }))}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Nombres"
+            placeholder="Ana María"
+            value={values.firstName}
+            error={errors.firstName}
+            onChange={(e) => setValues((prev) => ({ ...prev, firstName: e.target.value }))}
+          />
+          <Input
+            label="Apellidos"
+            placeholder="Rodríguez Pérez"
+            value={values.lastName}
+            error={errors.lastName}
+            onChange={(e) => setValues((prev) => ({ ...prev, lastName: e.target.value }))}
+          />
+        </div>
 
         <Input
           label="Correo institucional"
@@ -168,7 +170,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           />
           <Select
             label="Estado"
-            options={STATUS_OPTIONS}
+            options={USER_STATUS_OPTIONS}
             value={values.status}
             disabled={user?.isSuperadmin}
             onChange={(e) =>

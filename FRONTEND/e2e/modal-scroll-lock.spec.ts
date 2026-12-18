@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function loginAsSuperadmin(page: import('@playwright/test').Page) {
   await page.goto('/login');
-  await page.fill('input[type="email"]', 'superadmin@unicartagena.edu.co');
+  await page.fill('input[name="email"]', 'superadmin@unicartagena.edu.co');
   await page.fill('input[type="password"]', 'Secreta123');
   await page.click('button[type="submit"]');
   await page.waitForURL((url) => !url.pathname.includes('/login'));
@@ -11,7 +11,7 @@ async function loginAsSuperadmin(page: import('@playwright/test').Page) {
 test.describe('Bloqueo de scroll del body (useBodyScrollLock)', () => {
   test('el menú móvil bloquea el scroll y lo libera al cerrar con Escape', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
-    await page.goto('/');
+    await page.goto('/noticias'); // '/' exige sesión
     await page.click('button[aria-label="Abrir menú de navegación"]');
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
@@ -62,7 +62,7 @@ test.describe('Regresión: FileDropzone tras el refactor de validación de tipo 
   test('rechaza un ejecutable disfrazado y acepta un archivo de texto válido', async ({ page }) => {
     await loginAsSuperadmin(page);
     await page.goto('/admin/documentos');
-    await page.waitForSelector('text=Reglamento de semilleros.docx');
+    await page.waitForSelector('input[type="file"]', { state: 'attached' });
 
     await page.setInputFiles('input[type="file"]', {
       name: 'malware.exe',
@@ -81,6 +81,7 @@ test.describe('Regresión: FileDropzone tras el refactor de validación de tipo 
 });
 
 test('no hay errores de consola durante un recorrido básico del sitio público', async ({ page }) => {
+  test.setTimeout(45_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {

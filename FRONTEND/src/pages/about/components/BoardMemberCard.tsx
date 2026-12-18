@@ -1,61 +1,60 @@
 import { ExternalLink, Mail } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
+import { Avatar } from '@/components/ui/Avatar';
+import { cn } from '@/helpers/utils';
 import type { BoardMember } from '@/types/ceis.types';
 
-/** Tarjeta pública de un integrante de la Mesa Directiva. */
-export const BoardMemberCard: React.FC<{ member: BoardMember }> = ({ member }) => (
-  <Card className="p-6 flex flex-col justify-between hover:border-ceis-primary/40 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-    <div className="space-y-3">
-      {/* Header Card */}
-      <div className="flex items-start justify-between">
-        <div>
-          <span className="text-[11px] font-bold text-ceis-primary uppercase tracking-wider block">
-            {member.role}
-          </span>
-          <h3 className="font-bold text-base text-fg mt-0.5">{member.name}</h3>
-        </div>
-        <span className="text-[10px] font-bold text-fg-muted bg-surface-3 px-2 py-1 rounded-md">
-          Semestre {member.semester}
-        </span>
-      </div>
+const socialLink =
+  'relative z-10 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-fg-muted transition-colors hover:bg-surface-3 hover:text-ceis-primary';
 
-      <p className="text-xs text-fg-muted leading-relaxed">{member.bio}</p>
+interface BoardMemberCardProps {
+  member: BoardMember;
+  /** Su carné es el que cuelga de la cinta. */
+  selected: boolean;
+  onSelect: () => void;
+}
+
+/** Ficha pública de un integrante de la Junta Directiva; al elegirla se muestra su carné. */
+export const BoardMemberCard: React.FC<BoardMemberCardProps> = ({ member, selected, onSelect }) => (
+  <article
+    className={cn(
+      'relative flex h-full flex-col rounded-2xl border bg-surface p-5 transition-colors duration-200',
+      selected ? 'border-ceis-primary' : 'border-border hover:border-ceis-primary/40'
+    )}
+  >
+    <div className="flex items-center gap-4">
+      <Avatar name={member.name} src={member.avatar} size="lg" />
+      <div className="min-w-0">
+        <h3 className="text-base font-semibold leading-snug text-fg">
+          <button
+            type="button"
+            aria-pressed={selected}
+            onClick={onSelect}
+            className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ceis-primary"
+          >
+            {member.name}
+          </button>
+        </h3>
+        <p className="text-sm font-medium text-ceis-primary dark:text-ceis-secondary">{member.role}</p>
+        <p className="mt-0.5 text-xs text-fg-muted">Semestre {member.semester}</p>
+      </div>
     </div>
 
-    {/* Footer Card con contacto */}
-    <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
-      <a
-        href={`mailto:${member.email}`}
-        className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-ceis-primary font-medium"
-      >
-        <Mail className="w-3.5 h-3.5" />
-        <span className="truncate max-w-[150px]">{member.email}</span>
+    {member.bio && <p className="mt-4 flex-1 text-sm leading-relaxed text-fg-muted">{member.bio}</p>}
+
+    <div className="-ml-2 mt-3 flex flex-wrap items-center gap-1">
+      <a href={`mailto:${member.email}`} className={socialLink} title={member.email}>
+        <Mail className="h-3.5 w-3.5" /> Correo
       </a>
-
-      <div className="flex items-center gap-2">
-        {member.githubUrl && (
-          <a
-            href={member.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-fg-subtle hover:text-fg p-1 flex items-center gap-1 text-xs"
-            title="GitHub"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        )}
-        {member.linkedinUrl && (
-          <a
-            href={member.linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-fg-subtle hover:text-blue-600 dark:hover:text-blue-300 p-1 flex items-center gap-1 text-xs"
-            title="LinkedIn"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        )}
-      </div>
+      {member.githubUrl && (
+        <a href={member.githubUrl} target="_blank" rel="noopener noreferrer" className={socialLink}>
+          <ExternalLink className="h-3.5 w-3.5" /> GitHub
+        </a>
+      )}
+      {member.linkedinUrl && (
+        <a href={member.linkedinUrl} target="_blank" rel="noopener noreferrer" className={socialLink}>
+          <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
+        </a>
+      )}
     </div>
-  </Card>
+  </article>
 );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@/components/ui/Button';
+import { ModalActions } from '@/components/ui/ModalActions';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -35,14 +35,7 @@ export const SeedbedProjectModal: React.FC<SeedbedProjectModalProps> = ({
       dismissible={!isSubmitting}
       title={project ? 'Editar proyecto' : 'Nuevo proyecto'}
       footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button variant="primary" size="sm" onClick={submit} isLoading={isSubmitting}>
-            {project ? 'Guardar cambios' : 'Crear proyecto'}
-          </Button>
-        </>
+        <ModalActions onCancel={onClose} onConfirm={submit} confirmLabel={project ? 'Guardar cambios' : 'Crear proyecto'} busy={isSubmitting} />
       }
     >
       <div className="space-y-4">

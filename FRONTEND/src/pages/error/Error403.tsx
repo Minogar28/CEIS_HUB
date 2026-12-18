@@ -20,7 +20,7 @@ export const Forbidden: React.FC = () => {
             <ShieldAlert className="w-10 h-10" />
           </div>
 
-          <h1 className="text-6xl font-extrabold bg-gradient-to-r from-ceis-dark to-ceis-primary bg-clip-text text-transparent mb-2">
+          <h1 className="text-6xl font-extrabold tabular-nums text-ceis-dark dark:text-ceis-secondary mb-2">
             403
           </h1>
           <h2 className="text-xl font-bold text-fg mb-2">Acceso restringido</h2>

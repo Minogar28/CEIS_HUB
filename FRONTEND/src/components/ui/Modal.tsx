@@ -45,7 +45,7 @@ export const Modal: React.FC<ModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6">
       <div
-        className="absolute inset-0 bg-overlay backdrop-blur-sm animate-in fade-in"
+        className="absolute inset-0 bg-overlay backdrop-blur-sm animate-fade-in"
         onClick={dismissible ? onClose : undefined}
         aria-hidden="true"
       />
@@ -53,7 +53,7 @@ export const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative w-full bg-surface border border-border rounded-3xl shadow-2xl flex flex-col max-h-[90vh]',
+          'relative w-full glass-strong rounded-2xl flex flex-col max-h-[90vh] animate-glass-in',
           sizes[size],
           className
         )}

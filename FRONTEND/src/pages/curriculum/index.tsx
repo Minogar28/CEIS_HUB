@@ -1,220 +1,191 @@
-import React from 'react';
-import { BookOpen, GraduationCap, RotateCcw, Search, Sparkles, X } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import React, { lazy, Suspense } from 'react';
+import { BookMarked, BookOpen, GraduationCap, ListChecks, RotateCcw, Search } from 'lucide-react';
+import { CardGridState } from '@/components/ui/CardGridState';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { TableToolbar } from '@/components/ui/TableToolbar';
+import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
-import { AREA_FILTERS, TOTAL_PROGRAM_CREDITS } from '@/mocks/curriculumData';
+import { Switch } from '@/components/ui/Switch';
+import { ViewSwitch } from '@/components/ui/ViewSwitch';
+import { useSiteSection } from '@/hooks/useSiteModules';
+import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
+import { useAreas } from './hooks/useAreas';
 import { useCurriculum } from './hooks/useCurriculum';
-import { SEMESTERS } from './helpers/curriculum';
 import { SemesterSection } from './components/SemesterSection';
 import { SubjectDetailModal } from './components/SubjectDetailModal';
+import { IconButton } from '@/components/ui/IconButton';
+
+// React Flow solo se descarga si se abre la malla
+const CurriculumMap = lazy(() => import('./components/CurriculumMap'));
+
+const CURRICULUM_VIEWS = ['malla', 'lista'] as const;
 
 export const Curriculum: React.FC = () => {
-  const {
-    selectedSemester,
-    setSelectedSemester,
-    selectedArea,
-    setSelectedArea,
-    searchTerm,
-    setSearchTerm,
-    selectedSubject,
-    setSelectedSubject,
-    simulatorMode,
-    setSimulatorMode,
-    approvedCredits,
-    progressPercentage,
-    groupedBySemester,
-    isPassed,
-    hasUnmetPrerequisites,
-    onSubjectClick,
-    toggleFromModal,
-    markSemesterPassed,
-    resetSimulator,
-  } = useCurriculum();
+  const c = useCurriculum();
+  const header = useSiteSection('curriculum', 'header');
+  const areas = useAreas(c.subjects);
+  // Vigentes primero y, en cada grupo, el más reciente arriba
+  const curriculumOptions = [...c.curricula]
+    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || b.year - a.year)
+    .map((v) => ({
+      value: v.code,
+      label: v.name,
+      description: `${v.code} · ${v.year} · ${CURRICULUM_SHIFT_LABELS[v.shift] ?? 'Diurna'} · ${v.subjectsCount} materias${v.isCurrent ? '' : ' · no vigente'}`,
+    }));
 
   return (
     <>
       <ScrollProgressBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ceis-primary/10 text-ceis-primary text-xs font-semibold">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Malla Curricular Oficial · Universidad de Cartagena</span>
+        <PublicPageHeader
+          title={header?.title}
+          description={
+            c.curriculum
+              ? `${c.curriculum.name}: ${c.subjects.length} asignaturas en ${c.semesters.length} semestres y ${c.programCredits} créditos. Consulta prerrequisitos y simula tu avance.`
+              : header?.subtitle
+          }
+          actions={
+            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+              <ListChecks className="h-4 w-4 shrink-0 text-ceis-primary" />
+              <Switch
+                checked={c.simulatorMode}
+                onChange={c.setSimulatorMode}
+                label="Simulador de progreso"
+                description="Marca las materias aprobadas"
+              />
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">
-              Pensum Interactivo de Ingeniería de Sistemas
-            </h1>
-            <p className="text-fg-muted text-sm sm:text-base max-w-2xl">
-              Explora las 52 asignaturas divididas en 10 semestres, consulta prerrequisitos y simula
-              tu avance en la carrera.
-            </p>
-          </div>
+          }
+        />
 
-          {/* Toggle Modo Simulador */}
-          <div className="flex items-center gap-3 bg-surface p-3 rounded-2xl border border-border shadow-xs self-start md:self-auto">
-            <div className="flex flex-col text-right">
-              <span className="text-xs font-bold text-fg flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Simulador de Progreso
-              </span>
-              <span className="text-[10px] text-fg-muted">Marca materias aprobadas</span>
-            </div>
-            <button
-              onClick={() => setSimulatorMode(!simulatorMode)}
-              className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-                simulatorMode ? 'bg-ceis-primary justify-end' : 'bg-border-strong justify-start'
-              }`}
-            >
-              <div className="w-4 h-4 rounded-full bg-surface shadow-md" />
-            </button>
-          </div>
-        </div>
+        {c.curriculum && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted" aria-live="polite">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
+              <BookMarked className="h-4 w-4 text-ceis-primary" aria-hidden />
+              {c.curriculum.name}
+            </span>
+            <span className="tabular-nums">
+              {c.curriculum.code} · Creado en {c.curriculum.year} · Jornada {(CURRICULUM_SHIFT_LABELS[c.curriculum.shift] ?? 'Diurna').toLowerCase()}
+            </span>
+            {!c.curriculum.isCurrent && (
+              <span className="text-amber-700 dark:text-amber-300">No vigente: se conserva como referencia</span>
+            )}
+          </p>
+        )}
 
-        {/* Barra de Progreso del Simulador (si está activo) */}
-        {simulatorMode && (
-          <Card className="bg-gradient-to-r from-ceis-dark to-ceis-primary text-white p-6 rounded-3xl shadow-xl border-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        {c.simulatorMode && (
+          <section aria-label="Tu avance" className="rounded-2xl bg-ceis-dark p-6 text-white shadow-[0_20px_48px_-24px_rgb(15_76_129/0.7)]">
+            <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="w-6 h-6 text-amber-300" />
-                  <h3 className="font-bold text-lg">Tu Avance en el Programa</h3>
-                </div>
-                <p className="text-xs text-slate-200 mt-0.5">
-                  Haz clic en las materias para marcarlas como aprobadas y ver tus créditos
-                  acumulados
-                </p>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <GraduationCap className="h-5 w-5 text-ceis-secondary" /> Tu avance en el programa
+                </h2>
+                <p className="mt-0.5 text-sm text-white/75">Toca una materia para marcarla como aprobada.</p>
               </div>
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <span className="text-2xl font-black text-amber-300">{approvedCredits}</span>
-                  <span className="text-xs text-slate-200"> / {TOTAL_PROGRAM_CREDITS} créditos</span>
-                  <span className="block text-xs font-bold text-teal-200">
-                    {progressPercentage}% completado
-                  </span>
+                  <span className="text-2xl font-bold tabular-nums">{c.approvedCredits}</span>
+                  <span className="text-sm text-white/75 tabular-nums"> / {c.programCredits} créditos</span>
+                  <span className="block text-xs font-semibold text-ceis-secondary tabular-nums">{c.progressPercentage}% completado</span>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={resetSimulator}
-                  className="text-white/80 hover:text-white hover:bg-white/10 p-2"
-                  title="Reiniciar simulador"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </Button>
+                <IconButton label="Reiniciar simulador" onClick={c.resetSimulator} className="text-white/80 hover:bg-white/10 hover:text-white">
+                  <RotateCcw className="h-4 w-4" />
+                </IconButton>
               </div>
             </div>
-
-            <div className="w-full bg-black/20 rounded-full h-3 overflow-hidden p-0.5 border border-white/20">
-              <div
-                className="bg-gradient-to-r from-amber-300 to-teal-300 h-full rounded-full transition-all duration-500"
-                style={{ width: `${progressPercentage}%` }}
-              />
+            <div
+              className="h-2.5 w-full overflow-hidden rounded-full bg-white/15"
+              role="progressbar"
+              aria-valuenow={c.progressPercentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Créditos aprobados"
+            >
+              <div className="h-full rounded-full bg-ceis-secondary transition-[width] duration-500 ease-out" style={{ width: `${c.progressPercentage}%` }} />
             </div>
-          </Card>
+          </section>
         )}
 
-        {/* Controles de Filtrado */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-            {/* Buscador */}
-            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
-              <input
-                type="text"
-                placeholder="Buscar materia por nombre, código o tema..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-2xl bg-surface border border-border pl-10 pr-4 py-2.5 text-sm text-fg focus:outline-none focus:ring-4 focus:ring-ceis-primary/15 focus:border-ceis-primary"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-muted"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+        {/* Búsqueda de materias; pensum, semestre y área van en el menú de filtros */}
+        {c.curricula.length > 0 && (
+          <TableToolbar
+            search={{ value: c.searchTerm, onChange: c.setSearchTerm, placeholder: 'Buscar materia por nombre, código o tema…', label: 'Buscar materia' }}
+            filters={[
+              {
+                key: 'curriculum',
+                type: 'search-list',
+                label: 'Pensum',
+                required: true,
+                value: c.activeCode ?? '',
+                onChange: c.selectCurriculum,
+                searchLabel: 'Buscar pensum',
+                searchPlaceholder: 'Nombre, código, año o jornada',
+                emptyText: 'Ningún pensum coincide con la búsqueda.',
+                options: curriculumOptions,
+              },
+              {
+                key: 'semester',
+                label: 'Semestre',
+                value: String(c.selectedSemester),
+                onChange: (v) => c.setSelectedSemester(v === 'all' ? 'all' : Number(v)),
+                options: [{ value: 'all', label: 'Todos los semestres' }, ...c.semesters.map((s) => ({ value: String(s), label: `Semestre ${s}` }))],
+              },
+              {
+                key: 'area',
+                label: 'Área de conocimiento',
+                value: c.selectedArea,
+                onChange: (v) => c.setSelectedArea(v),
+                options: [{ value: 'all', label: 'Todas las áreas' }, ...areas.used.map((a) => ({ value: a.key, label: a.name }))],
+              },
+            ]}
+          >
+            {/* Malla o lista por semestre: iconos, como el tipo de vista de noticias y eventos */}
+            <ViewSwitch views={CURRICULUM_VIEWS} value={c.view} onChange={c.setView} />
+          </TableToolbar>
+        )}
 
-            {/* Selector de Semestre Rápido */}
-            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 scrollbar-none">
-              <button
-                onClick={() => setSelectedSemester('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                  selectedSemester === 'all'
-                    ? 'bg-ceis-primary text-white shadow-xs'
-                    : 'bg-surface text-fg-muted border border-border'
-                }`}
-              >
-                Todos (1-10)
-              </button>
-              {SEMESTERS.map((sem) => (
-                <button
-                  key={sem}
-                  onClick={() => setSelectedSemester(sem)}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                    selectedSemester === sem
-                      ? 'bg-ceis-primary text-white shadow-xs'
-                      : 'bg-surface text-fg-muted border border-border hover:bg-surface-2'
-                  }`}
-                >
-                  S{sem}
-                </button>
+        <CardGridState isLoading={c.isLoading} error={c.error} onRetry={c.reload}>
+          {c.curricula.length === 0 ? (
+            <EmptyState icon={<BookOpen className="h-6 w-6" />} title="Aún no hay pensum publicado" description="La administración del programa lo publicará pronto." />
+          ) : c.filteredCount === 0 ? (
+            <EmptyState icon={<Search className="h-6 w-6" />} title="Ninguna materia coincide" description="Prueba con otro semestre, área o término de búsqueda." />
+          ) : c.view === 'malla' && c.curriculum ? (
+            <Suspense fallback={<div className="h-[min(78vh,760px)] min-h-[480px] animate-pulse rounded-2xl bg-surface-3" />}>
+              <CurriculumMap
+                curriculum={c.curriculum}
+                subjects={c.subjects}
+                matches={c.matchingCodes}
+                simulatorMode={c.simulatorMode}
+                passedCodes={c.passedSubjectCodes}
+                hasUnmetPrerequisites={c.hasUnmetPrerequisites}
+                onSubjectClick={c.onSubjectClick}
+                onMarkSemesterPassed={c.onMarkSemesterPassed}
+              />
+            </Suspense>
+          ) : (
+            <div className="space-y-10">
+              {c.groupedBySemester.map(([semester, subjects]) => (
+                <SemesterSection
+                  key={semester}
+                  semester={semester}
+                  subjects={subjects}
+                  simulatorMode={c.simulatorMode}
+                  isPassed={c.isPassed}
+                  hasUnmetPrerequisites={c.hasUnmetPrerequisites}
+                  onSubjectClick={c.onSubjectClick}
+                  onMarkSemesterPassed={c.markSemesterPassed}
+                />
               ))}
             </div>
-          </div>
+          )}
+        </CardGridState>
 
-          {/* Chips de Áreas de Conocimiento */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {AREA_FILTERS.map((area) => {
-              const isSelected = selectedArea === area.key;
-              return (
-                <button
-                  key={area.key}
-                  onClick={() => setSelectedArea(area.key)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                    isSelected
-                      ? 'bg-ceis-dark text-white shadow-xs'
-                      : 'bg-surface text-fg-muted border border-border hover:bg-surface-2'
-                  }`}
-                >
-                  {area.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Grid de Semestres y Materias */}
-        <div className="space-y-10">
-          {Object.entries(groupedBySemester).map(([semStr, subjects]) => {
-            const semNum = Number(semStr);
-            if (selectedSemester !== 'all' && selectedSemester !== semNum) return null;
-            if (subjects.length === 0) return null;
-
-            return (
-              <SemesterSection
-                key={semNum}
-                semester={semNum}
-                subjects={subjects}
-                simulatorMode={simulatorMode}
-                isPassed={isPassed}
-                hasUnmetPrerequisites={hasUnmetPrerequisites}
-                onSubjectClick={onSubjectClick}
-                onMarkSemesterPassed={markSemesterPassed}
-              />
-            );
-          })}
-        </div>
-
-        {/* Modal de Detalle de Materia */}
-        {selectedSubject && (
+        {c.selectedSubject && (
           <SubjectDetailModal
-            subject={selectedSubject}
-            isPassed={isPassed(selectedSubject.code)}
-            onTogglePassed={toggleFromModal}
-            onClose={() => setSelectedSubject(null)}
+            subject={c.selectedSubject}
+            allSubjects={c.subjects}
+            isPassed={c.isPassed(c.selectedSubject.code)}
+            onTogglePassed={c.toggleFromModal}
+            onClose={() => c.setSelectedSubject(null)}
           />
         )}
       </div>
