@@ -24,6 +24,7 @@ const uploadAttachment = async (req, res) => {
 
 const removeAttachment = async (req, res) => {
   // #swagger.tags = ['Archivos']
+  // #swagger.summary = 'Eliminar un adjunto propio que aún no se usa'
   // #swagger.security = [{ bearerAuth: [] }]
   await service.removeAttachment(req.valid.params.id, req.user);
   res.status(204).end();

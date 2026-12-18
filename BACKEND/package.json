@@ -7,6 +7,7 @@
     "dev": "nodemon --watch src --watch swagger.js --exec \"node swagger.js && node src/index.js\"",
     "start": "node src/index.js",
     "swagger": "node swagger.js",
+    "swagger:examples": "node scripts/swagger-examples.js && node swagger.js",
     "db:create": "node scripts/db.js create-db",
     "db:migrate": "node scripts/db.js migrate",
     "db:rollback": "node scripts/db.js rollback",

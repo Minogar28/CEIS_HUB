@@ -18,6 +18,7 @@ const search = async (req, res) => {
 
 const findById = async (req, res) => {
   // #swagger.tags = ['Documentos']
+  // #swagger.summary = 'Detalle de un archivo o carpeta de la gestión documental'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.get(req.valid.params.id, req.user));
 };

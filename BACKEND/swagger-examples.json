@@ -1,0 +1,4190 @@
+{
+  "delete /api/auth/me/avatar": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "27",
+        "username": "test_801f13c0",
+        "firstName": "Test",
+        "lastName": "801f13c0",
+        "name": "Test 801f13c0",
+        "email": "test_801f13c0@unicartagena.edu.co",
+        "status": "active",
+        "roles": [
+          {
+            "id": "3",
+            "slug": "estudiante",
+            "name": "Estudiante",
+            "description": "Rol por defecto de las cuentas registradas",
+            "permissions": [
+              "seedbeds.read",
+              "documents.read"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.030Z",
+            "updatedAt": "2026-12-18T17:57:09.030Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": null,
+        "lastLoginAt": "2026-12-18T17:57:46.204Z",
+        "createdAt": "2026-12-18T17:57:46.077Z",
+        "updatedAt": "2026-12-18T17:57:47.941Z",
+        "permissions": [
+          "seedbeds.read",
+          "documents.read"
+        ],
+        "mustChangePassword": false,
+        "ceisMembership": null
+      }
+    }
+  },
+  "delete /api/catalogs/{type}/{id}": {
+    "204": {
+      "contentType": null
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "\"Biología computacional 9131a0a0\" está en uso en 1 registro. Cámbialos antes de borrarla, o renómbrala.",
+        "code": "CATALOG_IN_USE"
+      }
+    }
+  },
+  "delete /api/ceis/board-members/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/ceis/board-periods/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/ceis/semester-representatives/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/curricula/{id}/subjects/{subjectId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "5",
+        "name": "Pensum 06a8c07f",
+        "code": "P-36a1fd69",
+        "year": 2024,
+        "shift": "day",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 1,
+        "totalCredits": 3,
+        "subjects": [
+          {
+            "id": "3",
+            "code": "MAT2",
+            "name": "Asignatura MAT2",
+            "semester": 2,
+            "credits": 3,
+            "area": "math",
+            "areaLabel": "Matemáticas y Ciencias Básicas",
+            "prerequisites": [],
+            "unlocks": [],
+            "description": "",
+            "syllabusSummary": [],
+            "isElective": false
+          }
+        ],
+        "createdAt": "2026-12-18T17:58:41.165Z",
+        "updatedAt": "2026-12-18T17:58:41.165Z"
+      }
+    }
+  },
+  "delete /api/documents/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/events/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/files/{id}": {
+    "204": {
+      "contentType": null
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "delete /api/forms/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/integrations/google": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "configured": true,
+        "credentialsSource": "panel",
+        "clientId": "1234-abc.apps.googleusercontent.com",
+        "hasClientSecret": true,
+        "redirectUri": "http://localhost:5173/api/integrations/google/callback",
+        "encryptionReady": true,
+        "connected": false,
+        "accountEmail": null,
+        "connectedAt": null,
+        "rootFolderId": "carpeta-raiz-000001",
+        "documentsFolderId": null,
+        "formsFolderId": null,
+        "folders": [],
+        "syncedAt": null,
+        "syncError": null
+      }
+    }
+  },
+  "delete /api/news/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/roles/{id}": {
+    "204": {
+      "contentType": null
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Los roles del sistema no se pueden eliminar.",
+        "code": "ROLE_PROTECTED"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "No se puede eliminar un rol que tiene usuarios asignados.",
+        "code": "ROLE_IN_USE"
+      }
+    }
+  },
+  "delete /api/seedbeds/{id}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/seedbeds/{id}/members/{memberId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Semillero de Calidad 4770002e",
+        "acronym": "SIDb2b903c6",
+        "slug": "sidb2b903c6",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "9",
+            "name": "Test 1432405c",
+            "email": "test_1432405c@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": null,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.884Z",
+        "updatedAt": "2026-12-18T17:57:18.884Z"
+      }
+    }
+  },
+  "delete /api/seedbeds/{id}/projects/{projectId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Semillero de Calidad 4770002e",
+        "acronym": "SIDb2b903c6",
+        "slug": "sidb2b903c6",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "9",
+            "name": "Test 1432405c",
+            "email": "test_1432405c@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": null,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.884Z",
+        "updatedAt": "2026-12-18T17:57:18.884Z"
+      }
+    }
+  },
+  "delete /api/site/modules/{module}": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "visible": true,
+          "eyebrow": "Portal Oficial Estudiantil · Universidad de Cartagena",
+          "title": "Bienvenido al Hub de",
+          "highlight": "Ingeniería de Sistemas",
+          "subtitle": "Plataforma de información, recursos académicos, eventos y gestión estudiantil liderada por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).",
+          "items": [
+            {
+              "title": "Ver eventos",
+              "description": "",
+              "url": "/eventos",
+              "image": "",
+              "icon": "calendar",
+              "badge": "",
+              "points": []
+            },
+            {
+              "title": "Ver pensum",
+              "description": "",
+              "url": "/pensum",
+              "image": "",
+              "icon": "book",
+              "badge": "",
+              "points": []
+            }
+          ],
+          "key": "hero"
+        },
+        {
+          "visible": true,
+          "eyebrow": "",
+          "title": "Próximos Eventos",
+          "highlight": "",
+          "subtitle": "",
+          "items": [],
+          "key": "events"
+        }
+      ]
+    }
+  },
+  "delete /api/study-guides/resources/{resourceId}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/study-guides/semester-tips/{tipId}": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "delete /api/users/{id}": {
+    "204": {
+      "contentType": null
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "La cuenta de superadministrador no se puede eliminar.",
+        "code": "SUPERADMIN_PROTECTED"
+      }
+    }
+  },
+  "get /api/analytics/summary": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "from": "2026-12-12",
+        "to": "2026-12-18",
+        "totals": {
+          "views": 4,
+          "sessions": 3
+        },
+        "daily": [
+          {
+            "date": "2026-12-12",
+            "views": 0,
+            "sessions": 0
+          },
+          {
+            "date": "2026-12-13",
+            "views": 0,
+            "sessions": 0
+          }
+        ],
+        "modules": [
+          {
+            "module": "news",
+            "views": 2,
+            "sessions": 2
+          },
+          {
+            "module": "about",
+            "views": 1,
+            "sessions": 1
+          }
+        ],
+        "roles": [
+          {
+            "role": "visitante",
+            "label": "Visitante",
+            "views": 3,
+            "sessions": 2
+          },
+          {
+            "role": "tutor",
+            "label": "Docente Tutor",
+            "views": 1,
+            "sessions": 1
+          }
+        ]
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "from": "La fecha inicial debe ser anterior a la final"
+        }
+      }
+    }
+  },
+  "get /api/audit": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "227",
+            "action": "auth.login",
+            "entity": "users",
+            "entityId": "71",
+            "metadata": {},
+            "user": {
+              "id": "71",
+              "name": "Test 2557a584",
+              "email": "test_2557a584@unicartagena.edu.co"
+            },
+            "createdAt": "2026-12-18T17:58:21.662Z"
+          },
+          {
+            "id": "226",
+            "action": "auth.login",
+            "entity": "users",
+            "entityId": "70",
+            "metadata": {},
+            "user": {
+              "id": "70",
+              "name": "Test e9cff3e5",
+              "email": "test_e9cff3e5@unicartagena.edu.co"
+            },
+            "createdAt": "2026-12-18T17:58:21.255Z"
+          }
+        ],
+        "page": 1,
+        "limit": 5,
+        "total": 227,
+        "totalPages": 46
+      }
+    }
+  },
+  "get /api/audit/entities": {
+    "200": {
+      "contentType": null,
+      "body": [
+        "board_members",
+        "board_periods"
+      ]
+    }
+  },
+  "get /api/auth/me": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "6",
+        "username": "test_caae0cc7",
+        "firstName": "Test",
+        "lastName": "caae0cc7",
+        "name": "Test caae0cc7",
+        "email": "test_caae0cc7@unicartagena.edu.co",
+        "status": "active",
+        "roles": [
+          {
+            "id": "4",
+            "slug": "tutor",
+            "name": "Docente Tutor",
+            "description": "Gestiona únicamente el semillero que tutora",
+            "permissions": [
+              "seedbeds.read",
+              "seedbeds.manage_own"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.034Z",
+            "updatedAt": "2026-12-18T17:57:09.034Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": "1",
+        "lastLoginAt": "2026-12-18T17:57:17.715Z",
+        "createdAt": "2026-12-18T17:57:17.678Z",
+        "updatedAt": "2026-12-18T17:57:17.716Z",
+        "permissions": [
+          "seedbeds.read",
+          "seedbeds.manage_own"
+        ],
+        "mustChangePassword": false,
+        "ceisMembership": null
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "get /api/catalogs": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "research_lines": [
+          {
+            "id": "1",
+            "type": "research_lines",
+            "key": "ingenieria-de-software",
+            "name": "Ingeniería de Software",
+            "color": null,
+            "order": 1
+          },
+          {
+            "id": "2",
+            "type": "research_lines",
+            "key": "inteligencia-artificial",
+            "name": "Inteligencia Artificial",
+            "color": null,
+            "order": 2
+          }
+        ],
+        "curriculum_areas": [
+          {
+            "id": "9",
+            "type": "curriculum_areas",
+            "key": "software",
+            "name": "Ing. de Software y Programación",
+            "color": "#8b5cf6",
+            "order": 1
+          },
+          {
+            "id": "10",
+            "type": "curriculum_areas",
+            "key": "math",
+            "name": "Matemáticas y Ciencias Básicas",
+            "color": "#3b82f6",
+            "order": 2
+          }
+        ],
+        "news_categories": [
+          {
+            "id": "14",
+            "type": "news_categories",
+            "key": "academico",
+            "name": "Académico",
+            "color": null,
+            "order": 1
+          },
+          {
+            "id": "15",
+            "type": "news_categories",
+            "key": "ceis",
+            "name": "CEIS",
+            "color": null,
+            "order": 2
+          }
+        ],
+        "event_types": [
+          {
+            "id": "19",
+            "type": "event_types",
+            "key": "congreso",
+            "name": "Congreso",
+            "color": null,
+            "order": 1
+          },
+          {
+            "id": "20",
+            "type": "event_types",
+            "key": "hackathon",
+            "name": "Hackathon",
+            "color": null,
+            "order": 2
+          }
+        ],
+        "document_categories": [
+          {
+            "id": "24",
+            "type": "document_categories",
+            "key": "estatutos",
+            "name": "Estatutos",
+            "color": null,
+            "order": 1
+          },
+          {
+            "id": "25",
+            "type": "document_categories",
+            "key": "reglamentos",
+            "name": "Reglamentos",
+            "color": null,
+            "order": 2
+          }
+        ]
+      }
+    }
+  },
+  "get /api/ceis/board-members": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "3",
+          "periodId": "4",
+          "name": "Manuel Francisco Amell Gil",
+          "role": "Presidente",
+          "semester": 7,
+          "email": "mamellg@unicartagena.edu.co",
+          "bio": "Estudiante de Ingeniería de Sistemas",
+          "githubUrl": "https://github.com/ManuelAmell",
+          "isExecutive": true,
+          "isActive": true,
+          "order": 0
+        }
+      ]
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El periodo no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/ceis/board-members/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "3",
+        "periodId": "4",
+        "name": "Manuel Francisco Amell Gil",
+        "role": "Vicepresidente",
+        "semester": 7,
+        "email": "mamellg@unicartagena.edu.co",
+        "bio": "Estudiante de Ingeniería de Sistemas",
+        "githubUrl": "https://github.com/ManuelAmell",
+        "isExecutive": true,
+        "isActive": true,
+        "order": 0,
+        "studentCode": "0222010045",
+        "hasAccount": true
+      }
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El integrante no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/ceis/board-periods": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "6",
+          "name": "Vigente 1797616687545",
+          "startDate": "2026-01-01",
+          "endDate": null,
+          "description": "",
+          "groupPhotos": [],
+          "isCurrent": true,
+          "membersCount": 0,
+          "representativesCount": 0
+        },
+        {
+          "id": "3",
+          "name": "Cupos 81b0a188",
+          "startDate": "2026-01-01",
+          "endDate": null,
+          "description": "",
+          "groupPhotos": [],
+          "isCurrent": false,
+          "membersCount": 0,
+          "representativesCount": 4
+        }
+      ]
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "get /api/ceis/board-periods/current": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "period": {
+          "id": "6",
+          "name": "Vigente 1797616687545",
+          "startDate": "2026-01-01",
+          "endDate": null,
+          "description": "",
+          "groupPhotos": [],
+          "isCurrent": true
+        },
+        "members": [
+          {
+            "id": "7",
+            "periodId": "6",
+            "name": "Integrante Activo",
+            "role": "Vocal",
+            "semester": 5,
+            "email": "vocal@unicartagena.edu.co",
+            "bio": "",
+            "isExecutive": false,
+            "isActive": true,
+            "order": 0
+          }
+        ],
+        "representatives": [
+          {
+            "id": "8",
+            "periodId": "6",
+            "semester": 10,
+            "shift": "night",
+            "name": "Rep Nocturno",
+            "email": "rep.52ef711e@unicartagena.edu.co",
+            "isActive": true
+          }
+        ]
+      }
+    }
+  },
+  "get /api/contact/messages": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "1",
+            "name": "Ana Pérez",
+            "email": "ana@unicartagena.edu.co",
+            "subject": "Consulta 5fd3192c",
+            "message": "Quisiera más información sobre los semilleros.",
+            "status": "nuevo",
+            "createdAt": "2026-12-18T17:57:25.314Z",
+            "updatedAt": "2026-12-18T17:57:25.314Z"
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "get /api/curricula": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "3",
+          "name": "Pensum 24b897ec",
+          "code": "P-404e61e8",
+          "year": 2024,
+          "shift": "day",
+          "description": "",
+          "isCurrent": true,
+          "subjectsCount": 0,
+          "totalCredits": 0,
+          "createdAt": "2026-12-18T17:58:41.005Z",
+          "updatedAt": "2026-12-18T17:58:41.005Z"
+        },
+        {
+          "id": "1",
+          "name": "Pensum 8deee939",
+          "code": "G-0a11593d",
+          "year": 2024,
+          "shift": "day",
+          "description": "",
+          "isCurrent": true,
+          "subjectsCount": 1,
+          "totalCredits": 4,
+          "createdAt": "2026-12-18T17:58:18.705Z",
+          "updatedAt": "2026-12-18T17:58:18.705Z"
+        }
+      ]
+    }
+  },
+  "get /api/curricula/template": {
+    "200": {
+      "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "get /api/curricula/{idOrCode}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "7",
+        "name": "Pensum 07aedbc8",
+        "code": "P-932c765c",
+        "year": 2024,
+        "shift": "day",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 0,
+        "totalCredits": 0,
+        "subjects": [],
+        "createdAt": "2026-12-18T17:58:41.958Z",
+        "updatedAt": "2026-12-18T17:58:41.958Z"
+      }
+    }
+  },
+  "get /api/curricula/{id}/export": {
+    "200": {
+      "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    }
+  },
+  "get /api/dashboard/stats": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "seedbeds": 15,
+        "documents": 0
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "get /api/documents": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "breadcrumbs": [
+          {
+            "id": null,
+            "name": "Documentos del CEIS"
+          },
+          {
+            "id": "1",
+            "name": "Actas bcee4cc9"
+          }
+        ],
+        "items": [
+          {
+            "id": "2",
+            "name": "2026",
+            "kind": "folder",
+            "parentId": "1",
+            "owner": {
+              "id": "95",
+              "name": "Test fdce5a94"
+            },
+            "createdAt": "2026-12-18T17:58:35.686Z",
+            "updatedAt": "2026-12-18T17:58:35.686Z"
+          },
+          {
+            "id": "3",
+            "name": "acta.pdf",
+            "kind": "file",
+            "mimeType": "application/pdf",
+            "size": 44,
+            "isPublic": false,
+            "parentId": "1",
+            "previewUrl": "/api/documents/3/preview?exp=1797617315&sig=***",
+            "owner": {
+              "id": "95",
+              "name": "Test fdce5a94"
+            },
+            "createdAt": "2026-12-18T17:58:35.849Z",
+            "updatedAt": "2026-12-18T17:58:35.849Z"
+          }
+        ]
+      }
+    }
+  },
+  "get /api/documents/public": {
+    "200": {
+      "contentType": null,
+      "body": []
+    }
+  },
+  "get /api/documents/public/{id}": {
+    "200": {
+      "contentType": "application/pdf"
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El documento no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/documents/search": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "9",
+          "name": "Reglamento 18202943.pdf",
+          "kind": "file",
+          "mimeType": "application/pdf",
+          "size": 44,
+          "isPublic": false,
+          "parentId": "8",
+          "previewUrl": "/api/documents/9/preview?exp=1797617316&sig=***",
+          "owner": {
+            "id": "95",
+            "name": "Test fdce5a94"
+          },
+          "createdAt": "2026-12-18T17:58:36.529Z",
+          "updatedAt": "2026-12-18T17:58:36.616Z"
+        }
+      ]
+    }
+  },
+  "get /api/documents/{id}": {
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El documento no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/documents/{id}/download": {
+    "200": {
+      "contentType": "image/png"
+    }
+  },
+  "get /api/documents/{id}/preview": {
+    "200": {
+      "contentType": "image/png"
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "El enlace de previsualización venció.",
+        "code": "INVALID_SIGNATURE"
+      }
+    }
+  },
+  "get /api/events": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "2",
+            "title": "Hackathon CEIS 0ebed145",
+            "slug": "hackathon-ceis-0ebed145",
+            "type": "Hackathon",
+            "status": "open",
+            "startDate": "2026-08-28",
+            "endDate": "2026-08-29",
+            "time": "09:00 AM",
+            "location": "Laboratorio 3",
+            "isVirtual": false,
+            "description": "48 horas de desarrollo en equipos multidisciplinarios.",
+            "fullDescription": "",
+            "capacity": 2,
+            "registeredCount": 1,
+            "speaker": {
+              "name": "Dra. Pérez",
+              "role": "Mentora"
+            },
+            "requirements": [],
+            "tags": [],
+            "createdAt": "2026-12-18T17:57:24.211Z",
+            "updatedAt": "2026-12-18T17:57:24.211Z"
+          },
+          {
+            "id": "1",
+            "title": "Evento con portada 20e60bd7",
+            "slug": "evento-con-portada-20e60bd7",
+            "type": "Taller",
+            "status": "open",
+            "startDate": "2027-03-10",
+            "time": "",
+            "location": "",
+            "isVirtual": false,
+            "description": "Descripción del evento con portada.",
+            "fullDescription": "",
+            "imageUrl": "/api/files/77eb4b3d-7939-440a-93a7-c6ca4cb53b81",
+            "registeredCount": 0,
+            "requirements": [],
+            "tags": [],
+            "createdAt": "2026-12-18T17:57:15.815Z",
+            "updatedAt": "2026-12-18T17:57:15.815Z"
+          }
+        ],
+        "page": 1,
+        "limit": 100,
+        "total": 2,
+        "totalPages": 1
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "from": "Usa el formato AAAA-MM-DD"
+        }
+      }
+    }
+  },
+  "get /api/events/{idOrSlug}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "2",
+        "title": "Hackathon CEIS 0ebed145",
+        "slug": "hackathon-ceis-0ebed145",
+        "type": "Hackathon",
+        "status": "open",
+        "startDate": "2026-08-28",
+        "endDate": "2026-08-29",
+        "time": "09:00 AM",
+        "location": "Laboratorio 3",
+        "isVirtual": false,
+        "description": "48 horas de desarrollo en equipos multidisciplinarios.",
+        "fullDescription": "",
+        "capacity": 2,
+        "registeredCount": 1,
+        "speaker": {
+          "name": "Dra. Pérez",
+          "role": "Mentora"
+        },
+        "requirements": [],
+        "tags": [],
+        "createdAt": "2026-12-18T17:57:24.211Z",
+        "updatedAt": "2026-12-18T17:57:24.211Z"
+      }
+    }
+  },
+  "get /api/events/{id}/registrations": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "1",
+            "eventId": "2",
+            "name": "Ana Rodríguez",
+            "email": "arodriguez@unicartagena.edu.co",
+            "studentCode": "0222379965",
+            "semester": 3,
+            "createdAt": "2026-12-18T17:57:24.273Z"
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "get /api/files": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "7f10f943-77fc-4f85-a9b1-fcd8c494d2aa",
+          "name": "bases.pdf",
+          "mimeType": "application/pdf",
+          "size": 44,
+          "kind": "attachment",
+          "url": "/api/files/7f10f943-77fc-4f85-a9b1-fcd8c494d2aa",
+          "createdAt": "2026-12-18T17:57:15.368Z"
+        }
+      ]
+    }
+  },
+  "get /api/files/{id}": {
+    "200": {
+      "contentType": "image/png"
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El archivo no existe.",
+        "code": "NOT_FOUND"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "id": "Identificador inválido"
+        }
+      }
+    }
+  },
+  "get /api/forms/public": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "1",
+          "title": "Encuesta de bienestar 2027",
+          "description": "Cuéntanos",
+          "url": "https://docs.google.com/forms/d/e/x/viewform"
+        }
+      ]
+    }
+  },
+  "get /api/integrations/google": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "configured": false,
+        "credentialsSource": null,
+        "clientId": null,
+        "hasClientSecret": false,
+        "redirectUri": "http://localhost:5173/api/integrations/google/callback",
+        "encryptionReady": true,
+        "connected": false,
+        "accountEmail": null,
+        "connectedAt": null,
+        "rootFolderId": null,
+        "documentsFolderId": null,
+        "formsFolderId": null,
+        "folders": [],
+        "syncedAt": null,
+        "syncError": null
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "get /api/integrations/google/callback": {
+    "303": {
+      "contentType": "text/plain; charset=utf-8"
+    }
+  },
+  "get /api/integrations/google/folders": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "connected": true,
+        "defaultFolderId": "carpeta-raiz-000001",
+        "folders": [
+          {
+            "id": "carpeta-raiz-000001",
+            "url": "https://drive.google.com/x",
+            "name": "CEIS",
+            "path": "CEIS"
+          },
+          {
+            "id": "carpeta-actas-00002",
+            "url": "https://drive.google.com/y",
+            "name": "Actas",
+            "path": "CEIS / Actas"
+          }
+        ]
+      }
+    }
+  },
+  "get /api/news": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "4",
+            "title": "Convocatoria de semilleros 92715772",
+            "slug": "convocatoria-de-semilleros-92715772",
+            "category": "Investigación",
+            "publishedAt": "2026-12-18T17:57:23.693Z",
+            "author": {
+              "name": "Grupo GITIC",
+              "role": "Investigación"
+            },
+            "readTime": "1 min",
+            "excerpt": "Se abre la convocatoria anual para semilleros de investigación.",
+            "content": "Contenido completo de la convocatoria con todos los detalles necesarios.",
+            "isFeatured": true,
+            "tags": [
+              "Semilleros",
+              "IA"
+            ],
+            "links": [
+              {
+                "url": "https://unicartagena.edu.co",
+                "label": "Formulario"
+              }
+            ],
+            "createdAt": "2026-12-18T17:57:23.693Z",
+            "updatedAt": "2026-12-18T17:57:23.693Z"
+          }
+        ],
+        "page": 1,
+        "limit": 50,
+        "total": 1,
+        "totalPages": 1
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Tu sesión expiró. Inicia sesión nuevamente.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "get /api/news/{idOrSlug}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "4",
+        "title": "Convocatoria de semilleros 92715772",
+        "slug": "convocatoria-de-semilleros-92715772",
+        "category": "Investigación",
+        "publishedAt": "2026-12-18T17:57:23.693Z",
+        "author": {
+          "name": "Grupo GITIC",
+          "role": "Investigación"
+        },
+        "readTime": "1 min",
+        "excerpt": "Se abre la convocatoria anual para semilleros de investigación.",
+        "content": "Contenido completo de la convocatoria con todos los detalles necesarios.",
+        "isFeatured": true,
+        "tags": [
+          "Semilleros",
+          "IA"
+        ],
+        "links": [
+          {
+            "url": "https://unicartagena.edu.co",
+            "label": "Formulario"
+          }
+        ],
+        "createdAt": "2026-12-18T17:57:23.693Z",
+        "updatedAt": "2026-12-18T17:57:23.693Z"
+      }
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "La noticia no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/reactions/{type}": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "6",
+          "likes": 1,
+          "liked": false,
+          "rating": {
+            "average": null,
+            "count": 0,
+            "mine": null
+          }
+        },
+        {
+          "id": "999999",
+          "likes": 0,
+          "liked": false,
+          "rating": {
+            "average": null,
+            "count": 0,
+            "mine": null
+          }
+        }
+      ]
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "type": "Tipo de contenido inválido"
+        }
+      }
+    }
+  },
+  "get /api/roles": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "2",
+            "slug": "admin-ceis",
+            "name": "Administrador CEIS",
+            "description": "Gestiona contenidos, semilleros, documentos, roles y la junta directiva",
+            "permissions": [
+              "documents.delete",
+              "seedbeds.create"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "usersCount": 5,
+            "createdAt": "2026-12-18T17:57:09.026Z",
+            "updatedAt": "2026-12-18T17:57:09.026Z"
+          },
+          {
+            "id": "4",
+            "slug": "tutor",
+            "name": "Docente Tutor",
+            "description": "Gestiona únicamente el semillero que tutora",
+            "permissions": [
+              "documents.read",
+              "seedbeds.manage_own"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "usersCount": 6,
+            "createdAt": "2026-12-18T17:57:09.034Z",
+            "updatedAt": "2026-12-18T17:57:09.034Z"
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 28,
+        "totalPages": 3
+      }
+    }
+  },
+  "get /api/roles/all": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "id": "2",
+          "slug": "admin-ceis",
+          "name": "Administrador CEIS",
+          "description": "Gestiona contenidos, semilleros, documentos, roles y la junta directiva",
+          "permissions": [
+            "events.delete",
+            "curricula.create"
+          ],
+          "isSystem": true,
+          "isActive": true,
+          "usersCount": 5,
+          "createdAt": "2026-12-18T17:57:09.026Z",
+          "updatedAt": "2026-12-18T17:57:09.026Z"
+        },
+        {
+          "id": "4",
+          "slug": "tutor",
+          "name": "Docente Tutor",
+          "description": "Gestiona únicamente el semillero que tutora",
+          "permissions": [
+            "documents.read",
+            "seedbeds.manage_own"
+          ],
+          "isSystem": true,
+          "isActive": true,
+          "usersCount": 6,
+          "createdAt": "2026-12-18T17:57:09.034Z",
+          "updatedAt": "2026-12-18T17:57:09.034Z"
+        }
+      ]
+    }
+  },
+  "get /api/seedbeds": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "1",
+            "name": "Semillero de Calidad 5b545db1",
+            "acronym": "SIDda9fe59e",
+            "slug": "sidda9fe59e",
+            "researchLine": "Ingeniería de Software",
+            "description": "Semillero dedicado a la calidad del software",
+            "fullDescription": "Texto extendido",
+            "tutors": [
+              {
+                "userId": "6",
+                "name": "Test caae0cc7",
+                "email": "test_caae0cc7@unicartagena.edu.co",
+                "department": "Sistemas"
+              }
+            ],
+            "leader": {
+              "name": "Manuel Amell",
+              "studentCode": "0222010045",
+              "email": "mamellg@unicartagena.edu.co"
+            },
+            "members": [],
+            "status": "activo",
+            "foundedAt": "2023-03-15T00:00:00.000Z",
+            "capacity": 2,
+            "meetingSchedule": "Miércoles 4 p.m.",
+            "meetingPlace": "Sala 2",
+            "contactEmail": "sidca@unicartagena.edu.co",
+            "socialLinks": {
+              "github": "https://github.com/sidca"
+            },
+            "projects": [],
+            "tags": [
+              "software",
+              "calidad"
+            ],
+            "createdAt": "2026-12-18T17:57:17.805Z",
+            "updatedAt": "2026-12-18T17:57:17.805Z"
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "get /api/seedbeds/applications": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "3",
+            "seedbedId": "16",
+            "seedbedName": "Semillero de Calidad 7e225278",
+            "applicantName": "Ana Rodríguez",
+            "applicantEmail": "arodriguez@unicartagena.edu.co",
+            "studentCode": "0222422639",
+            "semester": 2,
+            "motivation": "Quiero aprender sobre pruebas automatizadas y calidad de software en proyectos reales.",
+            "status": "pendiente",
+            "createdAt": "2026-12-18T17:57:20.239Z"
+          }
+        ],
+        "page": 1,
+        "limit": 100,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "get /api/seedbeds/{idOrSlug}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Semillero de Calidad 5b545db1",
+        "acronym": "SIDda9fe59e",
+        "slug": "sidda9fe59e",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "6",
+            "name": "Test caae0cc7",
+            "email": "test_caae0cc7@unicartagena.edu.co",
+            "department": "Sistemas"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": 2,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:17.805Z",
+        "updatedAt": "2026-12-18T17:57:17.805Z"
+      }
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El semillero solicitado no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "get /api/site/footer": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "description": "Plataforma oficial del Consejo Estudiantil de Ingeniería de Sistemas de la Universidad de Cartagena. Uniendo la comunidad académica, proyectos, eventos y recursos de estudio.",
+        "addressLines": [
+          "Campus Piedra de Bolívar",
+          "Facultad de Ingeniería · Universidad de Cartagena"
+        ],
+        "contactEmail": "",
+        "whatsappUrl": "",
+        "columns": [
+          {
+            "links": [
+              {
+                "url": "/noticias",
+                "label": "Noticias y comunicados"
+              },
+              {
+                "url": "/eventos",
+                "label": "Calendario de eventos"
+              }
+            ],
+            "title": "Navegación"
+          },
+          {
+            "links": [
+              {
+                "url": "https://www.unicartagena.edu.co",
+                "label": "Portal Universidad"
+              },
+              {
+                "url": "https://sia.unicartagena.edu.co",
+                "label": "Plataforma SIA"
+              }
+            ],
+            "title": "Enlaces UdeC"
+          }
+        ],
+        "copyright": "© {year} CEIS — Consejo Estudiantil de Ingeniería de Sistemas | Universidad de Cartagena"
+      }
+    }
+  },
+  "get /api/site/memories": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "image": "/api/files/d42fac44-bc2d-4ab5-831d-b73bef7adf93",
+          "caption": "Hackathon 2025"
+        },
+        {
+          "image": "/api/files/b5bf316c-db48-490c-85f1-21b65e70ae39",
+          "caption": ""
+        }
+      ]
+    }
+  },
+  "get /api/site/modules": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "home": [
+          {
+            "visible": true,
+            "eyebrow": "Portal Oficial Estudiantil · Universidad de Cartagena",
+            "title": "Bienvenido al Hub de",
+            "highlight": "Ingeniería de Sistemas",
+            "subtitle": "Plataforma de información, recursos académicos, eventos y gestión estudiantil liderada por el Consejo Estudiantil de Ingeniería de Sistemas (CEIS).",
+            "items": [
+              {
+                "title": "Ver eventos",
+                "description": "",
+                "url": "/eventos",
+                "image": "",
+                "icon": "calendar",
+                "badge": "",
+                "points": []
+              },
+              {
+                "title": "Ver pensum",
+                "description": "",
+                "url": "/pensum",
+                "image": "",
+                "icon": "book",
+                "badge": "",
+                "points": []
+              }
+            ],
+            "key": "hero"
+          },
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Próximos Eventos",
+            "highlight": "",
+            "subtitle": "",
+            "items": [],
+            "key": "events"
+          }
+        ],
+        "news": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Noticias y comunicados",
+            "highlight": "",
+            "subtitle": "Decisiones del comité curricular, convocatorias de monitorías y pronunciamientos oficiales del Consejo Estudiantil.",
+            "items": [],
+            "key": "header"
+          },
+          {
+            "visible": true,
+            "eyebrow": "Boletín Oficial de Ingeniería de Sistemas",
+            "title": "",
+            "highlight": "",
+            "subtitle": "",
+            "items": [],
+            "key": "featured"
+          }
+        ],
+        "events": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Eventos, talleres y hackathons",
+            "highlight": "",
+            "subtitle": "Actividades formativas, torneos de programación, congresos y asambleas organizadas por el Consejo Estudiantil de Ingeniería de Sistemas.",
+            "items": [],
+            "key": "header"
+          }
+        ],
+        "calendar": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Calendario",
+            "highlight": "",
+            "subtitle": "Eventos y noticias del programa, mes a mes o por semana.",
+            "items": [],
+            "key": "header"
+          }
+        ],
+        "seedbeds": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Semilleros de Investigación",
+            "highlight": "",
+            "subtitle": "Grupos de estudiantes que investigan junto a docentes tutores del programa de Ingeniería de Sistemas. Conoce sus líneas de trabajo y postúlate al que se ajuste a tus intereses.",
+            "items": [],
+            "key": "header"
+          }
+        ],
+        "curriculum": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Pensum interactivo de Ingeniería de Sistemas",
+            "highlight": "",
+            "subtitle": "Consulta las asignaturas por semestre, sus prerrequisitos y simula tu avance en la carrera.",
+            "items": [],
+            "key": "header"
+          }
+        ],
+        "studyguide": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Guía de estudio",
+            "highlight": "",
+            "subtitle": "Recursos de apoyo por asignatura, tips del semestre y un simulador para proyectar tus notas de los tres cortes.",
+            "items": [],
+            "key": "header"
+          }
+        ],
+        "about": [
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Consejo Estudiantil de Ingeniería de Sistemas (CEIS)",
+            "highlight": "",
+            "subtitle": "Somos el órgano representativo, democrático y autónomo de los estudiantes de Ingeniería de Sistemas de la Universidad de Cartagena. Trabajamos por la excelencia académica, la defensa de los derechos estudiantiles y la innovación tecnológica…",
+            "items": [],
+            "key": "hero"
+          },
+          {
+            "visible": true,
+            "eyebrow": "",
+            "title": "Nuestros Pilares Fundamentales",
+            "highlight": "",
+            "subtitle": "Principios que orientan cada acción, proyecto y representación del CEIS",
+            "items": [
+              {
+                "title": "Representación Genuina",
+                "description": "Llevamos tu voz y peticiones ante el Comité Curricular, el Consejo de Facultad y la Decanatura para asegurar un trato justo y procesos transparentes.",
+                "url": "",
+                "image": "",
+                "icon": "megaphone",
+                "badge": "",
+                "points": []
+              },
+              {
+                "title": "Impulso Tecnológico",
+                "description": "Organizamos talleres de vanguardia, hackathons y creamos plataformas como CEIS HUB para potenciar las habilidades técnicas y de desarrollo de la comunidad.",
+                "url": "",
+                "image": "",
+                "icon": "code",
+                "badge": "",
+                "points": []
+              }
+            ],
+            "key": "pillars"
+          }
+        ]
+      }
+    }
+  },
+  "get /api/study-guides/{idOrCode}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "tips": [
+          {
+            "id": "1",
+            "curriculumId": "1",
+            "semester": 1,
+            "type": "tip",
+            "title": "Organiza tu semana 3d49fac7",
+            "description": "",
+            "order": 0
+          },
+          {
+            "id": "2",
+            "curriculumId": "1",
+            "semester": 1,
+            "type": "tip",
+            "title": "Organiza tu semana da905e00",
+            "description": "",
+            "order": 0
+          }
+        ],
+        "subjects": [
+          {
+            "id": "1",
+            "code": "MAT9ceb",
+            "name": "Cálculo diferencial",
+            "semester": 1,
+            "credits": 4,
+            "resources": [
+              {
+                "id": "1",
+                "subjectId": "1",
+                "type": "lectura",
+                "title": "Apuntes de límites y continuidad",
+                "url": "https://example.com/limites",
+                "description": "",
+                "order": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "get /api/users": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "data": [
+          {
+            "id": "55",
+            "username": "vocal",
+            "firstName": "Integrante",
+            "lastName": "Activo",
+            "name": "Integrante Activo",
+            "email": "vocal@unicartagena.edu.co",
+            "studentCode": "0222099001",
+            "status": "active",
+            "roles": [
+              {
+                "id": "5",
+                "slug": "miembro-ceis",
+                "name": "Miembro CEIS",
+                "description": "Integrantes de la junta directiva y representantes de semestre; la cuenta se crea al registrarlos",
+                "permissions": [
+                  "documents.read",
+                  "seedbeds.read"
+                ],
+                "isSystem": true,
+                "isActive": true,
+                "createdAt": "2026-12-18T17:57:09.036Z",
+                "updatedAt": "2026-12-18T17:57:09.036Z"
+              }
+            ],
+            "isSuperadmin": false,
+            "tutoredSeedbedId": null,
+            "createdAt": "2026-12-18T17:58:07.696Z",
+            "updatedAt": "2026-12-18T17:58:07.696Z"
+          },
+          {
+            "id": "4",
+            "username": "vocal.ab792586",
+            "firstName": "Integrante",
+            "lastName": "849b90a9",
+            "name": "Integrante 849b90a9",
+            "email": "vocal.ab792586@unicartagena.edu.co",
+            "studentCode": "0222018888",
+            "status": "active",
+            "roles": [
+              {
+                "id": "5",
+                "slug": "miembro-ceis",
+                "name": "Miembro CEIS",
+                "description": "Integrantes de la junta directiva y representantes de semestre; la cuenta se crea al registrarlos",
+                "permissions": [
+                  "seedbeds.read",
+                  "documents.read"
+                ],
+                "isSystem": true,
+                "isActive": true,
+                "createdAt": "2026-12-18T17:57:09.036Z",
+                "updatedAt": "2026-12-18T17:57:09.036Z"
+              }
+            ],
+            "isSuperadmin": false,
+            "tutoredSeedbedId": null,
+            "createdAt": "2026-12-18T17:57:15.126Z",
+            "updatedAt": "2026-12-18T17:57:15.126Z"
+          }
+        ],
+        "page": 1,
+        "limit": 5,
+        "total": 72,
+        "totalPages": 15
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "get /api/users/{id}": {
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El usuario no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "patch /api/auth/me": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "26",
+        "username": "test_db269ec9",
+        "firstName": "Nuevo",
+        "lastName": "db269ec9",
+        "name": "Nuevo db269ec9",
+        "email": "test_db269ec9@unicartagena.edu.co",
+        "semester": 4,
+        "phone": "+57 300 123 4567",
+        "status": "active",
+        "roles": [
+          {
+            "id": "3",
+            "slug": "estudiante",
+            "name": "Estudiante",
+            "description": "Rol por defecto de las cuentas registradas",
+            "permissions": [
+              "seedbeds.read",
+              "documents.read"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.030Z",
+            "updatedAt": "2026-12-18T17:57:09.030Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": null,
+        "lastLoginAt": "2026-12-18T17:57:45.464Z",
+        "createdAt": "2026-12-18T17:57:44.637Z",
+        "updatedAt": "2026-12-18T17:57:45.821Z",
+        "permissions": [
+          "seedbeds.read",
+          "documents.read"
+        ],
+        "mustChangePassword": false,
+        "ceisMembership": null
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "firstName": "El nombre es obligatorio",
+          "phone": "Solo números, espacios y + ( ) -"
+        }
+      }
+    }
+  },
+  "patch /api/catalogs/{type}/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "32",
+        "type": "research_lines",
+        "key": "bioinformatica-7dd7df54",
+        "name": "Biología computacional 9131a0a0",
+        "color": null,
+        "order": 10,
+        "uses": 1
+      }
+    }
+  },
+  "patch /api/ceis/board-members/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "periodId": "1",
+        "name": "Integrante 849b90a9",
+        "role": "Vocal",
+        "semester": 5,
+        "email": "vocal.ab792586@unicartagena.edu.co",
+        "bio": "Biografía breve del integrante.",
+        "avatar": "/api/files/b52762e6-9a7e-4c52-8d18-754d3aebc77c",
+        "isExecutive": false,
+        "isActive": true,
+        "order": 0,
+        "studentCode": "0222018888",
+        "hasAccount": true,
+        "accountCreated": false
+      }
+    }
+  },
+  "patch /api/ceis/board-periods/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "7",
+        "name": "Fotos 1797616691789",
+        "startDate": "2024-01-01",
+        "endDate": null,
+        "description": "",
+        "groupPhotos": [
+          "/api/files/5047b45c-77fc-4aa1-a1fc-634f5021a524"
+        ],
+        "isCurrent": false,
+        "membersCount": 0,
+        "representativesCount": 0
+      }
+    }
+  },
+  "patch /api/ceis/semester-representatives/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "2",
+        "periodId": "3",
+        "semester": 2,
+        "shift": "day",
+        "name": "Otro Nombre",
+        "email": "rep.76157a4c@unicartagena.edu.co",
+        "isActive": true,
+        "studentCode": "0222017777",
+        "hasAccount": true,
+        "accountCreated": false
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "El 2° semestre ya tiene 4 representantes en este periodo.",
+        "code": "SEMESTER_FULL",
+        "fields": {
+          "semester": "El 2° semestre ya tiene 4 representantes en este periodo."
+        }
+      }
+    }
+  },
+  "patch /api/contact/messages/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Ana Pérez",
+        "email": "ana@unicartagena.edu.co",
+        "subject": "Consulta 5fd3192c",
+        "message": "Quisiera más información sobre los semilleros.",
+        "status": "leido",
+        "createdAt": "2026-12-18T17:57:25.314Z",
+        "updatedAt": "2026-12-18T17:57:25.686Z"
+      }
+    }
+  },
+  "patch /api/curricula/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "11",
+        "name": "Editado fd983674",
+        "code": "P-702c33e3",
+        "year": 2021,
+        "shift": "night",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 0,
+        "totalCredits": 0,
+        "subjects": [],
+        "createdAt": "2026-12-18T17:58:43.202Z",
+        "updatedAt": "2026-12-18T17:58:43.289Z"
+      }
+    }
+  },
+  "patch /api/curricula/{id}/subjects/{subjectId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "5",
+        "name": "Pensum 06a8c07f",
+        "code": "P-36a1fd69",
+        "year": 2024,
+        "shift": "day",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 2,
+        "totalCredits": 6,
+        "subjects": [
+          {
+            "id": "2",
+            "code": "MAT-01",
+            "name": "Asignatura MAT1",
+            "semester": 1,
+            "credits": 3,
+            "area": "math",
+            "areaLabel": "Matemáticas y Ciencias Básicas",
+            "prerequisites": [],
+            "unlocks": [
+              "MAT2"
+            ],
+            "description": "",
+            "syllabusSummary": [],
+            "isElective": false
+          },
+          {
+            "id": "3",
+            "code": "MAT2",
+            "name": "Asignatura MAT2",
+            "semester": 2,
+            "credits": 3,
+            "area": "math",
+            "areaLabel": "Matemáticas y Ciencias Básicas",
+            "prerequisites": [
+              "MAT-01"
+            ],
+            "unlocks": [],
+            "description": "",
+            "syllabusSummary": [],
+            "isElective": false
+          }
+        ],
+        "createdAt": "2026-12-18T17:58:41.165Z",
+        "updatedAt": "2026-12-18T17:58:41.165Z"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "MAT2 (semestre 2) la tiene como prerrequisito; debe quedar en un semestre anterior.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "semester": "MAT2 (semestre 2) la tiene como prerrequisito; debe quedar en un semestre anterior."
+        }
+      }
+    }
+  },
+  "patch /api/documents/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Reglamento 18202943.pdf",
+        "kind": "file",
+        "mimeType": "application/pdf",
+        "size": 44,
+        "isPublic": false,
+        "parentId": "8",
+        "previewUrl": "/api/documents/9/preview?exp=1797617316&sig=***",
+        "owner": {
+          "id": "95",
+          "name": "Test fdce5a94"
+        },
+        "createdAt": "2026-12-18T17:58:36.529Z",
+        "updatedAt": "2026-12-18T17:58:36.616Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "No puedes mover una carpeta dentro de sí misma.",
+        "code": "INVALID_MOVE"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "patch /api/events/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "2",
+        "title": "Hackathon CEIS 0ebed145",
+        "slug": "hackathon-ceis-0ebed145",
+        "type": "Hackathon",
+        "status": "finished",
+        "startDate": "2026-08-28",
+        "endDate": "2026-08-29",
+        "time": "09:00 AM",
+        "location": "Laboratorio 3",
+        "isVirtual": false,
+        "description": "48 horas de desarrollo en equipos multidisciplinarios.",
+        "fullDescription": "",
+        "capacity": 2,
+        "registeredCount": 1,
+        "speaker": {
+          "name": "Dra. Pérez",
+          "role": "Mentora"
+        },
+        "requirements": [],
+        "tags": [],
+        "createdAt": "2026-12-18T17:57:24.211Z",
+        "updatedAt": "2026-12-18T17:57:24.450Z"
+      }
+    }
+  },
+  "patch /api/forms/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Encuesta de bienestar 2027",
+        "description": "Cuéntanos",
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "title": "¿Qué semestre cursas?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "required": true,
+            "description": ""
+          },
+          {
+            "id": "q2",
+            "type": "paragraph",
+            "title": "¿Qué semestre cursas?",
+            "options": [],
+            "required": true,
+            "description": ""
+          }
+        ],
+        "status": "publicado",
+        "showOnSite": true,
+        "googleFormId": "gform1",
+        "responderUrl": "https://docs.google.com/forms/d/e/x/viewform",
+        "editUrl": "https://docs.google.com/forms/d/gform1/edit",
+        "responses": 0,
+        "hasUnpublishedChanges": true,
+        "publishedAt": {},
+        "createdAt": {},
+        "updatedAt": {}
+      }
+    }
+  },
+  "patch /api/news/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "4",
+        "title": "Convocatoria de semilleros 92715772",
+        "slug": "convocatoria-de-semilleros-92715772",
+        "category": "Investigación",
+        "publishedAt": "2026-12-18T17:57:23.693Z",
+        "author": {
+          "name": "Grupo GITIC",
+          "role": "Investigación"
+        },
+        "readTime": "1 min",
+        "excerpt": "Se abre la convocatoria anual para semilleros de investigación.",
+        "content": "Contenido completo de la convocatoria con todos los detalles necesarios.",
+        "isFeatured": false,
+        "tags": [
+          "Semilleros",
+          "IA"
+        ],
+        "links": [
+          {
+            "url": "https://unicartagena.edu.co",
+            "label": "Formulario"
+          }
+        ],
+        "createdAt": "2026-12-18T17:57:23.693Z",
+        "updatedAt": "2026-12-18T17:57:23.884Z"
+      }
+    }
+  },
+  "patch /api/roles/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "29",
+        "slug": "editor-9052484c",
+        "name": "Editor 9052484c",
+        "description": "Publica",
+        "permissions": [
+          "news.read"
+        ],
+        "isSystem": false,
+        "isActive": true,
+        "usersCount": 0,
+        "createdAt": "2026-12-18T17:58:28.286Z",
+        "updatedAt": "2026-12-18T17:58:28.513Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Solo el superadministrador y el Administrador CEIS gestionan roles.",
+        "code": "ROLE_MANAGERS_ONLY"
+      }
+    }
+  },
+  "patch /api/seedbeds/applications/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "2",
+        "seedbedId": "12",
+        "seedbedName": "Semillero de Calidad 753e4046",
+        "applicantName": "Ana Rodríguez",
+        "applicantEmail": "arodriguez@unicartagena.edu.co",
+        "studentCode": "0222629604",
+        "semester": 2,
+        "motivation": "Quiero aprender sobre pruebas automatizadas y calidad de software en proyectos reales.",
+        "status": "aprobada",
+        "createdAt": "2026-12-18T17:57:19.588Z",
+        "reviewedAt": "2026-12-18T17:57:19.668Z",
+        "reviewNote": "Bienvenida"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Solo puedes revisar postulaciones de tu semillero.",
+        "code": "NOT_SEEDBED_TUTOR"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Esta postulación ya fue revisada.",
+        "code": "APPLICATION_REVIEWED"
+      }
+    }
+  },
+  "patch /api/seedbeds/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "7",
+        "name": "Semillero de Calidad 3fc66f50",
+        "acronym": "SID991ba052",
+        "slug": "sid991ba052",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "8",
+            "name": "Test ca50bbb1",
+            "email": "test_ca50bbb1@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": 2,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 5",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.574Z",
+        "updatedAt": "2026-12-18T17:57:18.709Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Solo puedes administrar el semillero del que eres tutor.",
+        "code": "NOT_SEEDBED_TUTOR"
+      }
+    }
+  },
+  "patch /api/seedbeds/{id}/projects/{projectId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Semillero de Calidad 4770002e",
+        "acronym": "SIDb2b903c6",
+        "slug": "sidb2b903c6",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "9",
+            "name": "Test 1432405c",
+            "email": "test_1432405c@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": null,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [
+          {
+            "id": "1",
+            "title": "Pruebas E2E",
+            "description": "",
+            "year": 2026,
+            "status": "finalizado"
+          }
+        ],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.884Z",
+        "updatedAt": "2026-12-18T17:57:18.884Z"
+      }
+    }
+  },
+  "patch /api/study-guides/resources/{resourceId}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "subjectId": "1",
+        "type": "lectura",
+        "title": "Apuntes de límites y continuidad",
+        "url": "https://example.com/limites",
+        "description": "",
+        "order": 0
+      }
+    }
+  },
+  "patch /api/users/{id}": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "79",
+        "username": "nuevo.4cd60bd2",
+        "firstName": "Juan",
+        "lastName": "Pérez",
+        "name": "Juan Pérez",
+        "email": "nuevo.4cd60bd2@unicartagena.edu.co",
+        "studentCode": "0222010001",
+        "semester": 4,
+        "status": "inactive",
+        "roles": [
+          {
+            "id": "3",
+            "slug": "estudiante",
+            "name": "Estudiante",
+            "description": "Rol por defecto de las cuentas registradas",
+            "permissions": [
+              "documents.read",
+              "seedbeds.read"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.030Z",
+            "updatedAt": "2026-12-18T17:57:09.030Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": null,
+        "createdAt": "2026-12-18T17:58:26.536Z",
+        "updatedAt": "2026-12-18T17:58:26.675Z"
+      }
+    }
+  },
+  "post /api/analytics/views": {
+    "204": {
+      "contentType": null
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "module": "Módulo inválido"
+        }
+      }
+    }
+  },
+  "post /api/auth/forgot-password": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "message": "Si el correo corresponde a una cuenta registrada, recibirás las instrucciones."
+      }
+    }
+  },
+  "post /api/auth/login": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "user": {
+          "id": "1",
+          "username": "test_9d434c33",
+          "firstName": "Test",
+          "lastName": "9d434c33",
+          "name": "Test 9d434c33",
+          "email": "test_9d434c33@unicartagena.edu.co",
+          "status": "active",
+          "roles": [
+            {
+              "id": "6",
+              "slug": "rol-9d434c33",
+              "name": "Rol 9d434c33",
+              "description": "",
+              "permissions": [
+                "news.create",
+                "news.update"
+              ],
+              "isSystem": false,
+              "isActive": true,
+              "createdAt": "2026-12-18T17:57:14.148Z",
+              "updatedAt": "2026-12-18T17:57:14.148Z"
+            }
+          ],
+          "isSuperadmin": false,
+          "tutoredSeedbedId": null,
+          "createdAt": "2026-12-18T17:57:13.814Z",
+          "updatedAt": "2026-12-18T17:57:13.814Z",
+          "permissions": [
+            "news.create",
+            "news.update"
+          ],
+          "mustChangePassword": false,
+          "ceisMembership": null
+        }
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Correo o contraseña incorrectos.",
+        "code": "INVALID_CREDENTIALS"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Tu cuenta está inactiva. Contacta al consejo estudiantil.",
+        "code": "ACCOUNT_INACTIVE"
+      }
+    }
+  },
+  "post /api/auth/logout": {
+    "204": {
+      "contentType": null
+    }
+  },
+  "post /api/auth/me/avatar": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "27",
+        "username": "test_801f13c0",
+        "firstName": "Test",
+        "lastName": "801f13c0",
+        "name": "Test 801f13c0",
+        "email": "test_801f13c0@unicartagena.edu.co",
+        "avatarUrl": "/api/files/203b6427-1ff4-4bbb-a5a7-18784c98ceee",
+        "status": "active",
+        "roles": [
+          {
+            "id": "3",
+            "slug": "estudiante",
+            "name": "Estudiante",
+            "description": "Rol por defecto de las cuentas registradas",
+            "permissions": [
+              "seedbeds.read",
+              "documents.read"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.030Z",
+            "updatedAt": "2026-12-18T17:57:09.030Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": null,
+        "lastLoginAt": "2026-12-18T17:57:46.204Z",
+        "createdAt": "2026-12-18T17:57:46.077Z",
+        "updatedAt": "2026-12-18T17:57:47.012Z",
+        "permissions": [
+          "seedbeds.read",
+          "documents.read"
+        ],
+        "mustChangePassword": false,
+        "ceisMembership": null
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El tipo de archivo no está permitido. Usa una imagen PNG, JPG o WebP.",
+        "code": "MIME_NOT_ALLOWED",
+        "fields": {
+          "file": "Usa una imagen PNG, JPG o WebP."
+        }
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "post /api/auth/me/password": {
+    "204": {
+      "contentType": null
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "La contraseña actual no es correcta.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "currentPassword": "***"
+        }
+      }
+    }
+  },
+  "post /api/auth/refresh": {
+    "204": {
+      "contentType": null
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Tu sesión expiró. Inicia sesión nuevamente.",
+        "code": "UNAUTHENTICATED"
+      }
+    }
+  },
+  "post /api/auth/register": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "user": {
+          "id": "100",
+          "username": "ana.8d0d10fe",
+          "firstName": "Ana",
+          "lastName": "Rodríguez",
+          "name": "Ana Rodríguez",
+          "email": "ana.8d0d10fe@unicartagena.edu.co",
+          "studentCode": "0222010145",
+          "semester": 2,
+          "status": "active",
+          "roles": [
+            {
+              "id": "3",
+              "slug": "estudiante",
+              "name": "Estudiante",
+              "description": "Rol por defecto de las cuentas registradas",
+              "permissions": [
+                "documents.read",
+                "seedbeds.read"
+              ],
+              "isSystem": true,
+              "isActive": true,
+              "createdAt": "2026-12-18T17:57:09.030Z",
+              "updatedAt": "2026-12-18T17:57:09.030Z"
+            }
+          ],
+          "isSuperadmin": false,
+          "tutoredSeedbedId": null,
+          "createdAt": "2026-12-18T17:58:44.748Z",
+          "updatedAt": "2026-12-18T17:58:44.748Z",
+          "permissions": [
+            "documents.read",
+            "seedbeds.read"
+          ],
+          "mustChangePassword": false,
+          "ceisMembership": null
+        }
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "No se pudo procesar la solicitud.",
+        "code": "REJECTED"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe una cuenta con ese correo.",
+        "code": "EMAIL_TAKEN",
+        "fields": {
+          "email": "Ya existe una cuenta con ese correo institucional."
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "password": "***"
+        }
+      }
+    }
+  },
+  "post /api/auth/reset-password": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "message": "Tu contraseña fue restablecida correctamente."
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El enlace de restablecimiento no es válido o expiró.",
+        "code": "INVALID_TOKEN"
+      }
+    }
+  },
+  "post /api/catalogs/{type}": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "31",
+        "type": "research_lines",
+        "key": "robotica-80a85baa",
+        "name": "Robótica 80a85baa",
+        "color": null,
+        "order": 9,
+        "uses": 0
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe \"Robótica 80a85baa\".",
+        "code": "CATALOG_EXISTS",
+        "fields": {
+          "name": "Ya existe una entrada con ese nombre."
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "type": "Catálogo inválido"
+        }
+      }
+    }
+  },
+  "post /api/ceis/board-members": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "periodId": "1",
+        "name": "Integrante 849b90a9",
+        "role": "Vocal",
+        "semester": 5,
+        "email": "vocal.ab792586@unicartagena.edu.co",
+        "bio": "Biografía breve del integrante.",
+        "avatar": "/api/files/2c7ab287-063c-4587-83c3-c2a341446f4d",
+        "isExecutive": false,
+        "isActive": true,
+        "order": 0,
+        "studentCode": "0222018888",
+        "hasAccount": true,
+        "accountCreated": true
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "name": "El nombre es obligatorio",
+          "role": "El cargo es obligatorio",
+          "email": "Ingresa un correo válido",
+          "studentCode": "Invalid input: expected string, received undefined"
+        }
+      }
+    }
+  },
+  "post /api/ceis/board-periods": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Periodo 8c33c2da",
+        "startDate": "2025-01-01",
+        "endDate": null,
+        "description": "",
+        "groupPhotos": [],
+        "isCurrent": false
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe un periodo con ese nombre.",
+        "code": "PERIOD_EXISTS",
+        "fields": {
+          "name": "Ya existe un periodo con ese nombre"
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "endDate": "La fecha de fin debe ser posterior al inicio"
+        }
+      }
+    }
+  },
+  "post /api/ceis/semester-representatives": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "periodId": "2",
+        "semester": 3,
+        "shift": "night",
+        "name": "Luis Díaz",
+        "email": "test_f11d4833@unicartagena.edu.co",
+        "isActive": true,
+        "studentCode": "0222016666",
+        "hasAccount": true,
+        "accountCreated": false
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "El 2° semestre ya tiene 4 representantes en este periodo.",
+        "code": "SEMESTER_FULL",
+        "fields": {
+          "semester": "El 2° semestre ya tiene 4 representantes en este periodo."
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "semester": "Entre 1 y 10"
+        }
+      }
+    }
+  },
+  "post /api/contact": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "message": "¡Mensaje enviado al Consejo Estudiantil! Te responderemos a la brevedad."
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "No se pudo procesar la solicitud.",
+        "code": "REJECTED"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "name": "El nombre es obligatorio",
+          "email": "Ingresa un correo válido",
+          "subject": "El asunto es obligatorio",
+          "message": "El mensaje es obligatorio"
+        }
+      }
+    }
+  },
+  "post /api/curricula": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Pensum 8deee939",
+        "code": "G-0a11593d",
+        "year": 2024,
+        "shift": "day",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 0,
+        "totalCredits": 0,
+        "subjects": [],
+        "createdAt": "2026-12-18T17:58:18.705Z",
+        "updatedAt": "2026-12-18T17:58:18.705Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe un pensum con ese código.",
+        "code": "CURRICULUM_EXISTS",
+        "fields": {
+          "code": "Este código ya está en uso."
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "shift": "Selecciona la jornada"
+        }
+      }
+    }
+  },
+  "post /api/curricula/{id}/import": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "curriculum": {
+          "id": "6",
+          "name": "Pensum f6216fed",
+          "code": "P-d61ebd08",
+          "year": 2024,
+          "shift": "day",
+          "description": "",
+          "isCurrent": true,
+          "subjectsCount": 3,
+          "totalCredits": 11,
+          "subjects": [
+            {
+              "id": "4",
+              "code": "ALG",
+              "name": "Algoritmos",
+              "semester": 1,
+              "credits": 4,
+              "area": "software",
+              "areaLabel": "Ing. de Software y Programación",
+              "prerequisites": [],
+              "unlocks": [
+                "EST",
+                "ELE1"
+              ],
+              "description": "Bases",
+              "syllabusSummary": [
+                "Variables",
+                "Ciclos"
+              ],
+              "isElective": false
+            },
+            {
+              "id": "5",
+              "code": "EST",
+              "name": "Estructuras de datos",
+              "semester": 2,
+              "credits": 4,
+              "area": "software",
+              "areaLabel": "Ing. de Software y Programación",
+              "prerequisites": [
+                "ALG"
+              ],
+              "unlocks": [
+                "ELE1"
+              ],
+              "description": "",
+              "syllabusSummary": [],
+              "isElective": false
+            }
+          ],
+          "createdAt": "2026-12-18T17:58:41.509Z",
+          "updatedAt": "2026-12-18T17:58:41.509Z"
+        }
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El archivo debe ser un Excel .xlsx.",
+        "code": "MIME_NOT_ALLOWED",
+        "fields": {
+          "file": "Usa la plantilla en formato .xlsx."
+        }
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "El archivo tiene 4 error(es). Corrígelos y vuelve a importarlo; no se guardó nada.",
+        "code": "IMPORT_INVALID",
+        "details": {
+          "errors": [
+            {
+              "row": 3,
+              "column": "Código",
+              "message": "Código repetido (también en la fila 2)."
+            },
+            {
+              "row": 4,
+              "column": "Área",
+              "message": "El área \"Astronomía\" no existe; créala en Catálogos."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "post /api/curricula/{id}/subjects": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Pensum 8deee939",
+        "code": "G-0a11593d",
+        "year": 2024,
+        "shift": "day",
+        "description": "",
+        "isCurrent": true,
+        "subjectsCount": 1,
+        "totalCredits": 4,
+        "subjects": [
+          {
+            "id": "1",
+            "code": "MAT9ceb",
+            "name": "Cálculo diferencial",
+            "semester": 1,
+            "credits": 4,
+            "area": "math",
+            "areaLabel": "Matemáticas y Ciencias Básicas",
+            "prerequisites": [],
+            "unlocks": [],
+            "description": "",
+            "syllabusSummary": [],
+            "isElective": false
+          }
+        ],
+        "createdAt": "2026-12-18T17:58:18.705Z",
+        "updatedAt": "2026-12-18T17:58:18.705Z"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "El prerrequisito MAT2 debe ser de un semestre anterior (está en el 2).",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "prerequisites": "El prerrequisito MAT2 debe ser de un semestre anterior (está en el 2)."
+        }
+      }
+    }
+  },
+  "post /api/documents/folders": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Actas bcee4cc9",
+        "kind": "folder",
+        "parentId": null,
+        "owner": {
+          "id": "95",
+          "name": "Test fdce5a94"
+        },
+        "createdAt": "2026-12-18T17:58:35.564Z",
+        "updatedAt": "2026-12-18T17:58:35.564Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe una carpeta con ese nombre aquí.",
+        "code": "FOLDER_EXISTS",
+        "fields": {
+          "name": "Ya existe una carpeta con ese nombre."
+        }
+      }
+    }
+  },
+  "post /api/documents/upload": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "3",
+        "name": "acta.pdf",
+        "kind": "file",
+        "mimeType": "application/pdf",
+        "size": 44,
+        "isPublic": false,
+        "parentId": "1",
+        "previewUrl": "/api/documents/3/preview?exp=1797617315&sig=***",
+        "owner": {
+          "id": "95",
+          "name": "Test fdce5a94"
+        },
+        "createdAt": "2026-12-18T17:58:35.849Z",
+        "updatedAt": "2026-12-18T17:58:35.849Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El tipo de archivo no está permitido.",
+        "code": "MIME_NOT_ALLOWED",
+        "fields": {
+          "file": "Tipo de archivo no permitido."
+        }
+      }
+    },
+    "413": {
+      "contentType": null,
+      "body": {
+        "message": "El archivo supera el tamaño máximo permitido.",
+        "code": "FILE_TOO_LARGE"
+      }
+    }
+  },
+  "post /api/events": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Evento con portada 20e60bd7",
+        "slug": "evento-con-portada-20e60bd7",
+        "type": "Taller",
+        "status": "open",
+        "startDate": "2027-03-10",
+        "time": "",
+        "location": "",
+        "isVirtual": false,
+        "description": "Descripción del evento con portada.",
+        "fullDescription": "",
+        "imageUrl": "/api/files/77eb4b3d-7939-440a-93a7-c6ca4cb53b81",
+        "registeredCount": 0,
+        "requirements": [],
+        "tags": [],
+        "createdAt": "2026-12-18T17:57:15.815Z",
+        "updatedAt": "2026-12-18T17:57:15.815Z"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "endDate": "La fecha de fin no puede ser anterior al inicio."
+        }
+      }
+    }
+  },
+  "post /api/events/{id}/registrations": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "eventId": "2",
+        "name": "Ana Rodríguez",
+        "email": "arodriguez@unicartagena.edu.co",
+        "studentCode": "0222379965",
+        "semester": 3,
+        "createdAt": "2026-12-18T17:57:24.273Z"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya estás inscrito en este evento.",
+        "code": "REGISTRATION_DUPLICATED",
+        "fields": {
+          "studentCode": "Ya hay una inscripción con este código."
+        }
+      }
+    }
+  },
+  "post /api/files/attachments": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "7f10f943-77fc-4f85-a9b1-fcd8c494d2aa",
+        "name": "bases.pdf",
+        "mimeType": "application/pdf",
+        "size": 44,
+        "kind": "attachment",
+        "url": "/api/files/7f10f943-77fc-4f85-a9b1-fcd8c494d2aa",
+        "createdAt": "2026-12-18T17:57:15.368Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El tipo de archivo no está permitido. Usa un PDF, Word, Excel o PowerPoint.",
+        "code": "MIME_NOT_ALLOWED",
+        "fields": {
+          "file": "Usa un PDF, Word, Excel o PowerPoint."
+        }
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El registro no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "post /api/files/images": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "9da8f2a7-fb44-46a6-a9a3-c73a971c6bf7",
+        "name": "foto.png",
+        "mimeType": "image/png",
+        "size": 68,
+        "kind": "image",
+        "url": "/api/files/9da8f2a7-fb44-46a6-a9a3-c73a971c6bf7",
+        "createdAt": "2026-12-18T17:57:14.701Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El tipo de archivo no está permitido. Usa una imagen PNG, JPG o WebP.",
+        "code": "MIME_NOT_ALLOWED",
+        "fields": {
+          "file": "Usa una imagen PNG, JPG o WebP."
+        }
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "post /api/forms": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Encuesta de bienestar",
+        "description": "Cuéntanos",
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "title": "¿Qué semestre cursas?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "required": true,
+            "description": ""
+          },
+          {
+            "id": "q2",
+            "type": "paragraph",
+            "title": "¿Qué semestre cursas?",
+            "options": [],
+            "required": true,
+            "description": ""
+          }
+        ],
+        "status": "borrador",
+        "showOnSite": false,
+        "googleFormId": null,
+        "responderUrl": null,
+        "editUrl": null,
+        "responses": 0,
+        "hasUnpublishedChanges": false,
+        "publishedAt": null,
+        "createdAt": {},
+        "updatedAt": {}
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "questions.0.options": "Agrega al menos dos opciones"
+        }
+      }
+    }
+  },
+  "post /api/forms/{id}/close": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Encuesta de bienestar 2027",
+        "description": "Cuéntanos",
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "title": "¿Qué semestre cursas?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "required": true,
+            "description": ""
+          },
+          {
+            "id": "q2",
+            "type": "paragraph",
+            "title": "¿Qué semestre cursas?",
+            "options": [],
+            "required": true,
+            "description": ""
+          }
+        ],
+        "status": "cerrado",
+        "showOnSite": true,
+        "googleFormId": "gform1",
+        "responderUrl": "https://docs.google.com/forms/d/e/x/viewform",
+        "editUrl": "https://docs.google.com/forms/d/gform1/edit",
+        "responses": 0,
+        "hasUnpublishedChanges": true,
+        "publishedAt": {},
+        "createdAt": {},
+        "updatedAt": {}
+      }
+    }
+  },
+  "post /api/forms/{id}/publish": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Encuesta de bienestar",
+        "description": "Cuéntanos",
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "title": "¿Qué semestre cursas?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "required": true,
+            "description": ""
+          },
+          {
+            "id": "q2",
+            "type": "paragraph",
+            "title": "¿Qué semestre cursas?",
+            "options": [],
+            "required": true,
+            "description": ""
+          }
+        ],
+        "status": "publicado",
+        "showOnSite": false,
+        "googleFormId": "gform1",
+        "responderUrl": "https://docs.google.com/forms/d/e/x/viewform",
+        "editUrl": "https://docs.google.com/forms/d/gform1/edit",
+        "responses": 0,
+        "hasUnpublishedChanges": false,
+        "publishedAt": {},
+        "createdAt": {},
+        "updatedAt": {}
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "questions": "Agrega al menos una pregunta antes de publicar."
+        }
+      }
+    }
+  },
+  "post /api/forms/{id}/responses/sync": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Encuesta de bienestar 2027",
+        "description": "Cuéntanos",
+        "questions": [
+          {
+            "id": "q1",
+            "type": "choice",
+            "title": "¿Qué semestre cursas?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "required": true,
+            "description": ""
+          },
+          {
+            "id": "q2",
+            "type": "paragraph",
+            "title": "¿Qué semestre cursas?",
+            "options": [],
+            "required": true,
+            "description": ""
+          }
+        ],
+        "status": "cerrado",
+        "showOnSite": true,
+        "googleFormId": "gform1",
+        "responderUrl": "https://docs.google.com/forms/d/e/x/viewform",
+        "editUrl": "https://docs.google.com/forms/d/gform1/edit",
+        "responses": 7,
+        "hasUnpublishedChanges": true,
+        "publishedAt": {},
+        "createdAt": {},
+        "updatedAt": {}
+      }
+    }
+  },
+  "post /api/integrations/google/connect": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "url": "https://accounts.google.com/o/oauth2/v2/auth?state=***"
+      }
+    }
+  },
+  "post /api/integrations/google/documents": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "doc1",
+        "name": "Acta de prueba",
+        "url": "https://docs.google.com/document/d/doc1"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Conecta una cuenta de Google en Configuración.",
+        "code": "GOOGLE_NOT_CONNECTED"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "folderId": "Elige una de las carpetas sincronizadas."
+        }
+      }
+    }
+  },
+  "post /api/integrations/google/sync": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "configured": true,
+        "credentialsSource": "panel",
+        "clientId": "1234-abc.apps.googleusercontent.com",
+        "hasClientSecret": true,
+        "redirectUri": "http://localhost:5173/api/integrations/google/callback",
+        "encryptionReady": true,
+        "connected": true,
+        "accountEmail": "ceis@unicartagena.edu.co",
+        "connectedAt": {},
+        "rootFolderId": "carpeta-raiz-000001",
+        "documentsFolderId": null,
+        "formsFolderId": null,
+        "folders": [
+          {
+            "id": "carpeta-raiz-000001",
+            "name": "CEIS",
+            "path": "CEIS",
+            "url": "https://drive.google.com/x"
+          },
+          {
+            "id": "carpeta-actas-00002",
+            "name": "Actas",
+            "path": "CEIS / Actas",
+            "url": "https://drive.google.com/y"
+          }
+        ],
+        "syncedAt": {},
+        "syncError": null
+      }
+    }
+  },
+  "post /api/news": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "title": "Noticia con archivos 5f54e290",
+        "slug": "noticia-con-archivos-5f54e290",
+        "category": "CEIS",
+        "publishedAt": "2026-12-18T17:57:14.796Z",
+        "author": {
+          "name": "Equipo CEIS",
+          "role": "Comunicaciones"
+        },
+        "readTime": "1 min",
+        "excerpt": "Resumen suficientemente largo para la validación.",
+        "content": "Contenido suficientemente largo para pasar la validación del servidor.",
+        "imageUrl": "/api/files/9da8f2a7-fb44-46a6-a9a3-c73a971c6bf7",
+        "isFeatured": false,
+        "tags": [],
+        "links": [],
+        "createdAt": "2026-12-18T17:57:14.796Z",
+        "updatedAt": "2026-12-18T17:57:14.796Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "imageUrl": "Invalid input"
+        }
+      }
+    }
+  },
+  "post /api/roles": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "29",
+        "slug": "editor-9052484c",
+        "name": "Editor 9052484c",
+        "description": "Publica",
+        "permissions": [
+          "news.read",
+          "news.create"
+        ],
+        "isSystem": false,
+        "isActive": true,
+        "usersCount": 0,
+        "createdAt": "2026-12-18T17:58:28.286Z",
+        "updatedAt": "2026-12-18T17:58:28.286Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No puedes conceder permisos que tu cuenta no tiene.",
+        "code": "PERMISSION_ESCALATION"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe un rol con ese nombre.",
+        "code": "ROLE_EXISTS",
+        "fields": {
+          "name": "Ya existe un rol con ese nombre."
+        }
+      }
+    }
+  },
+  "post /api/seedbeds": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "name": "Semillero de Calidad 5b545db1",
+        "acronym": "SIDda9fe59e",
+        "slug": "sidda9fe59e",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "6",
+            "name": "Test caae0cc7",
+            "email": "test_caae0cc7@unicartagena.edu.co",
+            "department": "Sistemas"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": 2,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:17.805Z",
+        "updatedAt": "2026-12-18T17:57:17.805Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "El usuario 999999 no existe.",
+        "code": "TUTOR_NOT_FOUND",
+        "fields": {
+          "tutorUserIds": "Alguno de los tutores no existe."
+        }
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya existe un semillero con esa sigla.",
+        "code": "SEEDBED_EXISTS",
+        "fields": {
+          "acronym": "Ya existe un semillero con esa sigla."
+        }
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "researchLine": "Elige una línea de investigación de la lista."
+        }
+      }
+    }
+  },
+  "post /api/seedbeds/{id}/applications": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "seedbedId": "6",
+        "seedbedName": "Semillero de Calidad e4755ca6",
+        "applicantName": "Ana Rodríguez",
+        "applicantEmail": "arodriguez@unicartagena.edu.co",
+        "studentCode": "0222308034",
+        "semester": 2,
+        "motivation": "Quiero aprender sobre pruebas automatizadas y calidad de software en proyectos reales.",
+        "status": "pendiente",
+        "createdAt": "2026-12-18T17:57:18.409Z"
+      }
+    },
+    "400": {
+      "contentType": null,
+      "body": {
+        "message": "No se pudo procesar la solicitud.",
+        "code": "REJECTED"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ya tienes una postulación pendiente en este semillero.",
+        "code": "APPLICATION_DUPLICATED"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "motivation": "Cuéntanos tu motivación (mínimo 40 caracteres)"
+        }
+      }
+    }
+  },
+  "post /api/seedbeds/{id}/members": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Semillero de Calidad 4770002e",
+        "acronym": "SIDb2b903c6",
+        "slug": "sidb2b903c6",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "9",
+            "name": "Test 1432405c",
+            "email": "test_1432405c@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [
+          {
+            "id": "1",
+            "name": "Luis Pérez",
+            "studentCode": "0222019999",
+            "semester": 4,
+            "email": "lperez@unicartagena.edu.co",
+            "role": "Auxiliar",
+            "joinedAt": "2026-12-18T17:57:19.006Z"
+          }
+        ],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": null,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.884Z",
+        "updatedAt": "2026-12-18T17:57:18.884Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "Solo puedes administrar el semillero del que eres tutor.",
+        "code": "NOT_SEEDBED_TUTOR"
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Ese estudiante ya es integrante del semillero.",
+        "code": "ALREADY_MEMBER",
+        "fields": {
+          "studentCode": "Ya es integrante."
+        }
+      }
+    }
+  },
+  "post /api/seedbeds/{id}/projects": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "9",
+        "name": "Semillero de Calidad 4770002e",
+        "acronym": "SIDb2b903c6",
+        "slug": "sidb2b903c6",
+        "researchLine": "Ingeniería de Software",
+        "description": "Semillero dedicado a la calidad del software",
+        "fullDescription": "Texto extendido",
+        "tutors": [
+          {
+            "userId": "9",
+            "name": "Test 1432405c",
+            "email": "test_1432405c@unicartagena.edu.co"
+          }
+        ],
+        "leader": {
+          "name": "Manuel Amell",
+          "studentCode": "0222010045",
+          "email": "mamellg@unicartagena.edu.co"
+        },
+        "members": [],
+        "status": "activo",
+        "foundedAt": "2023-03-15T00:00:00.000Z",
+        "capacity": null,
+        "meetingSchedule": "Miércoles 4 p.m.",
+        "meetingPlace": "Sala 2",
+        "contactEmail": "sidca@unicartagena.edu.co",
+        "socialLinks": {
+          "github": "https://github.com/sidca"
+        },
+        "projects": [
+          {
+            "id": "1",
+            "title": "Pruebas E2E",
+            "description": "",
+            "year": 2026,
+            "status": "en_curso"
+          }
+        ],
+        "tags": [
+          "software",
+          "calidad"
+        ],
+        "createdAt": "2026-12-18T17:57:18.884Z",
+        "updatedAt": "2026-12-18T17:57:18.884Z"
+      }
+    }
+  },
+  "post /api/study-guides/subjects/{subjectId}/resources": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "subjectId": "1",
+        "type": "lectura",
+        "title": "Apuntes de límites",
+        "url": "https://example.com/limites",
+        "description": "",
+        "order": 0
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    }
+  },
+  "post /api/study-guides/{id}/semester-tips": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "1",
+        "curriculumId": "1",
+        "semester": 1,
+        "type": "tip",
+        "title": "Organiza tu semana 3d49fac7",
+        "description": "",
+        "order": 0
+      }
+    }
+  },
+  "post /api/users": {
+    "201": {
+      "contentType": null,
+      "body": {
+        "id": "79",
+        "username": "nuevo.4cd60bd2",
+        "firstName": "Juan",
+        "lastName": "Pérez",
+        "name": "Juan Pérez",
+        "email": "nuevo.4cd60bd2@unicartagena.edu.co",
+        "studentCode": "0222010001",
+        "semester": 3,
+        "status": "active",
+        "roles": [
+          {
+            "id": "3",
+            "slug": "estudiante",
+            "name": "Estudiante",
+            "description": "Rol por defecto de las cuentas registradas",
+            "permissions": [
+              "documents.read",
+              "seedbeds.read"
+            ],
+            "isSystem": true,
+            "isActive": true,
+            "createdAt": "2026-12-18T17:57:09.030Z",
+            "updatedAt": "2026-12-18T17:57:09.030Z"
+          }
+        ],
+        "isSuperadmin": false,
+        "tutoredSeedbedId": null,
+        "createdAt": "2026-12-18T17:58:26.536Z",
+        "updatedAt": "2026-12-18T17:58:26.536Z"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permiso para asignar roles.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "firstName": "El nombre es obligatorio",
+          "lastName": "El apellido es obligatorio"
+        }
+      }
+    }
+  },
+  "put /api/integrations/google": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "configured": true,
+        "credentialsSource": "panel",
+        "clientId": "1234-abc.apps.googleusercontent.com",
+        "hasClientSecret": true,
+        "redirectUri": "http://localhost:5173/api/integrations/google/callback",
+        "encryptionReady": true,
+        "connected": false,
+        "accountEmail": null,
+        "connectedAt": null,
+        "rootFolderId": null,
+        "documentsFolderId": null,
+        "formsFolderId": null,
+        "folders": [],
+        "syncedAt": null,
+        "syncError": null
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "clientId": "Debe terminar en .apps.googleusercontent.com"
+        }
+      }
+    }
+  },
+  "put /api/reactions/{type}/{id}/like": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "6",
+        "likes": 1,
+        "liked": true,
+        "rating": {
+          "average": null,
+          "count": 0,
+          "mine": null
+        }
+      }
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "404": {
+      "contentType": null,
+      "body": {
+        "message": "El contenido no existe.",
+        "code": "NOT_FOUND"
+      }
+    }
+  },
+  "put /api/reactions/{type}/{id}/rating": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "id": "7",
+        "likes": 0,
+        "liked": false,
+        "rating": {
+          "average": 5,
+          "count": 1,
+          "mine": 5
+        }
+      }
+    },
+    "409": {
+      "contentType": null,
+      "body": {
+        "message": "Este contenido todavía no se puede calificar.",
+        "code": "RATING_NOT_AVAILABLE"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "value": "Elige de 0 a 5 estrellas"
+        }
+      }
+    }
+  },
+  "put /api/site/footer": {
+    "200": {
+      "contentType": null,
+      "body": {
+        "description": "Nuevo texto del pie.",
+        "addressLines": [
+          "Bloque A"
+        ],
+        "contactEmail": "ceis@unicartagena.edu.co",
+        "whatsappUrl": "https://whatsapp.com/channel/0029VaCEIS",
+        "columns": [
+          {
+            "title": "Enlaces",
+            "links": [
+              {
+                "label": "Noticias",
+                "url": "/noticias"
+              },
+              {
+                "label": "SIA",
+                "url": "https://sia.unicartagena.edu.co"
+              }
+            ]
+          }
+        ],
+        "copyright": "© {year} CEIS"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "columns.0.links.0.url": "Usa una ruta interna (/noticias), una URL https:// o mailto:"
+        }
+      }
+    }
+  },
+  "put /api/site/memories": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "image": "/api/files/d42fac44-bc2d-4ab5-831d-b73bef7adf93",
+          "caption": "Hackathon 2025"
+        },
+        {
+          "image": "/api/files/b5bf316c-db48-490c-85f1-21b65e70ae39",
+          "caption": ""
+        }
+      ]
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "photos.0.image": "Imagen inválida"
+        }
+      }
+    }
+  },
+  "put /api/site/modules/{module}": {
+    "200": {
+      "contentType": null,
+      "body": [
+        {
+          "visible": true,
+          "eyebrow": "Portal Oficial Estudiantil · Noticias Destacadas",
+          "title": "Lo último",
+          "highlight": "",
+          "subtitle": "",
+          "items": [],
+          "key": "news"
+        },
+        {
+          "visible": false,
+          "eyebrow": "",
+          "title": "Próximos Eventos",
+          "highlight": "",
+          "subtitle": "",
+          "items": [],
+          "key": "events"
+        }
+      ]
+    },
+    "401": {
+      "contentType": null,
+      "body": {
+        "message": "Debes iniciar sesión para continuar.",
+        "code": "UNAUTHENTICATED"
+      }
+    },
+    "403": {
+      "contentType": null,
+      "body": {
+        "message": "No tienes permisos para realizar esta acción.",
+        "code": "FORBIDDEN"
+      }
+    },
+    "422": {
+      "contentType": null,
+      "body": {
+        "message": "Revisa los campos del formulario.",
+        "code": "VALIDATION_ERROR",
+        "fields": {
+          "module": "El módulo no existe"
+        }
+      }
+    }
+  }
+}

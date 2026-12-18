@@ -2,6 +2,7 @@ const service = require('../../Services/Form');
 
 const findAll = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Listar formularios con su número de respuestas (paginado)'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.list(req.valid.query, req.user));
 };
@@ -12,16 +13,19 @@ const findPublic = async (req, res) => {
 };
 const findOne = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Detalle de un formulario con sus preguntas'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.get(req.valid.params.id, req.user));
 };
 const create = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Crear un formulario en borrador'
   // #swagger.security = [{ bearerAuth: [] }]
   res.status(201).json(await service.create(req.valid.body, req.user));
 };
 const update = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Editar un formulario'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.update(req.valid.params.id, req.valid.body, req.user));
 };
@@ -40,11 +44,13 @@ const publish = async (req, res) => {
 };
 const close = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Cerrar un formulario publicado en Google Forms'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.close(req.valid.params.id, req.user));
 };
 const reopen = async (req, res) => {
   // #swagger.tags = ['Formularios']
+  // #swagger.summary = 'Reabrir un formulario cerrado'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.reopen(req.valid.params.id, req.user));
 };

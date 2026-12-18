@@ -14,18 +14,21 @@ const findOne = async (req, res) => {
 
 const create = async (req, res) => {
   // #swagger.tags = ['Eventos']
+  // #swagger.summary = 'Crear un evento'
   // #swagger.security = [{ bearerAuth: [] }]
   res.status(201).json(await service.create(req.valid.body, req.user));
 };
 
 const update = async (req, res) => {
   // #swagger.tags = ['Eventos']
+  // #swagger.summary = 'Editar un evento'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.update(req.valid.params.id, req.valid.body, req.user));
 };
 
 const remove = async (req, res) => {
   // #swagger.tags = ['Eventos']
+  // #swagger.summary = 'Eliminar un evento'
   // #swagger.security = [{ bearerAuth: [] }]
   await service.remove(req.valid.params.id, req.user);
   res.status(204).end();

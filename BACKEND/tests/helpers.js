@@ -9,7 +9,9 @@ const { User, Role, Permission, UserRole, RolePermission } = require('../src/Mod
 const { ACCESS_COOKIE } = require('../src/Shared/sessionCookies');
 
 const PASSWORD = 'Clave1234';
-const api = () => request(app);
+// Con OPENAPI_EXAMPLES_FILE las respuestas se anotan como ejemplos de Swagger (npm run swagger:examples)
+const target = process.env.OPENAPI_EXAMPLES_FILE ? require('./openapiRecorder')(app, process.env.OPENAPI_EXAMPLES_FILE) : app;
+const api = () => request(target);
 const unique = () => crypto.randomBytes(4).toString('hex');
 
 /** Valor de una cookie puesta por la respuesta. */
