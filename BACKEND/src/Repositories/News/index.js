@@ -2,10 +2,11 @@ const { literal, Op } = require('sequelize');
 const { News } = require('../../Models');
 const { searchCondition } = require('../../Shared/pagination');
 
-const list = ({ companyId, search, category, featured, order, limit, offset }) => {
+const list = ({ companyId, search, category, featured, from, to, order, limit, offset }) => {
   const where = { companyId };
   if (category) where.category = category;
   if (featured !== undefined) where.isFeatured = featured;
+  if (from || to) where.publishedAt = { ...(from ? { [Op.gte]: from } : {}), ...(to ? { [Op.lt]: to } : {}) };
   const and = [];
   const s = searchCondition(search, ['News.titulo', 'News.resumen']);
   if (s) {

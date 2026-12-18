@@ -8,11 +8,14 @@ const REGISTERED_COUNT = [
 ];
 const WITH_COUNT = { include: [REGISTERED_COUNT] };
 
-const list = ({ companyId, search, type, status, statuses, order, limit, offset }) => {
+const list = ({ companyId, search, type, status, statuses, from, to, order, limit, offset }) => {
   const where = { companyId };
   if (type) where.type = type;
   if (status) where.status = status;
   if (statuses) where.status = { [Op.in]: statuses };
+  // Un evento de varios días cuenta si toca cualquier día del rango
+  if (to) where.date = { [Op.lte]: to };
+  if (from) where[Op.and] = [literal(`COALESCE("Event"."fecha_fin", "Event"."fecha_inicio") >= ${Event.sequelize.escape(from)}`)];
   const s = searchCondition(search, ['Event.titulo', 'Event.descripcion', 'Event.lugar']);
   if (s) Object.assign(where, s);
   return Event.findAndCountAll({ where, order, limit, offset, attributes: WITH_COUNT });
