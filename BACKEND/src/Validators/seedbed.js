@@ -1,24 +1,20 @@
-const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, honeypotField } = require('./common');
+const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, patchBody, honeypotField } = require('./common');
 
 const STATUS = ['activo', 'inactivo', 'en_formacion'];
 const PROJECT_STATUS = ['en_curso', 'finalizado', 'propuesto'];
-const RESEARCH_LINES = [
-  'Ingeniería de Software',
-  'Inteligencia Artificial',
-  'Ciencia de Datos',
-  'Redes y Telecomunicaciones',
-  'Ciberseguridad',
-  'Sistemas Embebidos',
-  'Realidad Extendida',
-  'Informática Educativa',
-];
+// Las líneas de investigación salen del catálogo: el service comprueba que existan
 
 const text = (min, max, label) => z.string().trim().min(min, `${label} es obligatorio`).max(max, `${label} es demasiado largo`);
+
+const socialLinks = z
+  .object({ instagram: optionalUrl, github: optionalUrl, website: optionalUrl })
+  .partial()
+  .transform((links) => Object.fromEntries(Object.entries(links).filter(([, v]) => v)));
 
 const seedbedFields = {
   name: text(3, 200, 'El nombre'),
   acronym: text(2, 30, 'La sigla'),
-  researchLine: z.enum(RESEARCH_LINES, { errorMap: () => ({ message: 'Selecciona una línea de investigación' }) }),
+  researchLine: z.string().trim().min(1, 'Selecciona una línea de investigación').max(80, 'Máximo 80 caracteres'),
   description: text(10, 220, 'La descripción'),
   fullDescription: z.string().trim().max(5000).default(''),
   tutorUserIds: z.array(entityId).max(10).default([]),
@@ -30,11 +26,7 @@ const seedbedFields = {
   meetingSchedule: z.string().trim().max(200).default(''),
   meetingPlace: z.string().trim().max(200).default(''),
   contactEmail: email,
-  socialLinks: z
-    .object({ instagram: optionalUrl, github: optionalUrl, website: optionalUrl })
-    .partial()
-    .default({})
-    .transform((links) => Object.fromEntries(Object.entries(links).filter(([, v]) => v))),
+  socialLinks: socialLinks.default({}),
   tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
   logoUrl: optionalImage,
 };
@@ -49,17 +41,17 @@ const memberBody = z.object({
   role: z.string().trim().min(2).max(60).default('Investigador'),
 });
 
-const projectBody = z.object({
+const projectFields = {
   title: text(3, 200, 'El título'),
   description: z.string().trim().max(2000).default(''),
   year: z.coerce.number().int().min(2000).max(2100),
   status: z.enum(PROJECT_STATUS),
-});
+};
 
 module.exports = {
   list: {
     query: listQuery.extend({
-      researchLine: z.union([z.enum(RESEARCH_LINES), z.literal('all')]).optional(),
+      researchLine: z.string().trim().max(80).optional(),
       status: z.union([z.enum(STATUS), z.literal('all')]).optional(),
     }),
   },
@@ -67,23 +59,13 @@ module.exports = {
   create: { body: z.object(seedbedFields) },
   update: {
     params: idParam,
-    body: z
-      .object({
-        ...seedbedFields,
-        fullDescription: z.string().trim().max(5000),
-        tutorUserIds: z.array(entityId).max(10),
-        capacity: z.coerce.number().int().positive().max(500).nullable(),
-        meetingSchedule: z.string().trim().max(200),
-        meetingPlace: z.string().trim().max(200),
-        tags: z.array(z.string().trim().min(1).max(40)).max(20),
-      })
-      .partial(),
+    body: patchBody(seedbedFields),
   },
   byId: { params: idParam },
   addMember: { params: seedbedParam, body: memberBody },
   removeMember: { params: z.object({ id: entityId, memberId: entityId }) },
-  createProject: { params: seedbedParam, body: projectBody },
-  updateProject: { params: z.object({ id: entityId, projectId: entityId }), body: projectBody.partial() },
+  createProject: { params: seedbedParam, body: z.object(projectFields) },
+  updateProject: { params: z.object({ id: entityId, projectId: entityId }), body: patchBody(projectFields) },
   deleteProject: { params: z.object({ id: entityId, projectId: entityId }) },
   listApplications: {
     query: listQuery.extend({
@@ -100,7 +82,7 @@ module.exports = {
       semester,
       motivation: z.string().trim().min(40, 'Cuéntanos tu motivación (mínimo 40 caracteres)').max(600, 'Máximo 600 caracteres'),
       ...honeypotField,
-    }).transform(({ website, ...rest }) => rest), // eslint-disable-line no-unused-vars
+    }).transform(({ website, ...rest }) => rest),  
   },
   review: {
     params: idParam,
