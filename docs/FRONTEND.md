@@ -33,7 +33,7 @@ types/ → helpers/ → services/ → hooks/ → components/pages/
 - **Datos del servidor compartidos** (pie, contenido de las páginas, catálogos): `hooks/createSharedResource.ts`, un pedido por pestaña.
 - **Hooks sin JSX:** devuelven datos (`icon: 'arrow'`, `decor: 'logo'`) y el componente decide qué pintar.
 - **Colores:** tokens en `index.css` (`ceis-*`, `circuit`, `night`, `footer-*`, `whatsapp`). Los botones principales son de un solo color.
-- **`components/dusk/`** — Carousel (DuskUI, adaptado) y HyperText (propia, con la API de DuskUI). Los de React Bits siguen en `components/reactbits/` en `.jsx`; se pasan a `.tsx` cuando se cambian.
+- **`components/dusk/`** — Carousel y su variante coverflow (`CoverflowCarousel`, `CoverflowGallery`; DuskUI, adaptados) y HyperText (propia, con la API de DuskUI). Los de React Bits siguen en `components/reactbits/` en `.jsx`; se pasan a `.tsx` cuando se cambian.
 - **`layouts/`** — `DefaultLayout` (zona pública: `PublicHeader`/`PublicFooter`), `VerticalLayout` (panel: `LeftSideBar`/`Topbar`), `AuthLayout`, `PageHeader`; hooks de layout en `layouts/hooks/`.
 - **Botón «Panel»:** `canUsePanel` (`helpers/permissions.ts`) lo muestra a toda cuenta con algún permiso distinto de los
   de un estudiante (`seedbeds.read`, `documents.read`). Así un tutor, un editor o un rol nuevo llegan al panel sin
@@ -48,6 +48,10 @@ Los tokens viven en cookies `HttpOnly`; el frontend solo guarda el usuario para 
 
 - Toda tabla usa `DataTable` con `<Pagination />` en `footer`; la paginación se ve siempre, también con una sola página.
 - Encima solo va `<TableToolbar search filters />`: un buscador y **un único icono de filtros** (`FilterMenu`) que abre los de esa tabla. No se ponen desplegables sueltos.
+- Las acciones de cada fila son `IconButton` (`label` obligatorio, `danger` para eliminar); no se arman botones de icono a mano.
+- El pie de un modal de formulario es `<ModalActions onCancel onConfirm confirmLabel busy />`.
+- Las páginas públicas con listados (noticias, eventos, pensum, guía de estudio) usan la misma `TableToolbar`: los filtros van
+  en el icono de filtros y el cambio de vista (`ViewSwitch`) al lado. Para opciones de texto excluyentes, `SegmentedControl`.
 - El estado de crear, editar y eliminar sale de `useCrudResource`; la vista elegida (cuadrícula, lista, calendario) se recuerda con `useStoredChoice`.
 
 ## Árbol de carpetas

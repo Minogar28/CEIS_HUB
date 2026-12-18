@@ -27,7 +27,8 @@
 | Frontend | ✅ | Campos estandarizados con la API, capa mock eliminada, panel de noticias/eventos/contacto, Vitest |
 | 7. Endurecimiento | ✅ | Sesión en cookies, CSP/HSTS, límites de subida, CI y Docker Compose con guía en `docs/DESPLIEGUE.md`. **Sin probar:** las imágenes de Docker (el servicio no estaba en marcha); las construye el job `docker` del CI |
 
-Verificación: backend 158 pruebas · frontend 48 unitarias + 89 E2E · `lint` y `build` limpios.
+Verificación (2026-12-18): backend 160 pruebas · frontend 53 unitarias + 94 E2E (93 pasan; falla el contraste de las tarjetas
+laterales del coverflow de Direcciones en "Sobre el CEIS", ver `DEUDA_TECNICA.md`) · `lint`, `tsc` y `build` limpios.
 El análisis actual, lo que falta y las mejoras están en [Estado al 2026-12-17](#estado-al-2026-12-17).
 Datos de demostración: `npm run db:seed:demo` en `BACKEND/`.
 
@@ -524,6 +525,12 @@ actual y dejan la plantilla de capas lista para que el resto de módulos sea rep
 ## Estado al 2026-12-17
 
 ### Implementado
+- **Componentes compartidos en vez de código copiado:** `IconButton` (acciones de solo icono en tablas y listas, ~50 usos),
+  `ModalActions` (pie Cancelar + acción principal de 16 modales de formulario) y `SegmentedControl` (Mes/Semana del
+  calendario, Próximos/Pasados de eventos). Noticias y Eventos usan `TableToolbar`: la categoría o el tipo van dentro del icono
+  de filtros, como en el resto del sitio. Se borró `PhotoCarousel`, que ya no se usaba.
+- **Coverflow:** fotos de grupo, recuerdos y direcciones se ven en un carrusel coverflow (`CoverflowCarousel`,
+  `CoverflowGallery` en `components/dusk/`).
 - **Pensum con jornada y año de creación:** cada versión indica si es diurna o nocturna (`shift`, migración
   `20261218000019-jornada-pensum`; las existentes quedan diurnas) y su año de creación. Se ve en la administración, la página
   pública y la guía de estudio.
@@ -603,7 +610,7 @@ actual y dejan la plantilla de capas lista para que el resto de módulos sea rep
 | Frontend | Sólido | Rutas declarativas y páginas en diferido. El paquete principal pesa 516 kB (161 kB comprimido); Lanyard, 590 kB, y la malla (React Flow) bajan solo cuando se usan |
 | Seguridad | Buena, con dos huecos | Cookies `HttpOnly`, CSP, límites, `Origin` comprobado y secretos de Google cifrados. Falta verificar el correo al registrarse (ver P1). La clave inicial de los integrantes es su código estudiantil, que otros estudiantes pueden conocer: se obliga a cambiarla al entrar, pero mientras no entren la cuenta queda expuesta |
 | Integraciones | Escritas, sin estrenar | Drive, Docs y Forms están probados con un Google simulado; falta la primera conexión con la cuenta real del CEIS |
-| Pruebas | Buenas | Jest (158), Vitest (48) y Playwright (89) cubren los flujos principales, con `axe` en las páginas principales y una prueba de CPU en reposo. Sin pruebas visuales |
+| Pruebas | Buenas | Jest (160), Vitest (53) y Playwright (94) cubren los flujos principales, con `axe` en las páginas principales y una prueba de CPU en reposo. Sin pruebas visuales |
 | Operación | Sin estrenar | CI y Docker escritos pero nunca ejecutados; sin copias de seguridad ni monitoreo |
 
 ### Falta por implementar
@@ -644,10 +651,10 @@ actual y dejan la plantilla de capas lista para que el resto de módulos sea rep
 | Dependencias vulnerables | `npm audit` sin hallazgos en ambos; el CI lo comprueba |
 
 ### Deuda técnica pendiente
-Casi toda la lista de [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) se aplicó. Queda: dos archivos que rozan las 300 líneas
-(`FormEditorModal`, `GoogleIntegration`), los componentes de React Bits en `.jsx` (se pasan a `.tsx` al tocarlos) y los
+Casi toda la lista de [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) se aplicó. Queda: `GoogleIntegration`, que roza las 300 líneas,
+el contraste de las tarjetas laterales del coverflow, los componentes de React Bits en `.jsx` (se pasan a `.tsx` al tocarlos) y los
 colores literales de los generadores de imágenes en `<canvas>`.
 
 ### Deuda técnica cerrada
-`helpers/text.ts`, `useCrudResource`, `FilterChip`, formulario de integrantes con zod, visibilidad del periodo vigente en un
+`helpers/text.ts`, `useCrudResource`, `FilterChip`, `IconButton`, `ModalActions`, `SegmentedControl`, formulario de integrantes con zod, visibilidad del periodo vigente en un
 solo lugar, ESLint en el backend, contrato de áreas y contenido comprobado por un test, y E2E que nunca reutilizan un servidor.

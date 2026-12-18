@@ -7,7 +7,8 @@ quedó a medias, **qué falta**. Prioridad original: **P1** causaba errores o co
 
 | # | Qué | Dónde | Qué falta |
 |---|---|---|---|
-| 8 | Dos archivos rozan las 300 líneas | `forms/components/FormEditorModal.tsx` (305), `settings/components/GoogleIntegration.tsx` (300) | Sacar las preguntas del formulario y el estado de la conexión a componentes propios cuando se vuelvan a tocar |
+| 8 | Un archivo roza las 300 líneas | `settings/components/GoogleIntegration.tsx` (300). `FormEditorModal.tsx` bajó a 295 con `IconButton` y `ModalActions` | Sacar el estado de la conexión a un componente propio cuando se vuelva a tocar |
+| 22 | Contraste en el coverflow de Direcciones | `components/dusk/CoverflowCarousel.tsx` en "Sobre el CEIS" | Las tarjetas laterales se atenúan (opacidad y brillo) y su texto queda en 1,9–3,2:1; axe lo marca como grave en `/ceis`. Decidir: no atenuar las tarjetas con texto, o atenuar solo las fotos |
 | 13 | Las tablas de la BD conservan "mesa" | `institucional.integrantes_mesa`, `institucional.periodos_mesa` | Decisión: no se renombran. La interfaz dice siempre "Junta Directiva" y el código `board`; renombrar tablas con datos no aporta nada y arriesga la migración |
 | 16 | Componentes de React Bits en `.jsx` con su `.d.ts` | `components/reactbits/*` | Política: se pasan a `.tsx` cuando haya que cambiarlos por algo más que estilos. Ninguno lo necesitó en esta revisión |
 | 15 | Colores literales en los generadores de imágenes | `helpers/credentialImage.ts`, `curriculum/helpers/mallaImage.ts` | Dibujan en un `<canvas>`, que no lee variables CSS. Si cambia la marca hay que tocarlos a mano |
@@ -47,6 +48,15 @@ quedó a medias, **qué falta**. Prioridad original: **P1** causaba errores o co
 11. **`eslint-disable react-hooks/exhaustive-deps`.** `useAsyncResource` y `usePaginatedList` leen el cargador con
     `useEffectEvent`; `CurriculumMap` calcula la cadena de prerrequisitos dentro del `useMemo`. No queda ninguno.
 
+19. **Botones de solo icono copiados ~50 veces** (`<Button variant="ghost" size="sm" className="p-2 …" title="…">`).
+    Ahora `components/ui/IconButton`: el `label` es a la vez `aria-label` y tooltip, y `danger` lo tiñe de rojo. Varios
+    botones que solo tenían `title` ganaron nombre accesible. Formularios tenía su propio `IconButton` local: se quitó.
+20. **Pie de los modales repetido en 16 formularios** (Cancelar + acción principal). Ahora `components/ui/ModalActions`,
+    con spinner, deshabilitado, iconos y envío por `type="submit"` o `form="id"`.
+21. **Pestañas de texto hechas a mano** (Mes/Semana, Próximos/Pasados) y **buscador y chips propios** en Noticias y Eventos.
+    Ahora `components/ui/SegmentedControl` y `TableToolbar` (búsqueda + icono de filtros + cambio de vista).
+    `PhotoCarousel` se borró: lo reemplazó `CoverflowGallery`.
+
 ### P2: nombres ambiguos
 12. **`curriculum`/`curricula` y `about`/`ceis`.** Las páginas del panel están junto a su página pública, como ya estaban
     eventos y semilleros: `pages/curriculum/admin` y `pages/about/admin`.
@@ -66,7 +76,7 @@ quedó a medias, **qué falta**. Prioridad original: **P1** causaba errores o co
 17. **Rendimiento.** `e2e/axe-performance.spec.ts` mide en Chrome el tiempo de CPU del inicio durante 3 s en reposo
     (menos de 0,45 s) y la memoria de JavaScript (menos de 120 MB).
 18. **Accesibilidad.** La misma prueba pasa `@axe-core/playwright` (WCAG 2.1 A y AA) por noticias, eventos, semilleros, pensum,
-    "Sobre el CEIS", el login, el 404, el inicio, el panel y Configuración; falla con cualquier hallazgo grave o crítico.
+    la guía de estudio, "Sobre el CEIS", el login, el 404, el inicio, el panel y Configuración; falla con cualquier hallazgo grave o crítico.
     Al estrenarla encontró y se corrigieron: contraste del turquesa y del gris, nombres accesibles que no incluían el texto
     visible (chips de semestre, nodos de la malla, botón de la cuenta), un `li` fuera de su lista y un `aria-label` en un `div`.
 
