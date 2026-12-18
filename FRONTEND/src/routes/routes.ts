@@ -7,6 +7,7 @@ export const ROUTES = {
   eventDetail: '/eventos/:id',
   calendar: '/calendario',
   curriculum: '/pensum',
+  studyGuide: '/guia-estudio',
   seedbeds: '/semilleros',
   seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',

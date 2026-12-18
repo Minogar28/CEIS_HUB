@@ -68,6 +68,7 @@ const News = lazy(() => import('@/pages/news'));
 const Events = lazy(() => import('@/pages/events'));
 const Calendar = lazy(() => import('@/pages/calendar'));
 const Curriculum = lazy(() => import('@/pages/curriculum'));
+const StudyGuide = lazy(() => import('@/pages/studyguide'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
@@ -80,6 +81,7 @@ export const PUBLIC_ROUTES: RouteDef[] = [
   { path: ROUTES.events, page: Events },
   { path: ROUTES.calendar, page: Calendar },
   { path: ROUTES.curriculum, page: Curriculum },
+  { path: ROUTES.studyGuide, page: StudyGuide },
   { path: ROUTES.seedbeds, page: Seedbeds },
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
   { path: ROUTES.aboutCeis, page: AboutCeis },
