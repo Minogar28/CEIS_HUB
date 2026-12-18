@@ -1,4 +1,4 @@
-const { api, createUser, auth, unique, closeDb, PASSWORD } = require('../helpers');
+const { api, createUser, auth, unique, closeDb, PASSWORD, cookieValue } = require('../helpers');
 const mail = require('../../src/Integrations/mail');
 
 afterAll(closeDb);
@@ -13,11 +13,11 @@ const registerPayload = () => ({
 });
 
 describe('POST /api/auth/register', () => {
-  it('crea la cuenta con rol estudiante y devuelve { token, user }', async () => {
+  it('crea la cuenta con rol estudiante y devuelve { user } sin exponer el token', async () => {
     const payload = registerPayload();
     const res = await api().post('/api/auth/register').send(payload);
     expect(res.status).toBe(201);
-    expect(res.body.token).toEqual(expect.any(String));
+    expect(res.body).toEqual({ user: expect.any(Object) });
     expect(res.body.user).toMatchObject({
       firstName: 'Ana',
       lastName: 'Rodríguez',
@@ -151,5 +151,35 @@ describe('recuperación de contraseña', () => {
     const reused = await api().post('/api/auth/reset-password').send({ token, password: 'OtraClave12' });
     expect(reused.status).toBe(400);
     expect(reused.body.code).toBe('INVALID_TOKEN');
+  });
+});
+
+describe('POST /api/auth/me/password', () => {
+  const change = (token, body) => api().post('/api/auth/me/password').set(auth(token)).send(body);
+
+  it('exige la contraseña actual y una nueva distinta y válida', async () => {
+    const { token } = await createUser();
+    expect((await api().post('/api/auth/me/password').send({})).status).toBe(401);
+
+    const wrong = await change(token, { currentPassword: 'Otra1234', password: 'NuevaClave1' });
+    expect(wrong.status).toBe(422);
+    expect(wrong.body.fields.currentPassword).toBeDefined();
+    expect((await change(token, { currentPassword: PASSWORD, password: 'corta' })).body.fields.password).toBeDefined();
+    expect((await change(token, { currentPassword: PASSWORD, password: PASSWORD })).body.fields.password).toBeDefined();
+  });
+
+  it('cambia la clave, mantiene este navegador y cierra los demás', async () => {
+    const { user } = await createUser();
+    const login = (password) => api().post('/api/auth/login').send({ email: user.email, password });
+    const refresh = (res) => api().post('/api/auth/refresh').set('Cookie', `ceis_refresh=${cookieValue(res, 'ceis_refresh')}`);
+    const other = await login(PASSWORD);
+    const here = await login(PASSWORD);
+
+    const res = await change(cookieValue(here, 'ceis_access'), { currentPassword: PASSWORD, password: 'NuevaClave1' });
+    expect(res.status).toBe(204);
+    expect((await refresh(other)).status).toBe(401);
+    expect((await refresh(res)).status).toBe(204);
+    expect((await login(PASSWORD)).status).toBe(401);
+    expect((await login('NuevaClave1')).status).toBe(200);
   });
 });

@@ -5,6 +5,7 @@ const models = {
   UserRole: require('./UserRole'),
   RolePermission: require('./RolePermission'),
   PasswordReset: require('./PasswordReset'),
+  Session: require('./Session'),
   AuditLog: require('./AuditLog'),
   BoardMember: require('./BoardMember'),
   BoardPeriod: require('./BoardPeriod'),

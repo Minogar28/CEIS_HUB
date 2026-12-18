@@ -29,15 +29,22 @@ const schema = z
     DB_LOGGING: bool(false),
 
     JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
-    JWT_EXPIRES_IN: z.string().default('8h'),
+    // El token de acceso vence pronto y se renueva solo con la cookie de sesión
+    ACCESS_TOKEN_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+    SESSION_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+    COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    COOKIE_SAMESITE: z.enum(['strict', 'lax', 'none']).default('strict'),
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
     REGISTER_EMAIL_DOMAIN: z.string().default(''),
     COMPANY_ID: z.coerce.number().int().positive().default(1),
 
     CORS_ORIGIN: z.string().default(''),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(1),
 
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+    RATE_LIMIT_UPLOAD_MAX: z.coerce.number().int().positive().default(60),
+    RATE_LIMIT_BACKGROUND_MAX: z.coerce.number().int().positive().default(600),
 
     APP_URL: z.string().default('http://localhost:5173'),
     SMTP_HOST: z.string().default(''),
@@ -57,6 +64,9 @@ const schema = z
     SEED_ADMIN_PASSWORD: z.string().default(''),
   })
   .superRefine((env, ctx) => {
+    if (env.COOKIE_SAMESITE === 'none' && env.COOKIE_SECURE === 'false') {
+      ctx.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'COOKIE_SAMESITE=none exige cookies seguras' });
+    }
     if (env.NODE_ENV !== 'production') return;
     if (env.JWT_SECRET.length < 32) {
       ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'En producción debe tener 32+ caracteres' });

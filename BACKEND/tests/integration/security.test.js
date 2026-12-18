@@ -150,10 +150,48 @@ describe('gestión de roles', () => {
   });
 
   it('impide conceder permisos que el actor no tiene (escalada)', async () => {
-    const { token } = await createUser({ permissions: ['roles.read', 'roles.create'] });
+    const { token } = await createUser({ roles: ['admin-ceis'] });
     const res = await api().post('/api/roles').set(auth(token)).send({ name: `Esc ${unique()}`, permissions: ['users.delete'] });
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PERMISSION_ESCALATION');
+  });
+
+  it('el Administrador CEIS crea roles y edita uno que tiene permisos que él no tiene', async () => {
+    const { token } = await createUser({ roles: ['admin-ceis'] });
+    const boss = await createUser({ roles: ['superadmin'] });
+    const own = await api().post('/api/roles').set(auth(token)).send({ name: `Prensa ${unique()}`, description: 'Publica', permissions: ['news.create'] });
+    expect(own.status).toBe(201);
+
+    const other = await api().post('/api/roles').set(auth(boss.token)).send({ name: `Mixto ${unique()}`, permissions: ['users.delete'] });
+    const edited = await api().patch(`/api/roles/${other.body.id}`).set(auth(token)).send({ permissions: ['users.delete', 'news.create'] });
+    expect(edited.status).toBe(200);
+    expect(edited.body.permissions.sort()).toEqual(['news.create', 'users.delete']);
+  });
+
+  it('nadie más gestiona roles, ni se pueden delegar esos permisos', async () => {
+    const { token } = await createUser({ permissions: ['roles.read', 'roles.create', 'roles.update', 'roles.delete', 'news.read', 'users.create', 'users.assign_roles'] });
+    const tutor = await Role.findOne({ where: { slug: 'tutor' } });
+    const attempts = [
+      api().post('/api/roles').set(auth(token)).send({ name: `No ${unique()}`, permissions: ['news.read'] }),
+      api().patch(`/api/roles/${tutor.id}`).set(auth(token)).send({ description: 'x' }),
+      api().delete(`/api/roles/${tutor.id}`).set(auth(token)),
+    ];
+    for (const attempt of attempts) {
+      const res = await attempt;
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('ROLE_MANAGERS_ONLY');
+    }
+
+    const boss = await createUser({ roles: ['superadmin'] });
+    const delegated = await api().post('/api/roles').set(auth(boss.token)).send({ name: `Del ${unique()}`, permissions: ['roles.create'] });
+    expect(delegated.body.code).toBe('PERMISSION_RESERVED');
+
+    // Tampoco llegando por el rol que sí puede
+    const admin = await Role.findOne({ where: { slug: 'admin-ceis' } });
+    const promoted = await api().post('/api/users').set(auth(token))
+      .send({ firstName: 'Ana', lastName: 'Ascenso', email: `asc.${unique()}@unicartagena.edu.co`, roleIds: [String(admin.id)] });
+    expect(promoted.status).toBe(403);
+    expect(promoted.body.code).toBe('ROLE_MANAGERS_ONLY');
   });
 });
 

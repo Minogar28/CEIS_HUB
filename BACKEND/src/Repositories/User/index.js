@@ -39,6 +39,8 @@ const findByIdWithSecurity = (id, options = {}) =>
   User.findByPk(id, { include: SECURITY_INCLUDE, ...options });
 
 const findById = (id, options = {}) => User.findByPk(id, options);
+/** Incluye el hash de la clave: solo para comprobarla. */
+const findByIdWithPassword = (id, options = {}) => User.scope('withPassword').findByPk(id, options);
 
 const findByEmail = (email, companyId) =>
   User.findOne({ where: { companyId, [Op.and]: [literal(`lower("User"."email") = ${User.sequelize.escape(email.toLowerCase())}`)] } });
@@ -129,13 +131,19 @@ const syncRoles = async (userId, roleIds, { actorId, companyId, transaction }) =
   }
 };
 
+/** Roles activos asignados a la cuenta. */
+const activeRoleIds = async (userId, options = {}) =>
+  (await UserRole.findAll({ where: { userId, isActive: true }, attributes: ['roleId'], ...options })).map((r) => r.roleId);
+
 const count = (where) => User.count({ where });
 
 module.exports = {
   findForLogin,
   uniqueUsername,
+  activeRoleIds,
   findByIdWithSecurity,
   findById,
+  findByIdWithPassword,
   findByEmail,
   findConflict,
   list,

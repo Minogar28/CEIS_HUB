@@ -1,13 +1,21 @@
 const service = require('../../Services/Auth');
+const sessions = require('../../Services/Session');
+const { setSessionCookies, clearSessionCookies, readRefreshToken } = require('../../Shared/sessionCookies');
 
 /* Controllers delgados: leen la entrada ya validada, llaman al service y responden. */
 
+/** Los tokens van en cookies HttpOnly y nunca en el cuerpo: JavaScript no debe poder leerlos. */
+const sendSession = (res, status, { user, credentials }) => {
+  setSessionCookies(res, credentials);
+  res.status(status).json({ user });
+};
+
 const login = async (req, res) => {
   // #swagger.tags = ['Auth']
-  // #swagger.summary = 'Iniciar sesión (correo o usuario + contraseña)'
+  // #swagger.summary = 'Iniciar sesión (correo o usuario + contraseña). Deja la sesión en cookies HttpOnly'
   /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { email: 'admin@unicartagena.edu.co', password: 'Clave1234' } } } } */
   // #swagger.responses[401] = { description: 'Credenciales inválidas' }
-  res.json(await service.login(req.valid.body));
+  sendSession(res, 200, await service.login(req.valid.body));
 };
 
 const register = async (req, res) => {
@@ -15,7 +23,29 @@ const register = async (req, res) => {
   // #swagger.summary = 'Registro de estudiante (rol estudiante por defecto)'
   /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { firstName: 'Ana', lastName: 'Rodríguez', email: 'arodriguez@unicartagena.edu.co', studentCode: '0222010145', semester: 2, password: 'Secreta123' } } } } */
   // #swagger.responses[409] = { description: 'EMAIL_TAKEN' }
-  res.status(201).json(await service.register(req.valid.body));
+  sendSession(res, 201, await service.register(req.valid.body));
+};
+
+const refresh = async (req, res) => {
+  // #swagger.tags = ['Auth']
+  // #swagger.summary = 'Renovar la sesión con la cookie de refresco (rota en cada uso)'
+  // #swagger.responses[401] = { description: 'La sesión venció o fue revocada' }
+  try {
+    setSessionCookies(res, await sessions.refresh(readRefreshToken(req)));
+  } catch (error) {
+    // Sin cookies muertas el navegador vuelve a ser un visitante normal
+    if (error.status === 401) clearSessionCookies(res);
+    throw error;
+  }
+  res.status(204).end();
+};
+
+const logout = async (req, res) => {
+  // #swagger.tags = ['Auth']
+  // #swagger.summary = 'Cerrar la sesión de este navegador'
+  await sessions.close(readRefreshToken(req));
+  clearSessionCookies(res);
+  res.status(204).end();
 };
 
 const me = async (req, res) => {
@@ -40,4 +70,14 @@ const resetPassword = async (req, res) => {
   res.json(await service.resetPassword(req.valid.body));
 };
 
-module.exports = { login, register, me, forgotPassword, resetPassword };
+const changePassword = async (req, res) => {
+  // #swagger.tags = ['Auth']
+  // #swagger.summary = 'Cambiar mi contraseña. Cierra mis otras sesiones'
+  // #swagger.security = [{ bearerAuth: [] }]
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { currentPassword: 'Clave1234', password: 'NuevaClave123' } } } } */
+  // #swagger.responses[422] = { description: 'La contraseña actual no es correcta' }
+  setSessionCookies(res, await service.changePassword(req.valid.body, req.user));
+  res.status(204).end();
+};
+
+module.exports = { login, register, refresh, logout, me, forgotPassword, resetPassword, changePassword };

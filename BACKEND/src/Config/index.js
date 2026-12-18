@@ -6,6 +6,8 @@ const isTest = env.NODE_ENV === 'test';
 
 const corsAllowList = env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean);
 const LOCALHOST = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+// En dev se acepta cualquier localhost (Vite cambia de puerto si está ocupado)
+const isAllowedOrigin = (origin) => corsAllowList.includes(origin) || (!isProduction && LOCALHOST.test(origin));
 
 /** Configuración única de la aplicación, derivada de las variables ya validadas. */
 const config = {
@@ -15,6 +17,7 @@ const config = {
   server: {
     host: env.HOST,
     port: env.PORT,
+    trustProxyHops: env.TRUST_PROXY_HOPS,
   },
   db: {
     host: env.DB_HOST,
@@ -26,20 +29,20 @@ const config = {
   },
   auth: {
     jwtSecret: env.JWT_SECRET,
-    jwtExpiresIn: env.JWT_EXPIRES_IN,
+    accessTokenSeconds: env.ACCESS_TOKEN_MINUTES * 60,
+    sessionSeconds: env.SESSION_DAYS * 24 * 60 * 60,
+    cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : isProduction || env.COOKIE_SAMESITE === 'none',
+    cookieSameSite: env.COOKIE_SAMESITE,
     bcryptRounds: isTest ? 4 : env.BCRYPT_ROUNDS,
     registerEmailDomain: env.REGISTER_EMAIL_DOMAIN.toLowerCase(),
     passwordResetTtlMinutes: 60,
   },
   companyId: env.COMPANY_ID,
   corsOrigins: corsAllowList,
+  isAllowedOrigin,
   cors: {
-    // En dev se acepta cualquier localhost (Vite cambia de puerto si está ocupado)
-    origin: (origin, cb) => {
-      if (!origin || corsAllowList.includes(origin)) return cb(null, true);
-      if (!isProduction && LOCALHOST.test(origin)) return cb(null, true);
-      return cb(null, false);
-    },
+    origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin)),
+    credentials: true, // la sesión viaja en cookies
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     exposedHeaders: ['Content-Disposition'],
@@ -47,6 +50,8 @@ const config = {
   rateLimit: {
     windowMs: env.RATE_LIMIT_WINDOW_MS,
     max: isTest ? 10000 : env.RATE_LIMIT_MAX,
+    uploadMax: isTest ? 10000 : env.RATE_LIMIT_UPLOAD_MAX,
+    backgroundMax: isTest ? 10000 : env.RATE_LIMIT_BACKGROUND_MAX,
   },
   mail: {
     host: env.SMTP_HOST,

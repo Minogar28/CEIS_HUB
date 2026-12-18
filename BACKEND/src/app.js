@@ -10,7 +10,7 @@ const app = express();
 
 app.disable('x-powered-by');
 // Detrás de un proxy (nginx, Render, etc.) para que el rate-limit vea la IP real
-if (config.isProduction) app.set('trust proxy', 1);
+if (config.isProduction) app.set('trust proxy', config.server.trustProxyHops);
 
 app.use(helmet());
 app.use(cors(config.cors));
@@ -27,8 +27,8 @@ if (!config.isTest) {
 // Swagger solo fuera de producción
 if (!config.isProduction) {
   try {
-    const swaggerUi = require('swagger-ui-express'); // eslint-disable-line global-require
-    const swaggerDocument = require('../swagger-output.json'); // eslint-disable-line global-require
+    const swaggerUi = require('swagger-ui-express');  
+    const swaggerDocument = require('../swagger-output.json');  
     app.use('/swagger', helmet({ contentSecurityPolicy: false }), swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   } catch {
     logger.warn('Swagger no disponible: ejecuta npm run swagger');

@@ -1,6 +1,5 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
@@ -9,6 +8,8 @@ const mail = require('../../Integrations/mail');
 const userRepository = require('../../Repositories/User');
 const roleRepository = require('../../Repositories/Role');
 const passwordResetRepository = require('../../Repositories/PasswordReset');
+const sessions = require('../Session');
+const { findMembership } = require('../BoardPeriod/membership');
 const { toAuthUserDto, isSuperadmin } = require('../../Mappers/security');
 
 const DEFAULT_ROLE_SLUG = 'estudiante';
@@ -16,12 +17,11 @@ const INVALID_CREDENTIALS = 'Correo o contraseña incorrectos.';
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-const signToken = (user) =>
-  jwt.sign({ sub: user.id, companyId: user.companyId }, config.auth.jwtSecret, {
-    expiresIn: config.auth.jwtExpiresIn,
-  });
+/** La cuenta con sus permisos y, si lo tiene, su cargo vigente en el CEIS. */
+const toSessionUser = async (user) => ({ ...toAuthUserDto(user), ceisMembership: await findMembership(user) });
 
-const buildAuthResponse = (user) => ({ token: signToken(user), user: toAuthUserDto(user) });
+/** Usuario para el cuerpo de la respuesta y credenciales para las cookies (las pone el controller). */
+const startSession = async (user) => ({ user: await toSessionUser(user), credentials: await sessions.open(user) });
 
 /**
  * Principal que usan middlewares y services para autorizar.
@@ -38,6 +38,7 @@ const loadPrincipal = async (userId) => {
     email: user.email,
     isSuperadmin: isSuperadmin(user),
     permissions: new Set(dto.permissions),
+    roleSlugs: dto.roles.map((r) => r.slug),
     tutoredSeedbedId: user.tutorship ? user.tutorship.seedbedId : null,
   };
 };
@@ -56,7 +57,7 @@ const login = async ({ email, password }) => {
 
   await userRepository.touchLastLogin(user.id);
   await audit.log({ actor: user, action: 'auth.login', entity: 'users', entityId: user.id });
-  return buildAuthResponse(user);
+  return startSession(user);
 };
 
 const assertEmailDomain = (email) => {
@@ -107,18 +108,17 @@ const register = async ({ firstName, lastName, email, studentCode, semester, pas
   });
 
   const user = await userRepository.findByIdWithSecurity(userId);
-  return buildAuthResponse(user);
+  return startSession(user);
 };
 
 const me = async (principal) => {
   const user = await userRepository.findByIdWithSecurity(principal.id);
   if (!user) throw AppError.unauthorized();
-  return toAuthUserDto(user);
+  return toSessionUser(user);
 };
 
 const FORGOT_MESSAGE = 'Si el correo corresponde a una cuenta registrada, recibirás las instrucciones.';
 
-/** Siempre responde igual, exista o no la cuenta (no permite enumerar correos). */
 /** Emite un token de un solo uso (invalida los anteriores) y envía el enlace por correo. */
 const sendPasswordLink = async (user, { subject, intro, ttlMinutes = config.auth.passwordResetTtlMinutes }) => {
   const token = crypto.randomBytes(32).toString('base64url');
@@ -135,6 +135,7 @@ const sendPasswordLink = async (user, { subject, intro, ttlMinutes = config.auth
   });
 };
 
+/** Siempre responde igual, exista o no la cuenta (no permite enumerar correos). */
 const forgotPassword = async ({ email }) => {
   const user = await userRepository.findByEmail(email, config.companyId);
   if (user && user.isActive) {
@@ -162,11 +163,36 @@ const resetPassword = async ({ token, password }) => {
   await sequelize.transaction(async (transaction) => {
     const user = await userRepository.findById(reset.userId, { transaction });
     if (!user) throw AppError.badRequest('El enlace de restablecimiento no es válido o expiró.', 'INVALID_TOKEN');
-    await userRepository.update(user, { passwordHash: await bcrypt.hash(password, config.auth.bcryptRounds) }, { transaction });
+    await userRepository.update(user, { passwordHash: await bcrypt.hash(password, config.auth.bcryptRounds), mustChangePassword: false }, { transaction });
     await passwordResetRepository.invalidateForUser(user.id, { transaction });
+    // Si alguien más tenía la cuenta abierta, deja de tenerla
+    await sessions.closeAll(user.id, { transaction });
     await audit.log({ actor: user, action: 'auth.reset_password', entity: 'users', entityId: user.id, transaction });
   });
   return { message: 'Tu contraseña fue restablecida correctamente.' };
 };
 
-module.exports = { login, register, me, forgotPassword, resetPassword, loadPrincipal, hashToken, sendAccountInvitation };
+/**
+ * Cambio con la sesión abierta. Cierra las demás sesiones y abre una nueva para este navegador.
+ * Una clave actual errónea es 422 y no 401: el cliente entendería que venció la sesión.
+ */
+const changePassword = async ({ currentPassword, password }, actor) => {
+  const user = await sequelize.transaction(async (transaction) => {
+    const found = await userRepository.findByIdWithPassword(actor.id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!found) throw AppError.unauthorized();
+    if (!(await bcrypt.compare(currentPassword, found.passwordHash))) {
+      throw AppError.validation({ currentPassword: 'La contraseña actual no es correcta' }, 'La contraseña actual no es correcta.');
+    }
+    if (currentPassword === password) {
+      throw AppError.validation({ password: 'Debe ser distinta de la actual' }, 'La contraseña nueva debe ser distinta de la actual.');
+    }
+    await userRepository.update(found, { passwordHash: await bcrypt.hash(password, config.auth.bcryptRounds), mustChangePassword: false }, { transaction });
+    await passwordResetRepository.invalidateForUser(found.id, { transaction });
+    await sessions.closeAll(found.id, { transaction });
+    await audit.log({ actor, action: 'auth.change_password', entity: 'users', entityId: found.id, transaction });
+    return found;
+  });
+  return sessions.open(user);
+};
+
+module.exports = { login, register, me, forgotPassword, resetPassword, changePassword, loadPrincipal, hashToken, sendAccountInvitation };

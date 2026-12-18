@@ -6,9 +6,17 @@ const sequelize = require('../src/Database/postgres/sequelize');
 const config = require('../src/Config');
 const { User, Role, Permission, UserRole, RolePermission } = require('../src/Models');
 
+const { ACCESS_COOKIE } = require('../src/Shared/sessionCookies');
+
 const PASSWORD = 'Clave1234';
 const api = () => request(app);
 const unique = () => crypto.randomBytes(4).toString('hex');
+
+/** Valor de una cookie puesta por la respuesta. */
+const cookieValue = (res, name) => {
+  const cookie = (res.headers['set-cookie'] || []).find((c) => c.startsWith(`${name}=`));
+  return cookie ? cookie.slice(name.length + 1).split(';')[0] : null;
+};
 
 /**
  * Crea un usuario de prueba con roles de sistema (slugs) y/o un rol ad-hoc con
@@ -43,7 +51,7 @@ const createUser = async ({ roles = [], permissions = [], active = true, email, 
   let token = null;
   if (active) {
     const res = await api().post('/api/auth/login').send({ email: user.email, password: PASSWORD });
-    token = res.body.token;
+    token = cookieValue(res, ACCESS_COOKIE);
   }
   return { user, token };
 };
@@ -52,4 +60,4 @@ const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 const closeDb = () => sequelize.close();
 
-module.exports = { api, createUser, auth, unique, closeDb, PASSWORD };
+module.exports = { cookieValue, api, createUser, auth, unique, closeDb, PASSWORD };
