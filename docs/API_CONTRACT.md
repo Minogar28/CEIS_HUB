@@ -287,7 +287,7 @@ Máximo **4 por semestre y periodo**, sumando las dos jornadas: el quinto respon
 |---|---|---|
 | GET | `/curricula?current=true|false` | Público |
 | GET | `/curricula/:idOrCode` (incluye `subjects`) | Público |
-| POST/PATCH/DELETE 🔒 | `/curricula[/:id]` `{ name, code, year, description, isCurrent }` | `curricula.*` |
+| POST/PATCH/DELETE 🔒 | `/curricula[/:id]` `{ name, code, year, shift, description, isCurrent }` — `year` = año de creación; `shift` = `day` (diurna, por defecto) o `night` (nocturna) | `curricula.*` |
 | POST/PATCH/DELETE 🔒 | `/curricula/:id/subjects[/:subjectId]` → el pensum completo | `curricula.update` |
 | GET 🔒 | `/curricula/template` · `/curricula/:id/export` (Excel) | `curricula.create` o `curricula.update` |
 | POST 🔒 | `/curricula/:id/import` multipart `file`, `mode=merge|replace` → `{ created, updated, deleted, curriculum }` | `curricula.update` |
