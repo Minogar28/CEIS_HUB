@@ -36,6 +36,7 @@ export const ROUTES = {
   adminAnalytics: '/admin/analitica',
   adminAudit: '/admin/auditoria',
   adminSettings: '/admin/configuracion',
+  adminCatalogs: '/admin/catalogos',
 
   // Errores
   forbidden: '/403',

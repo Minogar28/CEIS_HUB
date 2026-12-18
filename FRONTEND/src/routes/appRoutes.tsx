@@ -16,6 +16,7 @@ import {
   Newspaper,
   Settings,
   ShieldCheck,
+  Tags,
   Users,
 } from 'lucide-react';
 import { PERMISSIONS } from '@/helpers/permissions';
@@ -117,6 +118,8 @@ const CalendarAdmin = lazy(() => import('@/pages/calendar/Admin'));
 const AnalyticsPage = lazy(() => import('@/pages/analytics'));
 const AuditPage = lazy(() => import('@/pages/audit'));
 const SettingsPage = lazy(() => import('@/pages/settings'));
+const CatalogsPage = lazy(() => import('@/pages/catalogs'));
+const FormsPage = lazy(() => import('@/pages/forms'));
 
 export const ADMIN_ROUTES: GuardedRouteDef[] = [
   {
@@ -236,5 +239,11 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     page: SettingsPage,
     permission: PERMISSIONS.SETTINGS_READ,
     menu: { section: 'Sistema', label: 'Configuración', icon: Settings },
+  },
+  {
+    path: ROUTES.adminCatalogs,
+    page: CatalogsPage,
+    permission: PERMISSIONS.SETTINGS_READ,
+    menu: { section: 'Sistema', label: 'Catálogos', icon: Tags },
   },
 ];
