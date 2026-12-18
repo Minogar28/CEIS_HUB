@@ -1,0 +1,93 @@
+/**
+ * Carrusel coverflow 3D de DuskUI (https://duskui.com, bloque "coverflow-carousel"),
+ * adaptado al proyecto: mismas piezas que Carousel.tsx y `cn` de `@/helpers/utils`.
+ * La diapositiva elegida mira de frente y las vecinas se inclinan, retroceden y se
+ * atenúan; cada fotograma sale del motion value de la pista, así sigue el dedo al
+ * arrastrar sin volver a renderizar. Con movimiento reducido la inclinación se reduce a la mitad.
+ */
+import * as React from 'react';
+import { motion, useReducedMotion, useTransform } from 'motion/react';
+
+import {
+  Carousel,
+  CarouselItem,
+  useCarouselSlide,
+  type CarouselItemProps,
+  type CarouselProps,
+} from './Carousel';
+import { cn } from '@/helpers/utils';
+
+const CoverflowContext = React.createContext({ rotate: 42, depth: 140, overlap: 0.18 });
+
+export interface CoverflowCarouselProps extends Omit<CarouselProps, 'align'> {
+  /** Inclinación máxima de las diapositivas laterales, en grados. */
+  rotate?: number;
+  /** Cuánto retroceden las laterales, en px. */
+  depth?: number;
+  /** Cuánto se meten detrás de la elegida (0–0.5 del ancho de una slide). */
+  overlap?: number;
+}
+
+/**
+ * Carrusel coverflow: haz `CarouselItem` por `CoverflowItem` y da a las slides un
+ * ancho menor que el visor (p. ej. `basis-1/2`). Repite por defecto (`loop`).
+ */
+export function CoverflowCarousel({
+  rotate = 42,
+  depth = 140,
+  overlap = 0.18,
+  loop = true,
+  className,
+  ...props
+}: CoverflowCarouselProps) {
+  const reduceMotion = useReducedMotion();
+  const value = React.useMemo(
+    () => ({ rotate: reduceMotion ? rotate / 2 : rotate, depth, overlap }),
+    [reduceMotion, rotate, depth, overlap]
+  );
+  return (
+    <CoverflowContext.Provider value={value}>
+      <Carousel
+        align="center"
+        loop={loop}
+        className={cn(
+          '[&_[data-slot=carousel-viewport]]:[perspective:1200px]',
+          '[&_[data-slot=carousel-content]]:[transform-style:preserve-3d]',
+          className
+        )}
+        {...props}
+      />
+    </CoverflowContext.Provider>
+  );
+}
+
+/** Una slide coverflow. Pon dentro la tarjeta o imagen; recibe la transformación 3D. */
+export function CoverflowItem({ className, children, ...props }: CarouselItemProps) {
+  return (
+    <CarouselItem className={cn('basis-1/2 [transform-style:preserve-3d]', className)} {...props}>
+      <CoverflowFace>{children}</CoverflowFace>
+    </CarouselItem>
+  );
+}
+
+function CoverflowFace({ children }: { children: React.ReactNode }) {
+  const { progress } = useCarouselSlide();
+  const { rotate, depth, overlap } = React.useContext(CoverflowContext);
+
+  const clamped = useTransform(progress, (p) => Math.max(-2, Math.min(2, p)));
+  const rotateY = useTransform(clamped, (p) => Math.max(-1, Math.min(1, p)) * -rotate);
+  const z = useTransform(clamped, (p) => -Math.abs(p) * depth);
+  // Las laterales se acercan al centro para meterse detrás de la elegida
+  const x = useTransform(clamped, (p) => `${-p * overlap * 100}%`);
+  const opacity = useTransform(clamped, (p) => 1 - Math.min(Math.abs(p), 2) * 0.28);
+  const brightness = useTransform(clamped, (p) => `brightness(${1 - Math.min(Math.abs(p), 1) * 0.45})`);
+
+  return (
+    <motion.div
+      className="relative h-full origin-center will-change-transform"
+      style={{ rotateY, z, x, opacity, filter: brightness }}
+    >
+      {children}
+    </motion.div>
+  );
+}

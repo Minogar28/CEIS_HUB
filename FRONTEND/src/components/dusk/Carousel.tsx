@@ -488,10 +488,11 @@ export function CarouselContent({ className, viewportClassName, children, ...pro
   }, [trackRef]);
 
   return (
-    <div ref={viewportRef} className={cn('overflow-clip', viewportClassName)}>
+    <div ref={viewportRef} data-slot="carousel-viewport" className={cn('overflow-clip', viewportClassName)}>
       <motion.div
         ref={trackRef}
         id={trackId}
+        data-slot="carousel-content"
         className={cn('relative flex gap-4 touch-pan-y select-none', canDrag && 'cursor-grab active:cursor-grabbing', className)}
         style={{ x }}
         drag={canDrag ? 'x' : false}

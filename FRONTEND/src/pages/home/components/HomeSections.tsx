@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronDown, ClipboardList, ExternalLink, MapPin, Send } from 'lucide-react';
-import { PhotoCarousel } from '@/components/dusk/PhotoCarousel';
+import { CoverflowGallery } from '@/components/dusk/CoverflowGallery';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { GlowCard } from '@/components/effects/GlowCard';
 import { Reveal } from '@/components/effects/Reveal';
@@ -187,7 +187,7 @@ export const MemoriesSection: React.FC<{ photos: MemoryPhoto[] }> = ({ photos })
       <p className="mt-1 text-sm text-fg-muted">Eventos pasados y trabajo con los estudiantes.</p>
     </div>
     <div className="mx-auto mt-5 max-w-4xl">
-      <PhotoCarousel
+      <CoverflowGallery
         label="Recuerdos del CEIS"
         photos={photos.map((p, i) => ({ src: p.image, alt: p.caption || `Recuerdo ${i + 1} de ${photos.length}`, caption: p.caption }))}
       />

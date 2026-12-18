@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
 import { RepresentativesGrid } from '@/components/ceis/RepresentativesGrid';
-import { PhotoCarousel } from '@/components/dusk/PhotoCarousel';
+import { CoverflowGallery } from '@/components/dusk/CoverflowGallery';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ContentIcon } from '@/components/ui/ContentIcon';
@@ -15,14 +15,13 @@ import type { SiteSection } from '@/types/site.types';
 import { BoardLanyard } from './BoardLanyard';
 import { BoardMemberCard } from './BoardMemberCard';
 import {
-  Carousel,
   CarouselContent,
   CarouselDots,
-  CarouselItem,
   CarouselNext,
   CarouselPlayToggle,
   CarouselPrevious,
 } from '@/components/dusk/Carousel';
+import { CoverflowCarousel, CoverflowItem } from '@/components/dusk/CoverflowCarousel';
 
 interface SectionProps {
   section: SiteSection;
@@ -94,17 +93,18 @@ export const BoardSection: React.FC<BoardSectionProps> = ({ section, period, mem
         ))}
       </div>
     )}
-    {/* Fotos de grupo del periodo vigente: completas, sin recortar cabezas, en carrusel */}
+    {/* Fotos de grupo del periodo vigente: completas, sin recortar cabezas, en coverflow */}
     {period && (period.groupPhotos?.length ?? 0) > 0 && (
-      <PhotoCarousel
-        size="compact"
-        label={`Fotos de grupo de la Junta Directiva, periodo ${period.name}`}
-        photos={(period.groupPhotos ?? []).map((src, i) => ({
-          src,
-          alt: `Foto de grupo de la Junta Directiva, periodo ${period.name}${(period.groupPhotos?.length ?? 0) > 1 ? ` (${i + 1} de ${period.groupPhotos?.length})` : ''}`,
-          caption: `Junta Directiva · periodo ${period.name}`,
-        }))}
-      />
+      <div className="mx-auto w-full max-w-3xl">
+        <CoverflowGallery
+          label={`Fotos de grupo de la Junta Directiva, periodo ${period.name}`}
+          photos={(period.groupPhotos ?? []).map((src, i) => ({
+            src,
+            alt: `Foto de grupo de la Junta Directiva, periodo ${period.name}${(period.groupPhotos?.length ?? 0) > 1 ? ` (${i + 1} de ${period.groupPhotos?.length})` : ''}`,
+            caption: `Junta Directiva · periodo ${period.name}`,
+          }))}
+        />
+      </div>
     )}
     {!isLoading && selected && (
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:gap-10">
@@ -141,10 +141,10 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
     <section className="space-y-6">
       <Heading title={section.title} subtitle={section.subtitle} centered />
       {several ? (
-        <Carousel loop align="center" autoplay={6000} aria-label={section.title || 'Direcciones'}>
+        <CoverflowCarousel autoplay={6000} aria-label={section.title || 'Direcciones'} rotate={30} depth={120}>
           <CarouselContent className="gap-4 sm:gap-6">
             {items.map((item, i) => (
-              <CarouselItem key={i} className="basis-[46%] sm:basis-[30%] lg:basis-[22%]">
+              <CoverflowItem key={i} className="h-64 basis-[72%] sm:h-72 sm:basis-1/2 lg:basis-[38%]">
                 <Card className="flex h-full flex-col items-center gap-3 p-4 text-center sm:p-5">
                   {item.image && (
                     <img
@@ -158,7 +158,7 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
                   <h3 className="font-bold text-sm text-fg leading-snug">{item.title}</h3>
                   <p className="text-xs text-fg-muted leading-relaxed">{item.description}</p>
                 </Card>
-              </CarouselItem>
+              </CoverflowItem>
             ))}
           </CarouselContent>
           <div className="mt-4 flex items-center justify-between gap-3">
@@ -169,7 +169,7 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
             </div>
             <CarouselNext />
           </div>
-        </Carousel>
+        </CoverflowCarousel>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
           {items.map((item, i) => (
