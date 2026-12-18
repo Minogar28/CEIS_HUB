@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Switch } from '@/components/ui/Switch';
 import { Textarea } from '@/components/ui/Textarea';
-import { ImageUploadField } from '@/components/media/ImageUploadField';
+import { MultiImageField } from '@/components/media/MultiImageField';
 import { applyServerErrors } from '@/helpers/formErrors';
 import type { BoardPeriodPayload } from '@/services/ceis.service';
 import type { BoardPeriod } from '@/types/ceis.types';
@@ -18,7 +18,7 @@ const schema = z
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Selecciona la fecha de inicio'),
     endDate: z.string(),
     description: z.string().trim().max(1000),
-    groupPhoto: z.string(),
+    groupPhotos: z.array(z.object({ image: z.string(), caption: z.string() })).max(12, 'Máximo 12 fotos'),
     isCurrent: z.boolean(),
   })
   .refine((v) => !v.endDate || v.endDate >= v.startDate, { message: 'Debe ser posterior al inicio', path: ['endDate'] });
@@ -34,8 +34,8 @@ export const PeriodFormModal: React.FC<PeriodFormModalProps> = ({ period, onClos
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: period
-      ? { ...period, endDate: period.endDate ?? '', groupPhoto: period.groupPhoto ?? '' }
-      : { name: '', startDate: '', endDate: '', description: '', groupPhoto: '', isCurrent: false },
+      ? { ...period, endDate: period.endDate ?? '', groupPhotos: period.groupPhotos.map((image) => ({ image, caption: '' })) }
+      : { name: '', startDate: '', endDate: '', description: '', groupPhotos: [], isCurrent: false },
   });
   const {
     register,
@@ -46,7 +46,7 @@ export const PeriodFormModal: React.FC<PeriodFormModalProps> = ({ period, onClos
 
   const submit = async (values: Values) => {
     try {
-      await onSubmit({ ...values, endDate: values.endDate || null });
+      await onSubmit({ ...values, endDate: values.endDate || null, groupPhotos: values.groupPhotos.map((p) => p.image) });
     } catch (error) {
       applyServerErrors(form, error, 'No se pudo guardar el periodo');
     }
@@ -80,15 +80,15 @@ export const PeriodFormModal: React.FC<PeriodFormModalProps> = ({ period, onClos
         <Textarea label="Descripción" rows={2} error={errors.description?.message} {...register('description')} />
         <Controller
           control={control}
-          name="groupPhoto"
-          render={({ field }) => (
-            <ImageUploadField
-              label="Foto de grupo"
-              variant="cover"
+          name="groupPhotos"
+          render={({ field, fieldState }) => (
+            <MultiImageField
+              label="Fotos de grupo"
+              max={12}
               value={field.value}
               onChange={field.onChange}
-              hint="Foto de la mesa directiva completa. Horizontal, PNG, JPG o WebP, máximo 5 MB."
-              disabled={isSubmitting}
+              hint="La junta completa; en «Sobre el CEIS» salen en carrusel. PNG, JPG o WebP, máximo 5 MB cada una."
+              error={fieldState.error?.message}
             />
           )}
         />

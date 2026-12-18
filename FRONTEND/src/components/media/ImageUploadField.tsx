@@ -19,6 +19,8 @@ export interface ImageUploadFieldProps {
   /** Nombre para las iniciales del respaldo (avatar/logo). */
   name?: string;
   hint?: string;
+  /** Sustituye la subida estándar (p. ej. la foto de perfil, que no exige permisos de contenido). */
+  uploader?: (file: File, onProgress: (percent: number) => void) => Promise<{ url: string }>;
   error?: string;
   disabled?: boolean;
 }
@@ -34,6 +36,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
   variant = 'avatar',
   name,
   hint,
+  uploader = uploadImage,
   error,
   disabled = false,
 }) => {
@@ -55,7 +58,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     }
     setProgress(0);
     try {
-      const uploaded = await uploadImage(file, setProgress);
+      const uploaded = await uploader(file, setProgress);
       onChange(uploaded.url);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'No se pudo subir la imagen');

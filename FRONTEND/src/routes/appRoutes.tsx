@@ -110,7 +110,8 @@ const Applications = lazy(() => import('@/pages/seedbeds/admin/Applications'));
 const DocumentManager = lazy(() => import('@/pages/documents'));
 const UsersPage = lazy(() => import('@/pages/users'));
 const RolesPage = lazy(() => import('@/pages/roles'));
-const CeisBoard = lazy(() => import('@/pages/ceis'));
+const CeisBoard = lazy(() => import('@/pages/about/admin'));
+const CeisPeriod = lazy(() => import('@/pages/about/admin/Period'));
 const NewsAdmin = lazy(() => import('@/pages/news/admin/NewsAdmin'));
 const EventsAdmin = lazy(() => import('@/pages/events/admin/EventsAdmin'));
 const ContactInbox = lazy(() => import('@/pages/contact'));
@@ -207,8 +208,9 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     path: ROUTES.adminCeisBoard,
     page: CeisBoard,
     permission: PERMISSIONS.CEIS_MEMBERS_READ,
-    menu: { section: 'Institucional', label: 'Mesa Directiva', icon: Landmark },
+    menu: { section: 'Institucional', label: 'Junta Directiva', icon: Landmark },
   },
+  { path: ROUTES.adminCeisPeriod, page: CeisPeriod, permission: PERMISSIONS.CEIS_MEMBERS_READ },
   {
     path: ROUTES.adminCurricula,
     page: CurriculaAdmin,

@@ -2,10 +2,10 @@ import type { BoardMember, BoardPeriod, CurrentBoard, SemesterRepresentative } f
 import { request } from './http';
 
 /** El orden lo asigna el backend si no se envía. */
-export type CreateBoardMemberPayload = Omit<BoardMember, 'id' | 'order'> & { order?: number };
+export type CreateBoardMemberPayload = Omit<BoardMember, 'id' | 'order' | 'hasAccount' | 'accountCreated'> & { order?: number };
 export type UpdateBoardMemberPayload = Partial<CreateBoardMemberPayload>;
-export type BoardPeriodPayload = Omit<BoardPeriod, 'id' | 'membersCount' | 'representativesCount' | 'groupPhoto'> & { groupPhoto: string };
-export type RepresentativePayload = Omit<SemesterRepresentative, 'id' | 'periodId' | 'email' | 'photo'> & {
+export type BoardPeriodPayload = Omit<BoardPeriod, 'id' | 'membersCount' | 'representativesCount'>;
+export type RepresentativePayload = Omit<SemesterRepresentative, 'id' | 'periodId' | 'email' | 'photo' | 'hasAccount' | 'accountCreated'> & {
   periodId?: string;
   email: string;
   photo: string;

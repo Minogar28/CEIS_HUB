@@ -39,7 +39,7 @@ export const AttachmentList: React.FC<AttachmentListProps> = ({ entity, entityId
             actions={
               <>
                 {file.mimeType === 'application/pdf' && (
-                  <a href={mediaUrl(file.url)} target="_blank" rel="noreferrer" className={linkClass} title={`Abrir ${file.name}`}>
+                  <a href={mediaUrl(file.url)} target="_blank" rel="noopener noreferrer" className={linkClass} title={`Abrir ${file.name}`}>
                     <ExternalLink className="h-4 w-4" />
                     <span className="sr-only">Abrir {file.name}</span>
                   </a>
