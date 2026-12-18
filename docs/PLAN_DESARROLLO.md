@@ -524,6 +524,13 @@ actual y dejan la plantilla de capas lista para que el resto de módulos sea rep
 ## Estado al 2026-12-17
 
 ### Implementado
+- **Pensum con jornada y año de creación:** cada versión indica si es diurna o nocturna (`shift`, migración
+  `20261218000019-jornada-pensum`; las existentes quedan diurnas) y su año de creación. Se ve en la administración, la página
+  pública y la guía de estudio.
+- **Filtros con el icono de filtro:** en Pensum y en la Guía de estudio, el pensum (con su propia búsqueda), el semestre y el área
+  se eligen en el menú de filtros, como en las tablas del panel. Malla y lista por semestre son iconos de tipo de vista.
+- **Guía de estudio:** el simulador admite los tres cortes (30 %, 30 % y 40 %): con dos dice cuánto falta para la meta y con
+  los tres calcula la definitiva (meta cumplida, bajo la meta o reprobada) y el promedio ponderado por créditos.
 - **Cuenta para cada integrante:** al registrar a alguien en la Junta Directiva o como representante se le crea un usuario
   con el rol **Miembro CEIS** (`seedbeds.read`, `documents.read`). Su contraseña inicial es su **código estudiantil** y al
   entrar por primera vez un diálogo que no se puede cerrar le pide crear una propia (`debe_cambiar_clave`). Si ya tenía cuenta
