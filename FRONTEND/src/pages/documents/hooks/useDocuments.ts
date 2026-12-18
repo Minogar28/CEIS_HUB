@@ -2,18 +2,24 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useClientPagination } from '@/hooks/useClientPagination';
+import { useStoredChoice } from '@/hooks/useStoredChoice';
 import {
   createFolder,
   deleteDocument,
   downloadDocument,
   listFolder,
   searchDocuments,
+  updateDocument,
   uploadDocument,
 } from '@/services/document.service';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { ApiError } from '@/helpers/apiError';
 import type { DocumentCategory, DriveItem, UploadTask } from '@/types/documents.types';
-import { isPreviewable } from '../helpers/documents';
+import { filterItems, isPreviewable } from '../helpers/documents';
+
+const VIEWS = ['grid', 'list'] as const;
+const PAGE_SIZE = 12;
 
 /** Estado + operaciones del gestor documental (navegación, búsqueda, subidas, CRUD). */
 export function useDocuments() {
@@ -21,7 +27,10 @@ export function useDocuments() {
   const canUpload = hasPermission(PERMISSIONS.DOCUMENTS_UPLOAD);
 
   const [folderId, setFolderId] = useState<string | null>(null);
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useStoredChoice('ceis_view_documents', VIEWS, 'grid');
+  const [kind, setKind] = useState('all');
+  const [category, setCategory] = useState('all');
+  const [visibility, setVisibility] = useState('all');
 
   const folder = useAsyncResource(() => listFolder(folderId), [folderId]);
   const breadcrumbs = folder.data?.breadcrumbs ?? [];
@@ -37,7 +46,7 @@ export function useDocuments() {
   const searchResults = debouncedTerm ? search.data : null;
 
   const [uploads, setUploads] = useState<UploadTask[]>([]);
-  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('General');
+  const [uploadCategory, setUploadCategory] = useState<DocumentCategory>(''); // '' = sin categoría
 
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
@@ -114,7 +123,7 @@ export function useDocuments() {
       await deleteDocument(pendingDelete.id);
       toast.success(`"${pendingDelete.name}" eliminado`);
       setPendingDelete(null);
-      folder.reload();
+      reload();
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar');
     } finally {
@@ -143,7 +152,24 @@ export function useDocuments() {
     }
   };
 
-  const visibleItems = searchResults ?? items;
+  const reload = () => {
+    folder.reload();
+    if (debouncedTerm) search.reload();
+  };
+
+  const togglePublic = async (item: DriveItem) => {
+    try {
+      await updateDocument(item.id, { isPublic: !item.isPublic });
+      toast.success(item.isPublic ? `"${item.name}" ya no está en el sitio` : `"${item.name}" publicado en "Sobre el CEIS"`);
+      reload();
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo cambiar la visibilidad');
+    }
+  };
+
+  const source = searchResults ?? items;
+  const filtered = filterItems(source, { kind, category, visibility });
+  const pagination = useClientPagination(filtered, PAGE_SIZE, [folderId, debouncedTerm, kind, category, visibility].join('|'));
   const activeUploads = uploads.filter((u) => u.status !== 'done');
   const currentFolderName = breadcrumbs[breadcrumbs.length - 1]?.name ?? 'la raíz';
 
@@ -171,7 +197,15 @@ export function useDocuments() {
     pendingDelete,
     setPendingDelete,
     isDeleting,
-    visibleItems,
+    pagination,
+    hasItems: source.length > 0,
+    kind,
+    setKind,
+    category,
+    setCategory,
+    visibility,
+    setVisibility,
+    togglePublic,
     currentFolderName,
     uploadFiles,
     submitFolder,

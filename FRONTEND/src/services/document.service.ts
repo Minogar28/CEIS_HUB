@@ -2,6 +2,7 @@ import type {
   CreateFolderPayload,
   DriveItem,
   FolderListing,
+  PublicDocument,
   UpdateDriveItemPayload,
   UploadPayload,
 } from '@/types/documents.types';
@@ -28,6 +29,11 @@ export function listFolder(parentId: string | null = null): Promise<FolderListin
 /** GET /api/documents/search?q= — recorre todo el árbol, no solo la carpeta actual. */
 export function searchDocuments(query: string): Promise<DriveItem[]> {
   return request<DriveItem[]>({ method: 'GET', url: '/documents/search', params: { q: query } });
+}
+
+/** GET /api/documents/public — sin sesión; los publicados en "Sobre el CEIS". */
+export function listPublicDocuments(): Promise<PublicDocument[]> {
+  return request<PublicDocument[]>({ url: '/documents/public' });
 }
 
 /** GET /api/documents/:id */
@@ -58,7 +64,7 @@ export async function uploadDocument(
   return upload<DriveItem>('/documents/upload', form, onProgress);
 }
 
-/** PATCH /api/documents/:id — renombrar, recategorizar o mover. Requiere documents.update */
+/** PATCH /api/documents/:id — renombrar, recategorizar, mover o publicar en el sitio. Requiere documents.update */
 export function updateDocument(id: string, payload: UpdateDriveItemPayload): Promise<DriveItem> {
   return request<DriveItem>({ method: 'PATCH', url: `/documents/${id}`, data: payload });
 }
@@ -72,8 +78,8 @@ export function deleteDocument(id: string): Promise<void> {
  * GET /api/documents/:id/download — responde con el binario; el backend hace de
  * proxy autenticado hacia Drive y valida documents.read.
  *
- * Se descarga como blob en vez de apuntar un <a href> al endpoint porque un enlace
- * directo no lleva la cabecera Authorization. Para previsualizar se usa el
+ * Se descarga como blob, y no con un <a href>, para renovar la sesión si hace falta
+ * y poder mostrar los errores. Para previsualizar se usa el
  * `previewUrl` del item, que el backend firma con vencimiento corto.
  */
 export async function downloadDocument(item: DriveItem): Promise<void> {

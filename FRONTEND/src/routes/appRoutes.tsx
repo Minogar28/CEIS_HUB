@@ -195,6 +195,12 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     permission: PERMISSIONS.CONTACT_READ,
     menu: { section: 'Contenido', label: 'Mensajes de contacto', icon: Mail },
   },
+  {
+    path: ROUTES.adminForms,
+    page: FormsPage,
+    permission: PERMISSIONS.FORMS_READ,
+    menu: { section: 'Contenido', label: 'Formularios', icon: ClipboardList },
+  },
 
   // Institucional
   {
