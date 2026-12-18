@@ -66,6 +66,7 @@ export interface GuardedRouteDef extends RouteDef {
 const Home = lazy(() => import('@/pages/home'));
 const News = lazy(() => import('@/pages/news'));
 const Events = lazy(() => import('@/pages/events'));
+const Calendar = lazy(() => import('@/pages/calendar'));
 const Curriculum = lazy(() => import('@/pages/curriculum'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
@@ -77,6 +78,7 @@ export const PUBLIC_ROUTES: RouteDef[] = [
   { path: ROUTES.home, page: Home, requiresAuth: true },
   { path: ROUTES.news, page: News },
   { path: ROUTES.events, page: Events },
+  { path: ROUTES.calendar, page: Calendar },
   { path: ROUTES.curriculum, page: Curriculum },
   { path: ROUTES.seedbeds, page: Seedbeds },
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
@@ -180,6 +182,12 @@ export const ADMIN_ROUTES: GuardedRouteDef[] = [
     page: EventsAdmin,
     permission: PERMISSIONS.EVENTS_READ,
     menu: { section: 'Contenido', label: 'Eventos', icon: CalendarDays },
+  },
+  {
+    path: ROUTES.adminCalendar,
+    page: CalendarAdmin,
+    anyPermission: [PERMISSIONS.NEWS_READ, PERMISSIONS.EVENTS_READ],
+    menu: { section: 'Contenido', label: 'Calendario', icon: CalendarRange },
   },
   {
     path: ROUTES.adminContact,
