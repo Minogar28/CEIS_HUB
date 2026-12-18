@@ -6,8 +6,8 @@ export interface AvatarProps {
   name?: string | null;
   src?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-  /** circle = foto de perfil; rounded = logo de semillero. */
-  shape?: 'circle' | 'rounded';
+  /** circle = foto de perfil; rounded = logo de semillero (completo); photo = retrato en cuadro (recortado). */
+  shape?: 'circle' | 'rounded' | 'photo';
   className?: string;
 }
 
@@ -46,7 +46,7 @@ export const Avatar: React.FC<AvatarProps> = ({ name, src, size = 'md', shape = 
           alt={name ? `Foto de ${name}` : ''}
           loading="lazy"
           decoding="async"
-          className={cn('w-full h-full', shape === 'circle' ? 'object-cover' : 'object-contain p-[8%] bg-white dark:bg-white/90')}
+          className={cn('w-full h-full', shape === 'rounded' ? 'object-contain p-[8%] bg-white dark:bg-white/90' : 'object-cover')}
           onError={() => setFailedUrl(url ?? null)}
         />
       ) : (

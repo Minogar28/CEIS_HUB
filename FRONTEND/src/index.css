@@ -7,13 +7,28 @@
 
 @theme {
   /* Identidad de marca CEIS — constante en ambos temas */
-  --color-ceis-primary: #1c8793;
+  --color-ceis-primary: #15717b;
   --color-ceis-secondary: #32c5af;
   --color-ceis-dark: #0f4c81;
   --color-ceis-accent: #4677ea;
   --color-ceis-accent-dark: #2727aa;
   --color-udec-blue: #003366;
   --color-udec-yellow: #f59e0b;
+  /* Turquesa de botones con texto blanco (5:1) y su hover */
+  --color-ceis-primary-strong: #15717b;
+  --color-ceis-primary-deep: #115e67;
+  /* Pistas del fondo de circuitos sobre azul oscuro, y ese azul */
+  --color-circuit: #60a5fa;
+  --color-night: #0b1e3f;
+  /* Pie de página: siempre oscuro, en los dos temas */
+  --color-footer: #0f172a;
+  --color-footer-line: #1e293b;
+  --color-footer-heading: #e2e8f0;
+  --color-footer-text: #cbd5e1;
+  --color-footer-muted: #94a3b8;
+  /* Marca de WhatsApp y su texto (contraste ~10:1) */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-ink: #0b1f14;
 
   /* Tokens semánticos: apuntan a variables conmutables por tema.
      Usar `bg-surface`, `text-fg`, `border-border`… en vez de slate-* crudo. */
@@ -35,7 +50,7 @@
   --surface-2: #f8fafc;
   --surface-3: #f1f5f9;
   --fg: #1e293b;
-  --fg-muted: #64748b;
+  --fg-muted: #5b6474;
   --fg-subtle: #94a3b8;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
@@ -206,4 +221,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Atribución de React Flow (pensum): gris con contraste AA sobre el fondo del lienzo */
+.react-flow__attribution a {
+  color: var(--fg-muted) !important;
 }
