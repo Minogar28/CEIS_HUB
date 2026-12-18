@@ -31,6 +31,8 @@ test.describe('Catálogos, pensums y canal de WhatsApp', () => {
   test('el pensum público busca entre las versiones y muestra la elegida', async ({ page }) => {
     const list = (await (await page.request.get('/api/curricula')).json()) as { code: string; name: string }[];
     await page.goto('/pensum');
+    // El pensum se elige en el menú de filtros, con su propia búsqueda
+    await page.getByRole('button', { name: 'Filtros' }).click();
     const search = page.getByRole('searchbox', { name: 'Buscar pensum' });
     await expect(search).toBeVisible();
     await search.fill('no-existe-zzz');

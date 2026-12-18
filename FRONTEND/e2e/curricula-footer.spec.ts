@@ -17,7 +17,8 @@ test.describe('Pensum con varias versiones', () => {
     let dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nombre').fill(`Pensum ${code}`);
     await dialog.getByLabel('Código').fill(code);
-    await dialog.getByLabel('Año').fill('2015');
+    await dialog.getByLabel('Año de creación').fill('2015');
+    await dialog.getByLabel('Jornada').selectOption('night');
     await dialog.getByRole('button', { name: 'Crear pensum' }).click();
     await expect(page).toHaveURL(/\/admin\/pensum\/\d+/);
     await expect(page.getByRole('heading', { name: `Pensum ${code}` })).toBeVisible();
@@ -31,7 +32,11 @@ test.describe('Pensum con varias versiones', () => {
     await expect(page.getByText('Asignatura añadida')).toBeVisible();
 
     await page.goto(`/pensum?pensum=${code}`);
+    // El pensum elegido se resume arriba, con su año de creación y jornada
+    await expect(page.getByText(`${code} · Creado en 2015 · Jornada nocturna`)).toBeVisible();
+    await page.getByRole('button', { name: 'Filtros' }).click();
     await expect(page.getByRole('radio', { name: new RegExp(`Pensum ${code}`) })).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
     await expect(page.getByText('Fundamentos E2E')).toBeVisible();
   });
 

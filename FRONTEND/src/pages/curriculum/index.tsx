@@ -1,26 +1,37 @@
 import React, { lazy, Suspense } from 'react';
-import { BookOpen, GraduationCap, ListChecks, RotateCcw, Search, X } from 'lucide-react';
+import { BookMarked, BookOpen, GraduationCap, ListChecks, RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CardGridState } from '@/components/ui/CardGridState';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { FilterChip } from '@/components/ui/FilterChip';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { Switch } from '@/components/ui/Switch';
+import { ViewSwitch } from '@/components/ui/ViewSwitch';
 import { useSiteSection } from '@/hooks/useSiteModules';
+import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
 import { useAreas } from './hooks/useAreas';
 import { useCurriculum } from './hooks/useCurriculum';
-import { CurriculumPicker } from './components/CurriculumPicker';
 import { SemesterSection } from './components/SemesterSection';
 import { SubjectDetailModal } from './components/SubjectDetailModal';
 
 // React Flow solo se descarga si se abre la malla
 const CurriculumMap = lazy(() => import('./components/CurriculumMap'));
 
+const CURRICULUM_VIEWS = ['malla', 'lista'] as const;
+
 export const Curriculum: React.FC = () => {
   const c = useCurriculum();
   const header = useSiteSection('curriculum', 'header');
   const areas = useAreas(c.subjects);
+  // Vigentes primero y, en cada grupo, el más reciente arriba
+  const curriculumOptions = [...c.curricula]
+    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || b.year - a.year)
+    .map((v) => ({
+      value: v.code,
+      label: v.name,
+      description: `${v.code} · ${v.year} · ${CURRICULUM_SHIFT_LABELS[v.shift] ?? 'Diurna'} · ${v.subjectsCount} materias${v.isCurrent ? '' : ' · no vigente'}`,
+    }));
 
   return (
     <>
@@ -46,14 +57,19 @@ export const Curriculum: React.FC = () => {
           }
         />
 
-        {/* Versiones del pensum: se busca entre todas y la malla de abajo es la de la elegida */}
-        {c.curricula.length > 0 && (
-          <div className="space-y-2">
-            <CurriculumPicker curricula={c.curricula} activeCode={c.activeCode} onSelect={c.selectCurriculum} />
-            {c.curriculum && !c.curriculum.isCurrent && (
-              <p className="text-xs text-amber-700 dark:text-amber-300">Esta versión ya no está vigente; se conserva como referencia.</p>
+        {c.curriculum && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted" aria-live="polite">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-fg">
+              <BookMarked className="h-4 w-4 text-ceis-primary" aria-hidden />
+              {c.curriculum.name}
+            </span>
+            <span className="tabular-nums">
+              {c.curriculum.code} · Creado en {c.curriculum.year} · Jornada {(CURRICULUM_SHIFT_LABELS[c.curriculum.shift] ?? 'Diurna').toLowerCase()}
+            </span>
+            {!c.curriculum.isCurrent && (
+              <span className="text-amber-700 dark:text-amber-300">No vigente: se conserva como referencia</span>
             )}
-          </div>
+          </p>
         )}
 
         {c.simulatorMode && (
@@ -90,64 +106,43 @@ export const Curriculum: React.FC = () => {
           </section>
         )}
 
-        {/* Filtros */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-1" role="group" aria-label="Vista">
-            <FilterChip selected={c.view === 'malla'} onClick={() => c.setView('malla')}>
-              Malla
-            </FilterChip>
-            <FilterChip selected={c.view === 'lista'} onClick={() => c.setView('lista')}>
-              Lista por semestre
-            </FilterChip>
-          </div>
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" />
-              <input
-                type="text"
-                aria-label="Buscar materia"
-                placeholder="Buscar materia por nombre, código o tema…"
-                value={c.searchTerm}
-                onChange={(e) => c.setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface py-2.5 pl-10 pr-10 text-sm text-fg placeholder:text-fg-subtle focus:border-ceis-primary focus:outline-none focus:ring-4 focus:ring-ceis-primary/15"
-              />
-              {c.searchTerm && (
-                <button
-                  type="button"
-                  aria-label="Limpiar búsqueda"
-                  onClick={() => c.setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-fg-subtle hover:text-fg-muted"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex w-full items-center gap-1 overflow-x-auto pb-1 scrollbar-none sm:w-auto" role="group" aria-label="Semestre">
-              <FilterChip selected={c.selectedSemester === 'all'} onClick={() => c.setSelectedSemester('all')}>
-                Todos
-              </FilterChip>
-              {c.semesters.map((sem) => (
-                <FilterChip key={sem} selected={c.selectedSemester === sem} onClick={() => c.setSelectedSemester(sem)}>
-                  S{sem}
-                  <span className="sr-only">: semestre {sem}</span>
-                </FilterChip>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Área de conocimiento">
-            <FilterChip selected={c.selectedArea === 'all'} onClick={() => c.setSelectedArea('all')}>
-              Todas las áreas
-            </FilterChip>
-            {areas.used.map((area) => (
-              <FilterChip key={area.key} selected={c.selectedArea === area.key} onClick={() => c.setSelectedArea(area.key)}>
-                <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: area.color }} aria-hidden />
-                {area.name}
-              </FilterChip>
-            ))}
-          </div>
-        </div>
+        {/* Búsqueda de materias; pensum, semestre y área van en el menú de filtros */}
+        {c.curricula.length > 0 && (
+          <TableToolbar
+            search={{ value: c.searchTerm, onChange: c.setSearchTerm, placeholder: 'Buscar materia por nombre, código o tema…', label: 'Buscar materia' }}
+            filters={[
+              {
+                key: 'curriculum',
+                type: 'search-list',
+                label: 'Pensum',
+                required: true,
+                value: c.activeCode ?? '',
+                onChange: c.selectCurriculum,
+                searchLabel: 'Buscar pensum',
+                searchPlaceholder: 'Nombre, código, año o jornada',
+                emptyText: 'Ningún pensum coincide con la búsqueda.',
+                options: curriculumOptions,
+              },
+              {
+                key: 'semester',
+                label: 'Semestre',
+                value: String(c.selectedSemester),
+                onChange: (v) => c.setSelectedSemester(v === 'all' ? 'all' : Number(v)),
+                options: [{ value: 'all', label: 'Todos los semestres' }, ...c.semesters.map((s) => ({ value: String(s), label: `Semestre ${s}` }))],
+              },
+              {
+                key: 'area',
+                label: 'Área de conocimiento',
+                value: c.selectedArea,
+                onChange: (v) => c.setSelectedArea(v),
+                options: [{ value: 'all', label: 'Todas las áreas' }, ...areas.used.map((a) => ({ value: a.key, label: a.name }))],
+              },
+            ]}
+          >
+            {/* Malla o lista por semestre: iconos, como el tipo de vista de noticias y eventos */}
+            <ViewSwitch views={CURRICULUM_VIEWS} value={c.view} onChange={c.setView} />
+          </TableToolbar>
+        )}
 
         <CardGridState isLoading={c.isLoading} error={c.error} onRetry={c.reload}>
           {c.curricula.length === 0 ? (
