@@ -69,15 +69,26 @@ export const SemesterTips: React.FC<{ tips: SemesterTip[]; semester: number }> =
   );
 
 /** Recursos de apoyo agrupados por asignatura del semestre. */
-export const SubjectResources: React.FC<{ subjects: GuideSubject[]; semester: number }> = ({ subjects, semester }) => {
-  const withResources = subjects.filter((s) => s.resources.length > 0);
+export const SubjectResources: React.FC<{
+  subjects: GuideSubject[];
+  semester: number;
+  /** Asignaturas que deja ver la búsqueda (null = todas). */
+  visibleCodes: Set<string> | null;
+}> = ({ subjects, semester, visibleCodes }) => {
+  const withResources = subjects.filter((s) => s.resources.length > 0 && (!visibleCodes || visibleCodes.has(s.code)));
   return (
     <section aria-label={`Recursos del semestre ${semester}`} className="space-y-4">
       <div className="space-y-1">
         <h2 className="text-xl font-bold text-fg">Recursos por asignatura</h2>
         <p className="text-sm text-fg-muted">Videos, lecturas y herramientas recomendadas para cada materia del semestre {semester}.</p>
       </div>
-      {withResources.length === 0 ? (
+      {withResources.length === 0 && visibleCodes ? (
+        <EmptyState
+          icon={<BookOpen className="h-6 w-6" />}
+          title="Sin recursos que coincidan"
+          description="Prueba con otro nombre o código de asignatura."
+        />
+      ) : withResources.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
           title="Aún no hay recursos para este semestre"

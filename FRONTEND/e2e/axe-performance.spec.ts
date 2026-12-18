@@ -17,6 +17,7 @@ test.describe('Accesibilidad con axe', () => {
     ['/eventos', '#main-content'],
     ['/semilleros', '#main-content'],
     ['/pensum', '#main-content'],
+    ['/guia-estudio', '#main-content'],
     ['/ceis', '#main-content'],
     ['/login', 'form'],
     ['/no-existe-esta-pagina', 'h1'],
