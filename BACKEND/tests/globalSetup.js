@@ -21,5 +21,7 @@ module.exports = async () => {
   const { migrator, seeder } = require('../src/Database/migrator');
   await migrator.up();
   await seeder.up();
+  // Las pruebas usan los catálogos de ejemplo (una BD real los crea desde el panel)
+  await require('../scripts/seed-catalogs').seedCatalogs(sequelize, config.companyId);
   await sequelize.close();
 };

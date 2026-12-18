@@ -2,6 +2,8 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const catalogs = require('../Catalog');
+const reactions = require('../../Repositories/Reaction');
 const media = require('../MediaFile');
 const { uniqueSlug } = require('../../Shared/slugify');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
@@ -32,6 +34,8 @@ const list = async (query, actor) => {
     type: isFilterSet(query.type) ? query.type : undefined,
     status: isFilterSet(query.status) ? query.status : undefined,
     statuses: tabStatuses,
+    from: query.from,
+    to: query.to,
     order: params.order,
     limit: params.limit,
     offset: params.offset,
@@ -53,6 +57,7 @@ const assertDates = ({ startDate, endDate }) => {
 const create = async (payload, actor) => {
   assertDates(payload);
   return sequelize.transaction(async (transaction) => {
+    payload = { ...payload, type: await catalogs.assertValue('event_types', payload.type, actor.companyId, 'type', transaction) };
     const slug = await uniqueSlug(payload.title, async (s) => Boolean(await repository.findBySlug(s, actor.companyId, { transaction })));
     const event = await repository.create(
       { ...toAttributes(payload), slug, companyId: actor.companyId, createdBy: actor.id },
@@ -66,6 +71,9 @@ const create = async (payload, actor) => {
 const update = async (id, payload, actor) =>
   sequelize.transaction(async (transaction) => {
     const event = await findOrFail({ id, companyId: actor.companyId }, { transaction });
+    if (payload.type !== undefined) {
+      payload = { ...payload, type: await catalogs.assertValue('event_types', payload.type, actor.companyId, 'type', transaction) };
+    }
     assertDates({ startDate: payload.startDate || event.date, endDate: payload.endDate === undefined ? event.endDate : payload.endDate });
     const previousImage = event.imageUrl;
     await repository.update(event, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
@@ -80,6 +88,7 @@ const remove = async (id, actor) =>
     await repository.destroy(event, { transaction });
     await media.releaseImages([event.imageUrl], [], transaction);
     await media.removeAttachmentsOf('events', event.id, transaction);
+    await reactions.removeFor('events', event.id, { transaction });
     await audit.log({ actor, action: 'events.delete', entity: 'events', entityId: event.id, metadata: { title: event.title }, transaction });
   });
 

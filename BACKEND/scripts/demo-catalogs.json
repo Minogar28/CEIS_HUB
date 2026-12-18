@@ -1,0 +1,13 @@
+{
+  "research_lines": ["Ingeniería de Software", "Inteligencia Artificial", "Ciencia de Datos", "Redes y Telecomunicaciones", "Ciberseguridad", "Sistemas Embebidos", "Realidad Extendida", "Informática Educativa"],
+  "curriculum_areas": [
+    { "key": "software", "name": "Ing. de Software y Programación", "color": "#8b5cf6" },
+    { "key": "math", "name": "Matemáticas y Ciencias Básicas", "color": "#3b82f6" },
+    { "key": "networks", "name": "Redes, Arquitectura y Hardware", "color": "#10b981" },
+    { "key": "data", "name": "Sistemas de Información y Datos", "color": "#f59e0b" },
+    { "key": "humanities", "name": "Gestión y Humanidades", "color": "#ec4899" }
+  ],
+  "news_categories": ["Académico", "CEIS", "Convocatorias", "Facultad", "Investigación"],
+  "event_types": ["Congreso", "Hackathon", "Taller", "Asamblea", "Torneo"],
+  "document_categories": ["Estatutos", "Reglamentos", "Actas", "Guías", "Convocatorias", "Semilleros", "General"]
+}

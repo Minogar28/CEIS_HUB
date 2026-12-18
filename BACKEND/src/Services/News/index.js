@@ -2,8 +2,11 @@ const config = require('../../Config');
 const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
+const catalogs = require('../Catalog');
+const reactions = require('../../Repositories/Reaction');
 const media = require('../MediaFile');
 const { uniqueSlug } = require('../../Shared/slugify');
+const { addDays, startOfDay } = require('../../Shared/calendarDate');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
 const repository = require('../../Repositories/News');
 const { toNewsDto } = require('../../Mappers/content');
@@ -40,6 +43,8 @@ const list = async (query, actor) => {
     search: params.search,
     category: isFilterSet(query.category) ? query.category : undefined,
     featured: query.featured === undefined ? undefined : query.featured,
+    from: query.from && startOfDay(query.from),
+    to: query.to && startOfDay(addDays(query.to, 1)),
     order: params.order,
     limit: params.limit,
     offset: params.offset,
@@ -56,6 +61,7 @@ const get = async (idOrSlug, actor) => {
 
 const create = async (payload, actor) =>
   sequelize.transaction(async (transaction) => {
+    payload = { ...payload, category: await catalogs.assertValue('news_categories', payload.category, actor.companyId, 'category', transaction) };
     const slug = await uniqueSlug(payload.title, async (s) => Boolean(await repository.findBySlug(s, actor.companyId, { transaction })));
     const news = await repository.create(
       { ...toAttributes(payload), slug, companyId: actor.companyId, createdBy: actor.id },
@@ -68,6 +74,9 @@ const create = async (payload, actor) =>
 const update = async (id, payload, actor) =>
   sequelize.transaction(async (transaction) => {
     const news = await getOrFail(id, actor, { transaction });
+    if (payload.category !== undefined) {
+      payload = { ...payload, category: await catalogs.assertValue('news_categories', payload.category, actor.companyId, 'category', transaction) };
+    }
     const previous = [news.imageUrl, news.authorAvatarUrl];
     await repository.update(news, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
     await media.releaseImages(previous, [news.imageUrl, news.authorAvatarUrl], transaction);
@@ -81,6 +90,7 @@ const remove = async (id, actor) =>
     await repository.destroy(news, { transaction });
     await media.releaseImages([news.imageUrl, news.authorAvatarUrl], [], transaction);
     await media.removeAttachmentsOf('news', news.id, transaction);
+    await reactions.removeFor('news', news.id, { transaction });
     await audit.log({ actor, action: 'news.delete', entity: 'news', entityId: news.id, metadata: { title: news.title }, transaction });
   });
 

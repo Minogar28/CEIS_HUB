@@ -25,6 +25,9 @@ const models = {
   Curriculum: require('./Curriculum'),
   CurriculumSubject: require('./CurriculumSubject'),
   SiteSetting: require('./SiteSetting'),
+  Catalog: require('./Catalog'),
+  GoogleIntegration: require('./GoogleIntegration'),
+  Form: require('./Form'),
 };
 
 Object.values(models).forEach((model) => {
