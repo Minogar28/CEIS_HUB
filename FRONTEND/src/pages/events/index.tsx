@@ -3,13 +3,12 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { CardGridState } from '@/components/ui/CardGridState';
 import { ContentList } from '@/components/ui/ContentRow';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { FilterChip } from '@/components/ui/FilterChip';
 import { Pagination } from '@/components/ui/Pagination';
 import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ViewSwitch } from '@/components/ui/ViewSwitch';
 import { useSiteSection } from '@/hooks/useSiteModules';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
-import { cn, scrollToTop } from '@/helpers/utils';
+import { scrollToTop } from '@/helpers/utils';
 import { ContentCalendar } from '@/pages/calendar/components/ContentCalendar';
 import { useEvents } from './hooks/useEvents';
 import { useCatalogNames } from '@/hooks/useCatalogs';
@@ -17,54 +16,43 @@ import { ALL_EVENT_TYPES, type EventTab } from './helpers/events';
 import { EventDialogs } from './components/EventDialogs';
 import { EventRow } from './components/EventRow';
 import { EventsGrid } from './components/EventsGrid';
+import { SegmentedControl, type SegmentedOption } from '@/components/ui/SegmentedControl';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 
 const VIEWS = ['grid', 'list', 'calendar'] as const;
 
 export const Events: React.FC = () => {
   const e = useEvents();
-  const types = [ALL_EVENT_TYPES, ...useCatalogNames('event_types')];
+  const types = useCatalogNames('event_types');
   const header = useSiteSection('events', 'header');
   const [view, setView] = useStoredChoice('ceis_view_events', VIEWS, 'grid');
 
-  const tabs: [EventTab, string][] = [
-    ['upcoming', `Próximos (${e.openCount})`],
-    ['past', `Pasados (${e.pastCount})`],
+  const tabs: SegmentedOption<EventTab>[] = [
+    { value: 'upcoming', label: `Próximos (${e.openCount})` },
+    { value: 'past', label: `Pasados (${e.pastCount})` },
   ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       <PublicPageHeader title={header?.title} description={header?.subtitle} />
 
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-b border-border pb-4">
-        <div className="flex w-full items-center justify-between gap-3 md:w-auto">
-          {/* El calendario ya sitúa cada evento en el tiempo: las pestañas sobran */}
-          {view !== 'calendar' && (
-            <div className="flex items-center gap-2 bg-surface-3 p-1 rounded-2xl">
-              {tabs.map(([tab, label]) => (
-                <button
-                  key={tab}
-                  type="button"
-                  aria-pressed={e.activeTab === tab}
-                  onClick={() => e.setActiveTab(tab)}
-                  className={cn(
-                    'px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer',
-                    e.activeTab === tab ? 'bg-surface text-ceis-primary shadow-sm' : 'text-fg-muted hover:text-fg'
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-          <ViewSwitch views={VIEWS} value={view} onChange={setView} />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 scrollbar-none" role="group" aria-label="Tipo de evento">
-          {types.map((type) => (
-            <FilterChip key={type} selected={e.selectedType === type} onClick={() => e.setSelectedType(type)}>
-              {type}
-            </FilterChip>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        {/* El calendario ya sitúa cada evento en el tiempo: las pestañas sobran */}
+        {view !== 'calendar' && <SegmentedControl label="Eventos" options={tabs} value={e.activeTab} onChange={e.setActiveTab} />}
+        <div className="ml-auto">
+          <TableToolbar
+            filters={[
+              {
+                key: 'type',
+                label: 'Tipo de evento',
+                value: e.selectedType === ALL_EVENT_TYPES ? 'all' : e.selectedType,
+                onChange: (v) => e.setSelectedType(v === 'all' ? ALL_EVENT_TYPES : v),
+                options: [{ value: 'all', label: 'Todos los tipos' }, ...types.map((t) => ({ value: t, label: t }))],
+              },
+            ]}
+          >
+            <ViewSwitch views={VIEWS} value={view} onChange={setView} />
+          </TableToolbar>
         </div>
       </div>
 

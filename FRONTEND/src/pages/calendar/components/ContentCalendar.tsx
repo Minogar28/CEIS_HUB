@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { periodTitle, type CalendarItem, type CalendarSpan } from '@/helpers/calendar';
 import { cn, formatDate, parseDate } from '@/helpers/utils';
@@ -12,11 +13,12 @@ import type { AcademicEvent } from '@/types/events.types';
 import type { NewsArticle } from '@/types/news.types';
 import { useContentCalendar, type CalendarFilters } from '../hooks/useContentCalendar';
 import { CalendarEntry } from './CalendarEntry';
+import { SegmentedControl, type SegmentedOption } from '@/components/ui/SegmentedControl';
 
 const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-const SPAN_LABELS: [CalendarSpan, string][] = [
-  ['month', 'Mes'],
-  ['week', 'Semana'],
+const SPAN_OPTIONS: SegmentedOption<CalendarSpan>[] = [
+  { value: 'month', label: 'Mes' },
+  { value: 'week', label: 'Semana' },
 ];
 const MAX_PER_CELL = 3;
 
@@ -56,9 +58,9 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
           {periodTitle(c.anchor, c.span)}
         </h2>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" className="p-2" onClick={() => c.move(-1)} aria-label="Periodo anterior">
+          <IconButton label="Periodo anterior" onClick={() => c.move(-1)}>
             <ChevronLeft className="h-4 w-4" />
-          </Button>
+          </IconButton>
           <Button
             variant="outline"
             size="sm"
@@ -69,27 +71,12 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
           >
             Hoy
           </Button>
-          <Button variant="ghost" size="sm" className="p-2" onClick={() => c.move(1)} aria-label="Periodo siguiente">
+          <IconButton label="Periodo siguiente" onClick={() => c.move(1)}>
             <ChevronRight className="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <div role="group" aria-label="Periodo" className="flex rounded-xl bg-surface-3 p-1">
-            {SPAN_LABELS.map(([span, label]) => (
-              <button
-                key={span}
-                type="button"
-                aria-pressed={c.span === span}
-                onClick={() => c.setSpan(span)}
-                className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer',
-                  c.span === span ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl label="Periodo" options={SPAN_OPTIONS} value={c.span} onChange={c.setSpan} />
           {actions}
         </div>
       </div>
