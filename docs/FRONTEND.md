@@ -13,7 +13,9 @@ Portal del Consejo Estudiantil de Ingeniería de Sistemas (UdeC). Sitio público
 | Estado | React Context (`states/`) — sin Redux/Zustand |
 | HTTP | `fetch` nativo (`services/http.ts`: `request` JSON, `requestBlob`, `upload` con progreso vía XHR) |
 | Formularios | React Hook Form + Zod |
-| Iconos / Notificaciones | lucide-react · sonner |
+| Iconos / Notificaciones | lucide-react (única librería; el logo de WhatsApp va en línea) · sonner |
+| Diagramas | React Flow (`@xyflow/react`): malla curricular descargable en PNG |
+| Efectos | Componentes de React Bits copiados en `components/reactbits/` (BranchedMenu, SpotlightCard, PulseHeart, PeekRating, Lanyard, ChromaGrid, Stepper…) |
 
 ## Arquitectura
 
@@ -26,9 +28,27 @@ types/ → helpers/ → services/ → hooks/ → components/pages/
 - **`pages/<modulo>/`** — cada módulo es una feature autocontenida: vista `index.tsx` (solo composición/presentación) + `components/` (UI propia), `hooks/` (toda la lógica y estado) y `helpers/` (funciones puras, schemas, constantes).
 - **`services/`** — única capa que habla con el backend. Ningún componente llama HTTP directamente. Los nombres de campos son los mismos que devuelve la API (`firstName`, `lastName`, `publishedAt`, `startDate`…): no hay capa de traducción.
 - **`states/`** — contextos globales (`AuthContext`, `ThemeContext`, `ScrollContext`). Los permisos vienen resueltos del backend (`user.permissions`); el frontend solo filtra navegación, **la seguridad real vive en el servidor**.
-- **`routes/appRoutes.tsx`** — FUENTE ÚNICA DE VERDAD de navegación: alimenta el Router, los guards de permiso y el menú lateral (`useAppMenu`).
+- **`routes/appRoutes.tsx`** — FUENTE ÚNICA DE VERDAD de navegación del panel: alimenta el Router, los guards de permiso y el menú lateral (`useAppMenu`).
+- **`routes/publicNav.ts`** — las páginas públicas (`PUBLIC_PAGES`): nombre, descripción, ícono y grupo. De ahí salen la barra superior y la paleta de comandos.
+- **Datos del servidor compartidos** (pie, contenido de las páginas, catálogos): `hooks/createSharedResource.ts`, un pedido por pestaña.
+- **Hooks sin JSX:** devuelven datos (`icon: 'arrow'`, `decor: 'logo'`) y el componente decide qué pintar.
+- **Colores:** tokens en `index.css` (`ceis-*`, `circuit`, `night`, `footer-*`, `whatsapp`). Los botones principales son de un solo color.
+- **`components/dusk/`** — Carousel (DuskUI, adaptado) y HyperText (propia, con la API de DuskUI). Los de React Bits siguen en `components/reactbits/` en `.jsx`; se pasan a `.tsx` cuando se cambian.
 - **`layouts/`** — `DefaultLayout` (zona pública: `PublicHeader`/`PublicFooter`), `VerticalLayout` (panel: `LeftSideBar`/`Topbar`), `AuthLayout`, `PageHeader`; hooks de layout en `layouts/hooks/`.
-- **`data/`** — contenido institucional estático que no se edita desde el panel (pensum, direcciones, comités).
+- **Botón «Panel»:** `canUsePanel` (`helpers/permissions.ts`) lo muestra a toda cuenta con algún permiso distinto de los
+  de un estudiante (`seedbeds.read`, `documents.read`). Así un tutor, un editor o un rol nuevo llegan al panel sin
+  tocar código, y el menú lateral les muestra solo lo que su rol permite.
+- **`data/`** — solo catálogos fijos (áreas del pensum). El contenido de las páginas y del pie **no** está en el código: sale de la BD (`/site`) y mientras llega se ve el esqueleto.
+
+### Sesión
+
+Los tokens viven en cookies `HttpOnly`; el frontend solo guarda el usuario para pintar sin esperar. Ante un 401, `http.ts` renueva la sesión una sola vez aunque fallen varias peticiones (`services/session.ts`) y repite la petición.
+
+### Tablas y listados
+
+- Toda tabla usa `DataTable` con `<Pagination />` en `footer`; la paginación se ve siempre, también con una sola página.
+- Encima solo va `<TableToolbar search filters />`: un buscador y **un único icono de filtros** (`FilterMenu`) que abre los de esa tabla. No se ponen desplegables sueltos.
+- El estado de crear, editar y eliminar sale de `useCrudResource`; la vista elegida (cuadrícula, lista, calendario) se recuerda con `useStoredChoice`.
 
 ## Árbol de carpetas
 
@@ -37,21 +57,25 @@ src/
 ├── assets/
 ├── components/          # UI compartida
 │   ├── ui/              # primitivas agnósticas (Button, Input, Card, DataTable…)
-│   └── auth/
+│   ├── reactbits/       # componentes de React Bits adaptados (jsx + css + d.ts)
+│   ├── effects/         # CircuitBackdrop, GlowCard, Reveal, CountUp
+│   ├── reactions/       # corazón y estrellas (useReactions)
+│   ├── account/         # menú de la cuenta y cambio de contraseña
+│   └── auth/  ceis/  charts/  media/
 ├── config/api.ts        # API_URL (VITE_API_URL)
 ├── helpers/             # utils, apiError, permissions (SSOT), validations/
 ├── hooks/               # hooks globales (useAuth, usePaginatedList…)
 ├── layouts/             # DefaultLayout, VerticalLayout, PageHeader
 │   ├── LeftSideBar/  Topbar/   PublicHeader.tsx  PublicFooter.tsx
 │   └── hooks/           # useAppMenu, useSidebar, usePublicHeader
-├── data/                # contenido estático (pensum, info institucional)
+├── data/                # colores por defecto de las áreas (los catálogos están en la BD)
 ├── pages/               # features
 │   └── <modulo>/
 │       ├── index.tsx        # vista: solo JSX + su hook
 │       ├── components/      # UI del módulo (sin lógica)
 │       ├── hooks/           # estado + efectos + llamadas a services
 │       ├── helpers/         # funciones puras, schemas zod, constantes
-│       └── admin/           # vistas ruteadas del panel (seedbeds)
+│       └── admin/           # vistas del panel junto a su página pública (events, seedbeds, curriculum, about)
 ├── routes/              # routes.ts (paths), appRoutes.tsx (tabla), Router.tsx, ProtectedRoute.tsx
 ├── services/            # http.ts, <dominio>.service.ts
 ├── states/              # AuthContext, ThemeContext, ScrollContext
@@ -88,6 +112,20 @@ VITE_API_URL=/api        # el proxy de vite.config.ts lo manda al backend (:8090
 npm run dev        # desarrollo (http://localhost:5173)
 npm run build      # tsc + vite build
 npm run lint       # eslint
-npm test           # vitest: funciones puras de src/helpers
+npm test           # vitest: funciones puras y contrato con el backend
 npm run test:e2e   # playwright: levanta el backend (:8191, BD <DB_NAME>_E2E) y el build con vite preview (:5183)
 ```
+## Cuentas de acceso (solo desarrollo)
+
+| Cuenta | Correo |
+|---|---|
+| Superadministrador | superadmin@unicartagena.edu.co |
+| Administrador CEIS | admin@unicartagena.edu.co |
+| Editor de contenidos | editor@unicartagena.edu.co |
+| Estudiante | estudiante@unicartagena.edu.co |
+| Tutor SIDCA | tutor.sidca@unicartagena.edu.co |
+| Tutor GIA | tutor.gia@unicartagena.edu.co |
+
+- Contraseña en desarrollo: la indicada en DEMO_USERS_PASSWORD al ejecutar `npm run db:seed:demo`.
+- Contraseña en pruebas E2E: Secreta123.
+- Superadministrador propio: SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD de `BACKEND/.env`.

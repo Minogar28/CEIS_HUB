@@ -6,7 +6,7 @@
 > y propone un plan por fases siguiendo el patrón **Routes → Middlewares → Controllers →
 > Services → Repositories → Models**.
 >
-> Fuente de verdad del contrato HTTP: `BACKEND/API_CONTRACT.md`. Este plan no lo reemplaza:
+> Fuente de verdad del contrato HTTP: [`API_CONTRACT.md`](API_CONTRACT.md). Este plan no lo reemplaza:
 > dice **en qué orden y con qué estructura** se implementa.
 >
 > Fecha del análisis: 2026-12-17.
@@ -19,24 +19,27 @@
 |---|---|---|
 | 0. Fundaciones | ✅ | Config validada con zod, migraciones/seeders con umzug, `AppError`, paginación, auditoría, Jest |
 | 1. Auth y seguridad | ✅ | `/auth/*` completo (me, recuperación, invitación por correo), `/users`, `/roles` con permisos y protecciones |
-| 2. Mesa Directiva | ✅ | Piloto del patrón por capas |
+| 2. Junta Directiva | ✅ | Piloto del patrón por capas |
 | 3. Semilleros | ✅ | Tutores, integrantes, proyectos, postulaciones; política `manage_own` |
 | 4. Documentos | ✅ | Almacenamiento local o Google Drive, magic numbers, vista previa firmada |
 | 5. Contenido | ✅ | Noticias, eventos con inscripciones (sin sobrecupo concurrente), contacto |
 | 6. Dashboard | ✅ | `GET /dashboard/stats` según permisos. El reseteo de mocks de Configuración se retiró; ahora muestra el estado real de la API |
 | Frontend | ✅ | Campos estandarizados con la API, capa mock eliminada, panel de noticias/eventos/contacto, Vitest |
-| 7. Endurecimiento | ◐ | Hecho: helmet, rate limit, honeypot, CORS, E2E contra backend real. **Pendiente:** docker-compose y CI (Docker no estaba disponible para probarlo) |
+| 7. Endurecimiento | ✅ | Sesión en cookies, CSP/HSTS, límites de subida, CI y Docker Compose con guía en `docs/DESPLIEGUE.md`. **Sin probar:** las imágenes de Docker (el servicio no estaba en marcha); las construye el job `docker` del CI |
 
-Verificación: backend 69 pruebas de integración · frontend 15 unitarias + 39 E2E · `lint` y `build` limpios.
+Verificación: backend 158 pruebas · frontend 48 unitarias + 89 E2E · `lint` y `build` limpios.
+El análisis actual, lo que falta y las mejoras están en [Estado al 2026-12-17](#estado-al-2026-12-17).
 Datos de demostración: `npm run db:seed:demo` en `BACKEND/`.
 
 ---
+
+> Las secciones 1 a 11 son el análisis y el plan **originales**, anteriores a la implementación. Se conservan como referencia.
 
 ## 1. Resumen ejecutivo
 
 | Área | Estado | Comentario |
 |---|---|---|
-| Frontend | ~85 % | UI completa de auth, seguridad, semilleros, documentos y mesa directiva, todo contra mocks (`VITE_USE_MOCKS=true`). Noticias, eventos, plan de estudios, contacto y "Sobre el CEIS" usan **datos estáticos** sin service ni contrato. |
+| Frontend | ~85 % | UI completa de auth, seguridad, semilleros, documentos y junta directiva, todo contra mocks (`VITE_USE_MOCKS=true`). Noticias, eventos, plan de estudios, contacto y "Sobre el CEIS" usan **datos estáticos** sin service ni contrato. |
 | Backend | ~20 % | Solo existe el módulo `seguridad`: login/register y CRUD genérico de 7 tablas. **Sin capa Services, sin middlewares, sin validación, sin autenticación en los CRUD.** |
 | Base de datos | ~25 % | 7 tablas del schema `seguridad`. Faltan todas las tablas de dominio, `password_resets`, auditoría y el sistema de migraciones. |
 | Integración real front ↔ back | ~5 % | Solo `POST /auth/login` funciona de punta a punta. El resto no coincide en rutas, verbos o forma de respuesta. |
@@ -90,7 +93,7 @@ BACKEND/src/
 |---|---|---|---|
 | Auth (completar) | `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` | `seguridad.password_resets` | SMTP (nodemailer) |
 | Seguridad (rehacer API pública) | `/users`, `/roles`, `/roles/all`, `/permissions` con forma del front | columnas `slug`, `is_system` en `roles`; `semestre` en `usuarios` | — |
-| Mesa Directiva | `/ceis/board-members` (5) | `institucional.board_members` | — |
+| Junta Directiva | `/ceis/board-members` (5) | `institucional.board_members` | — |
 | Semilleros | `/seedbeds` (13 rutas, incl. postulaciones, integrantes, proyectos) | `seedbeds`, `seedbed_tutors`, `seedbed_members`, `seedbed_projects`, `seedbed_applications` | — |
 | Documentos | `/documents` (8) | `documental.documents` (espejo de metadatos) | Google Drive API (cuenta de servicio), `multer`, `file-type` |
 | Noticias | **sin contrato** — definir | `contenido.news` | almacenamiento de imágenes (Drive o S3) |
@@ -286,7 +289,7 @@ module.exports = router;
 // Controllers/BoardMember/create.js — delgado: entrada → service → salida
 const service = require('../../Services/BoardMember');
 module.exports = async (req, res) => {
-  // #swagger.tags = ['Mesa Directiva']
+  // #swagger.tags = ['Junta Directiva']
   const member = await service.create(req.body, req.user);
   res.status(201).json(member);
 };
@@ -386,7 +389,7 @@ backend real (mock apagado para ese módulo).
 
 **Salida:** ningún endpoint de escritura responde sin token y permiso; login → `/auth/me` → panel de usuarios y roles funcionando contra BD real.
 
-### Fase 2 — Mesa Directiva (piloto del patrón) (≈ 2 días)
+### Fase 2 — Junta Directiva (piloto del patrón) (≈ 2 días)
 
 - [ ] Migración `institucional.board_members` (+ `orden` para ordenar en la página pública).
 - [ ] Model → Repository → Service → Mapper → Validator → Controller → Routes (plantilla §5.3).
@@ -431,18 +434,18 @@ backend real (mock apagado para ese módulo).
 ### Fase 6 — Dashboard, configuración y auditoría (≈ 4 días)
 
 - [ ] `GET /dashboard/stats` con contadores filtrados por permisos del usuario (F7).
-- [ ] Consulta de `audit_log` para superadmin (pantalla opcional).
+- [x] Consulta de `audit_log` para superadmin (pantalla opcional).
 - [ ] Configuración real (`settings.read/update`): tabla clave-valor `seguridad.configuracion` o retirar la pantalla (F8, D6).
 - [ ] Menú desde `modulos`/`rol_modulo` **solo si** se decide que el menú sea dinámico (D7); hoy el front lo deriva de `appRoutes.tsx`.
 
 ### Fase 7 — Endurecimiento y salida a producción (≈ 4 días)
 
 - [ ] Eliminar mocks del front y `mockGate.ts`; `dist/` fuera del repo (F10).
-- [ ] CORS restrictivo, HTTPS, HSTS, CSP en el servidor que sirve el front.
+- [x] CORS restrictivo, HTTPS, HSTS, CSP en el servidor que sirve el front.
 - [ ] Revisión de cada endpoint contra el checklist §5.4 (tabla de cobertura en el PR).
-- [ ] CI: lint + tests back + tests front + e2e + `npm audit`.
-- [ ] Docker Compose (postgres + backend + front) y guía de despliegue.
-- [ ] Backups de BD y rotación de `JWT_SECRET` / credenciales Drive documentadas.
+- [x] CI: lint + tests back + tests front + e2e + `npm audit`.
+- [x] Docker Compose (postgres + backend + front) y guía de despliegue.
+- [x] Backups de BD y rotación de `JWT_SECRET` / credenciales Drive documentadas.
 
 **Total estimado:** ≈ 44 días-persona (≈ 9 semanas a tiempo completo). Las fases 2–5
 pueden paralelizarse entre dos personas una vez cerrada la Fase 1.
@@ -518,44 +521,126 @@ actual y dejan la plantilla de capas lista para que el resto de módulos sea rep
 
 ---
 
-## Estado al 2026-12-17 · Qué falta, riesgos y deuda técnica
+## Estado al 2026-12-17
 
-### Hecho en esta etapa
-- Fotos y adjuntos (PDF/Office) en Mesa Directiva, semilleros, noticias y eventos; paginación en todas las tablas; estilo "Cristal sereno"; solo íconos lucide.
-- Pensum con varias versiones (varias vigentes), alta manual y carga masiva desde Excel (todo o nada, errores por fila), plantilla y exportación.
-- Pie de página editable por el superadministrador (`/api/site/footer`).
-- Mesa Directiva por periodos (uno vigente), integrantes activos/inactivos, representantes por semestre 1-10 diurna/nocturna con foto.
-- Registro público siempre con rol `estudiante`; el sitio se navega como visitante sin sesión.
-- Pruebas: Jest 86/86, Vitest 17/17, Playwright 46/46.
+### Implementado
+- **Cuenta para cada integrante:** al registrar a alguien en la Junta Directiva o como representante se le crea un usuario
+  con el rol **Miembro CEIS** (`seedbeds.read`, `documents.read`). Su contraseña inicial es su **código estudiantil** y al
+  entrar por primera vez un diálogo que no se puede cerrar le pide crear una propia (`debe_cambiar_clave`). Si ya tenía cuenta
+  con ese correo, solo se le suma el rol y su contraseña no cambia. El código estudiantil (8 a 12 dígitos) es obligatorio, y el
+  correo también para los representantes. Migración `20261218000016-cuentas-integrantes`.
+- **Varias fotos de grupo por periodo** (hasta 12, ordenables): "Sobre el CEIS" las muestra en un carrusel (DuskUI Carousel,
+  en `components/dusk/`). Migración `20261218000017-fotos-grupo`: la foto que había pasa a ser la primera.
+- **Recuerdos:** Configuración → Recuerdos guarda hasta 60 fotos de eventos pasados y del trabajo con los estudiantes, cada
+  una con un pie opcional (`GET/PUT /api/site/memories`). El inicio las muestra en carrusel; sin fotos, la sección no sale.
+- **404** con el mensaje que se descifra letra a letra (HyperText, implementación propia de la API de DuskUI) sobre circuitos con
+  pulsos de luz. Es la única página con el fondo animado y respeta el movimiento reducido.
+- **Login** sobre el fondo de circuitos (estático), **botones principales de un solo color** y el hero de "Sobre el CEIS"
+  con el mismo azul liso del inicio. Las fotos de grupo se ven en un carrusel más angosto y bajo.
+- **Contraste AA:** el turquesa de la marca es ahora `#15717b` y el gris secundario `#5b6474` (antes 4,2:1, ahora más de 5:1).
+- **Junta Directiva por periodos:** `/admin/ceis/junta-directiva` lista los periodos; al crear o abrir uno se entra en él y ahí se
+  agregan su junta, sus representantes y su **foto de grupo**, cada tabla con su paginación. "Sobre el CEIS" muestra la junta,
+  los representantes y las fotos de grupo **del periodo vigente**: al marcar otro periodo como vigente, cambian los tres. Máximo cuatro representantes por semestre y periodo entre las
+  dos jornadas; lo impone el backend (409 `SEMESTER_FULL`), también con altas simultáneas.
+- **Perfil** en `/perfil`, desde la foto de las dos barras: datos, teléfono, semestre y foto propia.
+- **Credencial** descargable en PNG para administradores y miembros del periodo vigente (ReflectiveCard); los demás ven su
+  tarjeta de perfil (ProfileCard).
+- **React Bits** en `FRONTEND/src/components/reactbits`: carné colgante en "Sobre el CEIS" (Lanyard), registro en tres pasos
+  (Stepper) y grillas de eventos, noticias y semilleros (ChromaGrid). La barra pública mezcla PillNav y CardNav.
+- **Armazón del panel** rehecho: barra lateral y superior comparten borde y altura, ya no se cruzan.
+- **Identidad:** el escudo del CEIS es el icono del panel, del sitio, de la pestaña y de la app instalada.
+- **Google Drive, Docs y Forms** (guía en `docs/INTEGRACION_GOOGLE.md`): la cuenta se conecta por OAuth desde Configuración,
+  con el token cifrado (AES-256-GCM) y las carpetas sincronizadas; Gestión documental crea Documentos, Hojas y Presentaciones en
+  ellas, y el módulo **Formularios** arma, publica, cierra y reabre Google Forms y cuenta sus respuestas. Los abiertos pueden salir
+  en el inicio.
+- **Reacciones:** corazón azul en noticias, eventos y semilleros, y estrellas de 1 a 5 en los eventos finalizados
+  (`contenido.reacciones`, `/api/reactions`).
+- **Malla curricular** con React Flow en `/pensum`, con los prerrequisitos resaltados y descarga en PNG. La página **busca
+  entre todos los pensums** (nombre, código o año) y muestra la malla del elegido; vigentes primero.
+- **Catálogos editables** (`/admin/catalogos`, Sistema → Catálogos): áreas del pensum (con color), líneas de investigación,
+  categorías de noticias y de documentos y tipos de evento ya no están fijos en el código. Se crean, renombran (los registros
+  que la usan se actualizan), ordenan y borran si nadie las usa (409 `CATALOG_IN_USE`). La migración `20261218000015-catalogos`
+  pasa al catálogo los valores ya usados y quita la restricción fija de áreas; una instalación nueva arranca sin entradas.
+- **Canal de WhatsApp:** su enlace se pone en Configuración → Pie de página; con él, el sitio muestra «Únete al canal»
+  (botón flotante y en el pie). Solo acepta enlaces de `whatsapp.com/channel`, `chat.whatsapp.com` o `wa.me`.
+- **Escudo recortado:** `public/logo.png` es la insignia circular con fondo blanco (antes un lienzo de 2400×1792 con mucho margen);
+  el inicio, las credenciales, el carné 3D y la malla usan la misma. `public/logo-mark.png` es la versión sin fondo para
+  máscaras y el original queda en `FRONTEND/brand/`.
+- **Panel:** menú lateral en ramas (BranchedMenu), tarjetas con foco de luz y contadores animados; el inicio público muestra
+  eventos y noticias en tarjetas animadas y circuitos azules a los lados (`CircuitBackdrop`).
+- **Deuda técnica aplicada** (detalle en [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md)): una sola lista de navegación pública,
+  noticias y eventos paginados y buscados en el servidor, `createSharedResource`, controladores en un solo archivo, hooks sin
+  JSX, sin `eslint-disable` de dependencias, páginas del panel junto a su página pública, una sola librería de íconos y tokens
+  de color.
+- **Acceso al panel por permisos:** la entrada «Panel» vive solo en el menú de la cuenta (ya no en la barra superior) y sale
+  para toda cuenta con algún permiso distinto de los de un estudiante: superadmin, Administrador CEIS, editor, tutor o cualquier rol creado a medida.
+  El menú lateral muestra a cada uno solo sus módulos; un tutor, por ejemplo, ve Semilleros y Postulaciones de su semillero.
+- **Configuración** queda en cuatro secciones: cuenta de Google, contenido de las páginas (pilares, direcciones, comités y los
+  botones de la bienvenida se agregan, quitan y ordenan ahí), recuerdos y pie de página.
+- **El contenido sale solo de la BD:** los textos de las páginas y del pie ya no están copiados en el código. El seeder
+  `20261218000008-contenido-sitio` los carga una vez y luego se editan en Configuración; mientras cargan se ve el esqueleto.
+- **Fondo de circuitos estático:** dos franjas laterales con un patrón SVG que se pinta una vez. La versión animada repintaba
+  toda la pantalla en cada fotograma; ahora la página no usa CPU en reposo.
+- **Documentación reunida en `docs/`** (solo el `README.md` de la raíz queda fuera) y **malas prácticas** inventariadas en
+  [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md).
+- **Cambio de contraseña** desde el menú de la cuenta, que cierra las demás sesiones; roles nuevos solo por superadmin y
+  Administrador CEIS.
+- Calendario, vistas de cuadrícula y lista, analítica de visitas, contenido de páginas editable, auditoría, documentos públicos,
+  varias versiones de pensum con Excel y pie de página editable.
 
-### Pendiente de implementar (pedido por el usuario)
-1. **Calendario** de eventos y noticias próximas (vista mes/semana) en el sitio público y el panel.
-2. **Varias vistas** (cuadrícula, lista, calendario) en noticias, eventos y semilleros, recordando la preferencia.
-3. **Analítica de visitas por rol** (visitante, estudiante, tutor, admin…): endpoint de registro de vistas (sin datos personales, con límite por sesión), agregados diarios y panel para el superadministrador.
-4. **Personalización de módulos**: textos, títulos, secciones visibles y orden de cada módulo público (inicio, sobre el CEIS, semilleros…) guardados en `institucional.configuracion_sitio`, con editor en Configuración. Hoy siguen fijos en código `data/ceisInfo.ts` (comités, direcciones, documentos), `pages/about/helpers` (pilares) y el carrusel del inicio.
-5. Actualizar `docs/API_CONTRACT.md` y los README con pensum, pie de página, periodos y representantes (swagger ya está regenerado).
+### Análisis del proyecto
+| Área | Estado | Observación |
+|---|---|---|
+| Backend | Sólido | Capas respetadas, validación con zod en cada ruta, permisos por endpoint, auditoría y pruebas de integración contra PostgreSQL real |
+| Base de datos | Sólida | Migraciones versionadas. Cada integrante y representante guarda el id de su cuenta (`usuario_id`) además del correo |
+| Frontend | Sólido | Rutas declarativas y páginas en diferido. El paquete principal pesa 516 kB (161 kB comprimido); Lanyard, 590 kB, y la malla (React Flow) bajan solo cuando se usan |
+| Seguridad | Buena, con dos huecos | Cookies `HttpOnly`, CSP, límites, `Origin` comprobado y secretos de Google cifrados. Falta verificar el correo al registrarse (ver P1). La clave inicial de los integrantes es su código estudiantil, que otros estudiantes pueden conocer: se obliga a cambiarla al entrar, pero mientras no entren la cuenta queda expuesta |
+| Integraciones | Escritas, sin estrenar | Drive, Docs y Forms están probados con un Google simulado; falta la primera conexión con la cuenta real del CEIS |
+| Pruebas | Buenas | Jest (158), Vitest (48) y Playwright (89) cubren los flujos principales, con `axe` en las páginas principales y una prueba de CPU en reposo. Sin pruebas visuales |
+| Operación | Sin estrenar | CI y Docker escritos pero nunca ejecutados; sin copias de seguridad ni monitoreo |
 
-### Riesgos de seguridad a revisar
-- **Tokens JWT en `localStorage`**: expuestos ante cualquier XSS. Pasar a cookie `HttpOnly` + `SameSite` con refresh token.
-- **Sin límite de peticiones** en `/api/files` (subidas) ni en `/api/curricula/:id/import`: añadir rate limit por usuario.
-- **Validación de imágenes solo por MIME/extensión**: comprobar la firma (magic bytes) y re-codificar o eliminar metadatos EXIF (ubicación) de las fotos de perfil.
-- **Archivos públicos por id secuencial** (`/api/files/:id`): se pueden enumerar. Usar `id_externo` aleatorio en la URL.
-- **Enlaces del pie de página**: se validan como `/ruta`, `https://` o `mailto:`, pero se debería añadir `rel="noopener"` explícito y revisar la lista de dominios permitidos si se requiere.
-- **Excel**: se limita a 2 MB/500 filas, pero exceljs descomprime en memoria; aplicar límite de tamaño descomprimido para evitar "zip bombs".
-- **Auditoría**: los cambios de periodos y del pie de página se registran; falta una pantalla para consultar `auditoria`.
-- Revisar CORS y cabeceras CSP del frontend en producción (hoy solo el endpoint de archivos define CSP).
+### Falta por implementar
+| Prioridad | Qué | Por qué |
+|---|---|---|
+| **P1** | Verificar el correo al registrarse | Los integrantes ya reciben su cuenta al registrarlos, pero quien se registre por su cuenta con un correo ajeno sigue sin verificación |
+| **P1** | Enviar por correo la clave inicial (o un enlace) a cada integrante nuevo | Hoy la clave es su código estudiantil; con SMTP se podría mandar un enlace de un solo uso y no depender de un dato que otros conocen |
+| **P1** | Ver el CI en verde, incluido el job `docker` | Las imágenes nunca se han construido |
+| **P1** | Servidor, dominio, HTTPS y SMTP reales | Sin SMTP no llegan invitaciones, recuperación de contraseña ni la futura verificación |
+| **P1** | Copias de seguridad de PostgreSQL y de los archivos, con una restauración probada | Hoy no hay ninguna |
+| P2 | Ver y cerrar las sesiones abiertas una por una | La contraseña ya se cambia desde la cuenta y eso cierra las demás, pero no hay lista de sesiones |
+| P2 | Ver las respuestas de los formularios dentro del panel | Hoy solo se cuentan; el detalle se lee en Google Forms |
+| P2 | Código QR en la credencial con una página pública que confirme si está vigente | Un PNG se puede editar; sin verificación no prueba nada |
+| P2 | "Mis inscripciones" y "Mis postulaciones" en el perfil | El estudiante no puede consultar a qué se inscribió |
+| P2 | Probar la integración con la cuenta real de Google del CEIS | Ver `docs/INTEGRACION_GOOGLE.md`; hasta entonces solo está probada contra un simulador |
+| P3 | Copiar la junta o los representantes de un periodo a otro | Ahorra volver a escribirlos en cada cambio |
 
-### Integración pendiente / inconsistencias
-- `data/ceisInfo.ts` (comités, direcciones, estatutos) sigue en el frontend: no hay API; los documentos de estatutos deberían salir del módulo de Gestión documental.
-- El dashboard no cuenta pensums, periodos ni representantes.
-- La paleta de comandos solo busca en el pensum vigente más reciente.
-- `BACKEND` no tiene configuración de ESLint (el lint del backend no corre).
-- Las pruebas E2E dependen de que no quede un backend viejo en el puerto 8191 (`reuseExistingServer`); en CI se reinicia, en local puede reutilizar una BD sucia.
+### Oportunidades de mejora
+- **Imágenes:** las cinco `public/direccion-*.png` suman 4,1 MB. En WebP y al tamaño en que se muestran bajarían mucho. También
+  convendría que el backend genere miniaturas al subir una foto.
+- **Carné 3D:** en una GPU integrada, three.js bloquea la página algo más de 1 s la primera vez que prepara los reflejos. Sin GPU se
+  muestra como imagen. Cargar los reflejos ya calculados desde un archivo lo evitaría.
+- **Accesibilidad:** `axe` ya corre en las E2E sin hallazgos graves. Quedan los de impacto moderado o menor, que la prueba no exige.
+- **Observabilidad:** registro de errores del navegador y alerta cuando `/api/health` falle.
+- **Datos personales:** falta una política de tratamiento de datos (Ley 1581 de 2012) visible en el registro, y una forma de pedir
+  la eliminación de la cuenta.
+- **PWA:** el manifiesto ya permite instalar la app; un *service worker* daría el pensum y el calendario sin conexión.
 
-### Código duplicado a consolidar
-- `normalize()` sin tildes repetido en `pages/curriculum/helpers`, `pages/curricula/hooks/useCurriculumEditor.ts`, `CommandPalette` (`normalizeSearchText`) y `BACKEND/src/Shared/curriculum.js` → un único helper `helpers/text.ts`.
-- Hooks CRUD casi idénticos (`useNewsAdmin`, `useEventsAdmin`, `useBoardMembers`, `useBoardPeriods`, `useRepresentatives`, `useCurriculaAdmin`): estado editing/creating/pendingDelete/remove → extraer `useCrudResource`.
-- Filtros por chips del pensum público y del panel duplican la clase de botón: extraer componente `FilterChip`.
-- `BoardMemberFormModal` usa estado manual y validación propia mientras el resto usa react-hook-form + zod: migrarlo.
-- Lógica de visibilidad "activos del periodo vigente" repetida en `Services/BoardMember` y `Services/SemesterRepresentative` → helper común.
-- Listas `AREAS` del pensum definidas en backend (`Shared/curriculum.js`) y frontend (`data/curriculum.ts`): exponerlas desde la API o generar una desde la otra.
+### Riesgos de seguridad cerrados
+| Riesgo | Solución |
+|---|---|
+| JWT en `localStorage` | Cookies `HttpOnly` + `SameSite=Strict`, refresh rotatorio y comprobación de `Origin` |
+| Subidas sin límite | Límite por cuenta en archivos, documentos e importación de Excel |
+| Imágenes validadas solo por MIME | Firma real y eliminación de metadatos |
+| Archivos enumerables | UUID en la URL |
+| "Zip bombs" en Excel | Límite de tamaño descomprimido |
+| Sin CSP en el frontend | `FRONTEND/nginx/security-headers.conf`, activa también en las E2E |
+| Dependencias vulnerables | `npm audit` sin hallazgos en ambos; el CI lo comprueba |
+
+### Deuda técnica pendiente
+Casi toda la lista de [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) se aplicó. Queda: dos archivos que rozan las 300 líneas
+(`FormEditorModal`, `GoogleIntegration`), los componentes de React Bits en `.jsx` (se pasan a `.tsx` al tocarlos) y los
+colores literales de los generadores de imágenes en `<canvas>`.
+
+### Deuda técnica cerrada
+`helpers/text.ts`, `useCrudResource`, `FilterChip`, formulario de integrantes con zod, visibilidad del periodo vigente en un
+solo lugar, ESLint en el backend, contrato de áreas y contenido comprobado por un test, y E2E que nunca reutilizan un servidor.
