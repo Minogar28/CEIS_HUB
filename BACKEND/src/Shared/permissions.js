@@ -83,8 +83,8 @@ const PERMISSION_CATALOG = [
     'contact.read': 'Ver mensajes de contacto', 'contact.update': 'Gestionar mensajes de contacto' } },
   { module: 'settings', label: 'Configuración', keys: {
     'settings.read': 'Ver configuración', 'settings.update': 'Editar configuración' } },
-  { module: 'ceis_members', label: 'Mesa Directiva', keys: {
-    'ceis_members.read': 'Ver mesa directiva', 'ceis_members.create': 'Crear integrantes',
+  { module: 'ceis_members', label: 'Junta Directiva', keys: {
+    'ceis_members.read': 'Ver junta directiva', 'ceis_members.create': 'Crear integrantes',
     'ceis_members.update': 'Editar integrantes', 'ceis_members.delete': 'Eliminar integrantes' } },
   { module: 'curricula', label: 'Pensum', keys: {
     'curricula.create': 'Crear pensum', 'curricula.update': 'Editar pensum e importar asignaturas',

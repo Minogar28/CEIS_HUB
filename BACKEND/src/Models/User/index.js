@@ -18,6 +18,9 @@ const User = sequelize.define(
     phone: { type: DataTypes.STRING(20), allowNull: false, defaultValue: '', field: 'telefono' },
     studentCode: { type: DataTypes.STRING(20), field: 'codigo_estudiante' },
     semester: { type: DataTypes.SMALLINT, field: 'semestre' },
+    avatarUrl: { type: DataTypes.STRING(500), field: 'avatar_url' },
+    /** Cuenta creada con una clave conocida (código estudiantil): debe cambiarla al entrar. */
+    mustChangePassword: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'debe_cambiar_clave' },
     deletedAt: { type: DataTypes.DATE, field: 'fecha_eliminacion' },
     ...audit(),
   },

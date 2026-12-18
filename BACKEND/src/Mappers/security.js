@@ -36,6 +36,7 @@ const toUserAccountDto = (user) => ({
   documentType: user.documentType || undefined,
   documentNumber: user.documentNumber || undefined,
   phone: user.phone || undefined,
+  avatarUrl: user.avatarUrl || undefined,
   birthDate: user.birthDate || undefined,
   status: user.isActive ? 'active' : 'inactive',
   roles: (user.roles || []).map(toRoleDto),
@@ -50,7 +51,8 @@ const toUserAccountDto = (user) => ({
 const toAuthUserDto = (user) => {
   const account = toUserAccountDto(user);
   const permissions = [...new Set((user.roles || []).flatMap(activePermissionKeys))];
-  return { ...account, permissions };
+  // Solo la sesión propia lo necesita: la interfaz pide cambiar la clave inicial
+  return { ...account, permissions, mustChangePassword: Boolean(user.mustChangePassword) };
 };
 
 module.exports = { toRoleDto, toUserAccountDto, toAuthUserDto, isSuperadmin, fullName };
