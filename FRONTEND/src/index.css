@@ -200,6 +200,12 @@
     filter: blur(4px);
   }
 }
+/* Brillo que cruza un botón al pasar el cursor (Contactar al CEIS) */
+@keyframes shine {
+  from { transform: translateX(0) skewX(-12deg); }
+  to { transform: translateX(400%) skewX(-12deg); }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

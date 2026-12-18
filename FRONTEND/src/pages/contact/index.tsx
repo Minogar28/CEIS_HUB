@@ -1,12 +1,11 @@
 import React from 'react';
-import { Archive, Search } from 'lucide-react';
+import { Archive } from 'lucide-react';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { Select } from '@/components/ui/Select';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { cn, formatDate } from '@/helpers/utils';
 import type { ContactMessage, ContactMessageStatus } from '@/types/contact.types';
 import { useContactInbox } from './hooks/useContactInbox';
@@ -92,21 +91,18 @@ export const ContactInbox: React.FC = () => {
         emptyTitle="Bandeja vacía"
         emptyDescription="No hay mensajes con estos filtros."
         toolbar={
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              placeholder="Buscar por nombre, correo o asunto…"
-              leftIcon={<Search className="w-4 h-4" />}
-              defaultValue={list.params.search ?? ''}
-              onChange={(e) => list.setParams({ search: e.target.value })}
-              className="sm:max-w-xs"
-            />
-            <Select
-              options={CONTACT_STATUS_FILTER}
-              value={list.params.status ?? 'all'}
-              onChange={(e) => list.setParams({ status: e.target.value as ContactMessageStatus | 'all' })}
-              className="sm:w-48"
-            />
-          </div>
+          <TableToolbar
+            search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o asunto…' }}
+            filters={[
+              {
+                key: 'status',
+                label: 'Estado',
+                options: CONTACT_STATUS_FILTER,
+                value: list.params.status ?? 'all',
+                onChange: (status) => list.setParams({ status: status as ContactMessageStatus | 'all' }),
+              },
+            ]}
+          />
         }
         footer={
           <Pagination page={list.page} totalPages={list.totalPages} total={list.total} onPageChange={list.setPage} />
