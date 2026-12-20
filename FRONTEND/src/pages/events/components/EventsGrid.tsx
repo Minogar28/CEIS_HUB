@@ -9,7 +9,7 @@ import { EventRatingSummary } from '@/components/reactions/EventRating';
 import { ReactionHeart } from '@/components/reactions/ReactionHeart';
 import { useReactionsFor } from '@/hooks/useReactions';
 import type { AcademicEvent, EventType } from '@/types/events.types';
-import { capacityPercent, eventTypeVariant } from '../helpers/events';
+import { canRegister, capacityPercent, eventTypeVariant, registrationClosedLabel } from '../helpers/events';
 
 interface EventActions {
   onViewDetails: (event: AcademicEvent) => void;
@@ -44,7 +44,7 @@ const EventOverlay: React.FC<{ event: AcademicEvent }> = ({ event: evt }) => {
 /** Datos, aforo y acciones de un evento. */
 const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: evt, onViewDetails, onRegister }) => {
   const percentFilled = capacityPercent(evt);
-  const isClosed = evt.status !== 'open';
+  const isClosed = !canRegister(evt);
 
   return (
     <>
@@ -119,7 +119,7 @@ const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: e
           </Button>
         ) : (
           <Button variant="secondary" size="sm" disabled className="flex-1">
-            {evt.status === 'closed' ? 'Inscripciones cerradas' : 'Finalizado'}
+            {registrationClosedLabel(evt)}
           </Button>
         )}
       </div>

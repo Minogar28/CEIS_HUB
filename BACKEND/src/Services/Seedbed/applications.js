@@ -10,7 +10,7 @@ const policy = require('./policy');
 
 /** Postulaciones a los semilleros: listado del panel, formulario público y revisión del tutor. */
 
-const APPLICATION_SORTABLE = { createdAt: 'createdAt', applicantName: 'applicantName', status: 'status' };
+const APPLICATION_SORTABLE = { createdAt: 'createdAt', applicantName: 'applicantName', status: 'status', semester: 'semester', shift: 'shift' };
 const NOT_FOUND = () => AppError.notFound('El semillero solicitado no existe.');
 
 const listApplications = async (query, actor) => {
@@ -21,6 +21,7 @@ const listApplications = async (query, actor) => {
     search: params.search,
     seedbedId: isFilterSet(query.seedbedId) ? query.seedbedId : undefined,
     status: isFilterSet(query.status) ? query.status : undefined,
+    shift: isFilterSet(query.shift) ? query.shift : undefined,
     restrictToSeedbedId: policy.hasGlobalApplicationsAccess(actor) ? undefined : actor.tutoredSeedbedId,
     order: params.order,
     limit: params.limit,
@@ -57,10 +58,14 @@ const apply = async (seedbedId, payload) =>
     return toApplicationDto(application);
   });
 
-/** Al aprobar, el estudiante entra como integrante en la MISMA transacción. */
+/**
+ * Al aprobar, el estudiante entra como integrante en la MISMA transacción. La fila de la
+ * postulación se bloquea al leerla: si llegan a la vez «aprobar» y «rechazar», la segunda
+ * espera, ve el estado ya cambiado y recibe 409 (no quedan datos contradictorios).
+ */
 const reviewApplication = async (id, { status, reviewNote }, actor) =>
   sequelize.transaction(async (transaction) => {
-    const application = await applicationRepository.findById(id, actor.companyId, { transaction });
+    const application = await applicationRepository.lockById(id, actor.companyId, transaction);
     if (!application) throw AppError.notFound('La postulación no existe.');
     if (!policy.canReviewApplications(actor, application.seedbedId)) {
       throw AppError.forbidden('Solo puedes revisar postulaciones de tu semillero.', 'NOT_SEEDBED_TUTOR');
@@ -81,6 +86,7 @@ const reviewApplication = async (id, { status, reviewNote }, actor) =>
             name: application.applicantName,
             studentCode: application.studentCode,
             semester: application.semester,
+            shift: application.shift,
             email: application.applicantEmail,
             role: 'Investigador',
           },
@@ -94,6 +100,7 @@ const reviewApplication = async (id, { status, reviewNote }, actor) =>
       { status, reviewNote: reviewNote || null, reviewedAt: new Date(), reviewedBy: actor.id },
       { transaction }
     );
+    application.seedbed = await seedbedRepository.findById(application.seedbedId, actor.companyId, { transaction });
     await audit.log({
       actor,
       action: 'seedbeds.applications.review',

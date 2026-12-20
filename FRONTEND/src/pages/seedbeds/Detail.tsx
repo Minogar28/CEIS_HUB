@@ -160,7 +160,9 @@ export const SeedbedDetail: React.FC = () => {
                   value={
                     <>
                       {seedbed.leader.name}
-                      <span className="block text-xs text-fg-muted">Código {seedbed.leader.studentCode}</span>
+                      {seedbed.leader.studentCode && (
+                        <span className="block text-xs text-fg-muted">Código {seedbed.leader.studentCode}</span>
+                      )}
                     </>
                   }
                 />

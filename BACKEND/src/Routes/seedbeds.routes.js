@@ -8,7 +8,7 @@ const {
   requireAnyPermission,
   validate,
   honeypot,
-  publicWriteLimiter,
+  enrollmentLimiter,
 } = require('../Middlewares');
 const { PERMISSIONS: P } = require('../Shared/permissions');
 
@@ -25,7 +25,7 @@ router.post('/', verifyJWT, requirePermission(P.SEEDBEDS_CREATE), validate(v.cre
 router.patch('/:id', verifyJWT, manage, validate(v.update), controller.update);
 router.delete('/:id', verifyJWT, requirePermission(P.SEEDBEDS_DELETE), validate(v.byId), controller.remove);
 
-router.post('/:id/applications', publicWriteLimiter, honeypot, validate(v.apply), controller.applications.apply);
+router.post('/:id/applications', enrollmentLimiter, honeypot, validate(v.apply), controller.applications.apply);
 
 router.post('/:id/members', verifyJWT, manage, validate(v.addMember), controller.members.add);
 router.delete('/:id/members/:memberId', verifyJWT, manage, validate(v.removeMember), controller.members.remove);

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { applyToSeedbed } from '@/services/seedbed.service';
 import { ApiError } from '@/helpers/apiError';
+import type { Shift } from '@/types/ceis.types';
 import type { Seedbed } from '@/types/seedbeds.types';
 import { applySchema, type ApplyFormValues } from '../helpers/apply.schema';
 
@@ -26,6 +27,7 @@ export function useApplyModal({ open, seedbed, onClose, onSuccess }: UseApplyMod
       applicantEmail: '',
       studentCode: '',
       semester: 1,
+      shift: '',
       motivation: '',
       website: '',
     },
@@ -39,6 +41,8 @@ export function useApplyModal({ open, seedbed, onClose, onSuccess }: UseApplyMod
       applicantEmail: user?.email ?? '',
       studentCode: user?.studentCode ?? '',
       semester: user?.semester ?? 1,
+      // El perfil no guarda la jornada: se pregunta siempre
+      shift: '',
       motivation: '',
       website: '',
     });
@@ -54,7 +58,8 @@ export function useApplyModal({ open, seedbed, onClose, onSuccess }: UseApplyMod
     }
 
     try {
-      await applyToSeedbed({ ...values, seedbedId: seedbed.id });
+      // El esquema ya rechazó la jornada vacía
+      await applyToSeedbed({ ...values, shift: values.shift as Shift, seedbedId: seedbed.id });
       toast.success('¡Postulación enviada! El semillero revisará tu solicitud.');
       onSuccess?.();
       onClose();

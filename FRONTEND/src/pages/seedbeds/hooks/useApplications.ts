@@ -45,6 +45,11 @@ export function useApplications() {
       list.refresh();
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : 'No se pudo revisar la postulación');
+      // Otra persona la revisó a la vez: se recarga para mostrar el estado real
+      if (error instanceof ApiError && error.code === 'APPLICATION_REVIEWED') {
+        setPending(null);
+        list.refresh();
+      }
     } finally {
       setIsReviewing(false);
     }

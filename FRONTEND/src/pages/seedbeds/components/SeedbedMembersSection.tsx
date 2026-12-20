@@ -12,6 +12,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import type { Seedbed, SeedbedMember } from '@/types/seedbeds.types';
 import { useSeedbedMembers } from '../hooks/useSeedbedMembers';
 import { SEMESTER_OPTIONS } from '../helpers/apply.schema';
+import { SHIFT_OPTIONS, shiftLabel } from '@/helpers/shift';
+import type { Shift } from '@/types/ceis.types';
 import { IconButton } from '@/components/ui/IconButton';
 
 export interface SeedbedMembersSectionProps {
@@ -69,7 +71,7 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
                 <p className="text-xs text-fg-muted truncate">
-                  {member.role} · Semestre {member.semester} · {member.studentCode}
+                  {[member.role, `Semestre ${member.semester}`, member.shift && shiftLabel(member.shift), member.studentCode].filter(Boolean).join(' · ')}
                 </p>
               </div>
               <IconButton label="Quitar integrante" danger className="shrink-0" onClick={() => setPendingRemove(member)}>
@@ -105,6 +107,12 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
             options={SEMESTER_OPTIONS}
             value={draft.semester}
             onChange={(e) => setDraft((d) => ({ ...d, semester: e.target.value }))}
+          />
+          <Select
+            aria-label="Jornada"
+            options={[{ value: '', label: 'Jornada sin especificar' }, ...SHIFT_OPTIONS]}
+            value={draft.shift}
+            onChange={(e) => setDraft((d) => ({ ...d, shift: e.target.value as Shift | '' }))}
           />
         </div>
         <div className="flex items-center gap-3">

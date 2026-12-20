@@ -9,7 +9,7 @@ import { useReactionsFor } from '@/hooks/useReactions';
 import { mediaUrl } from '@/helpers/media';
 import { formatDateRange } from '@/helpers/utils';
 import type { AcademicEvent } from '@/types/events.types';
-import { eventTypeVariant } from '../helpers/events';
+import { canRegister, eventTypeVariant } from '../helpers/events';
 
 interface EventDetailModalProps {
   event: AcademicEvent;
@@ -55,7 +55,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event: evt, 
           <Button variant="ghost" size="sm" onClick={onClose}>
             Cerrar
           </Button>
-          {evt.status === 'open' && (
+          {canRegister(evt) && (
             <Button
               variant="primary"
               size="sm"

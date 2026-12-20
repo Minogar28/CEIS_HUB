@@ -26,6 +26,7 @@ const application = (overrides = {}) => ({
   applicantEmail: 'arodriguez@unicartagena.edu.co',
   studentCode: `0222${Math.floor(100000 + Math.random() * 899999)}`,
   semester: 2,
+  shift: 'day',
   motivation: 'Quiero aprender sobre pruebas automatizadas y calidad de software en proyectos reales.',
   ...overrides,
 });
@@ -62,6 +63,32 @@ describe('semilleros: CRUD y lectura pública', () => {
 
     const me = await api().get('/api/auth/me').set(auth(tutor.token));
     expect(me.body.tutoredSeedbedId).toBe(created.id);
+  });
+
+  it('la ficha pública no publica códigos ni correos de estudiantes; quien administra sí los ve', async () => {
+    const tutor = await createUser({ roles: ['tutor'] });
+    const s = await createSeedbed({ tutorUserIds: [String(tutor.user.id)], capacity: null });
+    await api().post(`/api/seedbeds/${s.id}/members`).set(auth(admin.token))
+      .send({ name: 'Luis Pérez', studentCode: '0222018888', semester: 4, shift: 'night', email: 'lperez@unicartagena.edu.co' });
+
+    const student = await createUser({ roles: ['estudiante'] });
+    const otherTutor = await createUser({ roles: ['tutor'] });
+    for (const headers of [{}, auth(student.token), auth(otherTutor.token)]) {
+      const detail = await api().get(`/api/seedbeds/${s.slug}`).set(headers);
+      expect(detail.body.leader).toEqual({ name: 'Manuel Amell' });
+      expect(detail.body.members).toHaveLength(1);
+      expect(detail.body.members[0]).not.toHaveProperty('studentCode');
+      expect(detail.body.members[0]).not.toHaveProperty('email');
+      const listed = await api().get(`/api/seedbeds?search=${encodeURIComponent(s.acronym)}`).set(headers);
+      const row = listed.body.data.find((x) => x.id === s.id);
+      expect(JSON.stringify(row)).not.toMatch(/0222010045|0222018888|mamellg|lperez/);
+    }
+
+    for (const token of [admin.token, tutor.token]) {
+      const detail = await api().get(`/api/seedbeds/${s.id}`).set(auth(token));
+      expect(detail.body.leader).toMatchObject({ studentCode: '0222010045', email: 'mamellg@unicartagena.edu.co' });
+      expect(detail.body.members[0]).toMatchObject({ studentCode: '0222018888', email: 'lperez@unicartagena.edu.co', shift: 'night' });
+    }
   });
 
   it('409 SEEDBED_EXISTS con fields.acronym', async () => {
@@ -158,11 +185,45 @@ describe('postulaciones', () => {
     expect(approved.status).toBe(200);
     expect(approved.body).toMatchObject({ status: 'aprobada', reviewNote: 'Bienvenida' });
 
-    const detail = await api().get(`/api/seedbeds/${s.id}`);
-    expect(detail.body.members.map((m) => m.studentCode)).toContain(payload.studentCode);
+    const detail = await api().get(`/api/seedbeds/${s.id}`).set(auth(admin.token));
+    expect(detail.body.members.find((m) => m.studentCode === payload.studentCode)).toMatchObject({ shift: 'day' });
 
     const again = await api().patch(`/api/seedbeds/applications/${created.body.id}`).set(auth(admin.token)).send({ status: 'rechazada' });
     expect(again.body.code).toBe('APPLICATION_REVIEWED');
+  });
+
+  it('aprobar y rechazar a la vez: una gana y la otra recibe 409', async () => {
+    for (let i = 0; i < 3; i += 1) {
+      const s = await createSeedbed({ capacity: 5 });
+      const created = (await api().post(`/api/seedbeds/${s.id}/applications`).send(application())).body;
+      const [approve, reject] = await Promise.all([
+        api().patch(`/api/seedbeds/applications/${created.id}`).set(auth(admin.token)).send({ status: 'aprobada' }),
+        api().patch(`/api/seedbeds/applications/${created.id}`).set(auth(admin.token)).send({ status: 'rechazada' }),
+      ]);
+      expect([approve.status, reject.status].sort()).toEqual([200, 409]);
+      const loser = approve.status === 409 ? approve : reject;
+      expect(loser.body.code).toBe('APPLICATION_REVIEWED');
+
+      const winner = approve.status === 200 ? 'aprobada' : 'rechazada';
+      const listed = await api().get(`/api/seedbeds/applications?seedbedId=${s.id}`).set(auth(admin.token));
+      expect(listed.body.data[0].status).toBe(winner);
+      const detail = await api().get(`/api/seedbeds/${s.id}`).set(auth(admin.token));
+      expect(detail.body.members).toHaveLength(winner === 'aprobada' ? 1 : 0);
+    }
+  });
+
+  it('422 sin jornada; el listado la devuelve y filtra por ella', async () => {
+    const s = await createSeedbed({ capacity: null });
+    const missing = await api().post(`/api/seedbeds/${s.id}/applications`).send(application({ shift: undefined }));
+    expect(missing.status).toBe(422);
+    expect(missing.body.fields.shift).toBeDefined();
+
+    const night = await api().post(`/api/seedbeds/${s.id}/applications`).send(application({ shift: 'night' }));
+    expect(night.body.shift).toBe('night');
+    await api().post(`/api/seedbeds/${s.id}/applications`).send(application({ shift: 'day' }));
+    const filtered = await api().get(`/api/seedbeds/applications?seedbedId=${s.id}&shift=night`).set(auth(admin.token));
+    expect(filtered.body.total).toBe(1);
+    expect(filtered.body.data[0]).toMatchObject({ id: night.body.id, shift: 'night' });
   });
 
   it('SEEDBED_NOT_OPEN y SEEDBED_FULL', async () => {

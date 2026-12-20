@@ -8,14 +8,28 @@ const REGISTERED_COUNT = [
 ];
 const WITH_COUNT = { include: [REGISTERED_COUNT] };
 
-const list = ({ companyId, search, type, status, statuses, from, to, order, limit, offset }) => {
+const END_DATE = 'COALESCE("Event"."fecha_fin", "Event"."fecha_inicio")';
+
+/**
+ * `tab` + `today` (AAAA-MM-DD en Colombia): próximos = abiertos que no han terminado;
+ * pasados = cerrados, finalizados o cuyo último día ya pasó (aunque sigan «open»).
+ */
+const tabCondition = (tab, today) => {
+  const escaped = Event.sequelize.escape(today);
+  if (tab === 'upcoming') return { [Op.and]: [{ status: 'open' }, literal(`${END_DATE} >= ${escaped}`)] };
+  return { [Op.or]: [{ status: { [Op.in]: ['closed', 'finished'] } }, literal(`${END_DATE} < ${escaped}`)] };
+};
+
+const list = ({ companyId, search, type, status, tab, today, from, to, order, limit, offset }) => {
   const where = { companyId };
+  const and = [];
   if (type) where.type = type;
   if (status) where.status = status;
-  if (statuses) where.status = { [Op.in]: statuses };
+  if (tab) and.push(tabCondition(tab, today));
   // Un evento de varios días cuenta si toca cualquier día del rango
   if (to) where.date = { [Op.lte]: to };
-  if (from) where[Op.and] = [literal(`COALESCE("Event"."fecha_fin", "Event"."fecha_inicio") >= ${Event.sequelize.escape(from)}`)];
+  if (from) and.push(literal(`${END_DATE} >= ${Event.sequelize.escape(from)}`));
+  if (and.length) where[Op.and] = and;
   const s = searchCondition(search, ['Event.titulo', 'Event.descripcion', 'Event.lugar']);
   if (s) Object.assign(where, s);
   return Event.findAndCountAll({ where, order, limit, offset, attributes: WITH_COUNT });
@@ -33,8 +47,9 @@ const countRegistrations = (eventId, options = {}) => EventRegistration.count({ 
 const findRegistration = (eventId, studentCode, options = {}) =>
   EventRegistration.findOne({ where: { eventId, studentCode }, ...options });
 const createRegistration = (data, options) => EventRegistration.create(data, options);
-const listRegistrations = ({ eventId, search, order, limit, offset }) => {
+const listRegistrations = ({ eventId, search, shift, order, limit, offset }) => {
   const where = { eventId };
+  if (shift) where.shift = shift;
   const s = searchCondition(search, ['EventRegistration.nombre', 'EventRegistration.email', 'EventRegistration.codigo_estudiante']);
   if (s) Object.assign(where, s);
   return EventRegistration.findAndCountAll({ where, order, limit, offset });

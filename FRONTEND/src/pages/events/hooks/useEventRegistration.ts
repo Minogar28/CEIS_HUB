@@ -9,6 +9,7 @@ import { registerToEvent } from '@/services/event.service';
 import { ApiError } from '@/helpers/apiError';
 import { applyServerErrors } from '@/helpers/formErrors';
 import type { AcademicEvent } from '@/types/events.types';
+import type { Shift } from '@/types/ceis.types';
 import {
   eventRegistrationSchema,
   type EventRegistrationFormValues,
@@ -24,7 +25,7 @@ export function useEventRegistration(onChanged: () => void) {
 
   const form = useForm<EventRegistrationFormValues>({
     resolver: zodResolver(eventRegistrationSchema),
-    defaultValues: { name: '', email: '', studentCode: '', semester: 1, website: '' },
+    defaultValues: { name: '', email: '', studentCode: '', semester: 1, shift: '', website: '' },
   });
 
   useEffect(() => {
@@ -34,6 +35,8 @@ export function useEventRegistration(onChanged: () => void) {
       email: user?.email ?? '',
       studentCode: user?.studentCode ?? '',
       semester: user?.semester ?? 1,
+      // El perfil no guarda la jornada: se pregunta siempre
+      shift: '',
       website: '',
     });
   }, [registeringEvent, user, form]);
@@ -46,13 +49,14 @@ export function useEventRegistration(onChanged: () => void) {
       return;
     }
     try {
-      await registerToEvent(registeringEvent.id, values);
+      // El esquema ya rechazó la jornada vacía
+      await registerToEvent(registeringEvent.id, { ...values, shift: values.shift as Shift });
       toast.success(`¡Inscripción confirmada para "${registeringEvent.title}"!`);
       setRegisteringEvent(null);
       onChanged();
     } catch (error) {
       applyServerErrors(form, error, 'No se pudo completar la inscripción.');
-      if (error instanceof ApiError && (error.code === 'EVENT_FULL' || error.code === 'EVENT_CLOSED')) onChanged();
+      if (error instanceof ApiError && ['EVENT_FULL', 'EVENT_CLOSED', 'EVENT_ENDED'].includes(error.code ?? '')) onChanged();
     }
   };
 

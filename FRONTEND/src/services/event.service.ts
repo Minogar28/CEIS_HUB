@@ -7,12 +7,13 @@ import type {
   EventStatus,
   EventType,
 } from '@/types/events.types';
+import type { Shift } from '@/types/ceis.types';
 import { request } from './http';
 
 export type ListEventsParams = ListParams & {
   type?: EventType | 'all';
   status?: EventStatus | 'all';
-  /** upcoming = inscripciones abiertas; past = cerrados o finalizados. */
+  /** upcoming = abiertos que no han terminado; past = cerrados, finalizados o cuya fecha de fin ya pasó. */
   tab?: 'upcoming' | 'past';
   /** AAAA-MM-DD: eventos que tocan ese rango. */
   from?: string;
@@ -46,7 +47,7 @@ export function deleteEvent(id: string): Promise<void> {
 
 /**
  * POST /api/events/:id/registrations — público.
- * 409 EVENT_CLOSED | EVENT_FULL | REGISTRATION_DUPLICATED.
+ * 409 EVENT_CLOSED | EVENT_ENDED | EVENT_FULL | REGISTRATION_DUPLICATED.
  */
 export function registerToEvent(
   eventId: string,
@@ -59,10 +60,12 @@ export function registerToEvent(
   });
 }
 
+export type ListEventRegistrationsParams = ListParams & { shift?: Shift | 'all' };
+
 /** GET /api/events/:id/registrations — requiere events.read */
 export function listEventRegistrations(
   eventId: string,
-  params: ListParams = {}
+  params: ListEventRegistrationsParams = {}
 ): Promise<Paginated<EventRegistration>> {
   return request<Paginated<EventRegistration>>({
     method: 'GET',

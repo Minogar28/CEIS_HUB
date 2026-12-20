@@ -1,3 +1,5 @@
+import type { Shift } from './ceis.types';
+
 /** Nombre de una entrada del catálogo `event_types`; 'Todos' solo en filtros. */
 export type EventType = string;
 export type EventStatus = 'open' | 'closed' | 'finished';
@@ -21,6 +23,8 @@ export interface AcademicEvent {
   imageUrl?: string;
   capacity?: number;
   registeredCount: number;
+  /** El último día del evento ya pasó (hora de Colombia): no admite inscripciones aunque siga «open». */
+  hasEnded?: boolean;
   speaker?: {
     name: string;
     role: string;
@@ -35,11 +39,15 @@ export interface EventRegistrationPayload {
   email: string;
   studentCode: string;
   semester: number;
+  /** Jornada del estudiante (diurna/nocturna). */
+  shift: Shift;
 }
 
-export interface EventRegistration extends EventRegistrationPayload {
+export interface EventRegistration extends Omit<EventRegistrationPayload, 'shift'> {
   id: string;
   eventId: string;
+  /** Ausente en las inscripciones anteriores a la jornada. */
+  shift?: Shift;
   createdAt: string;
 }
 

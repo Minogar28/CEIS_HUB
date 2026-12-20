@@ -9,14 +9,17 @@ const toTutorDto = (tutor) => ({
   department: tutor.department || undefined,
 });
 
-const toMemberDto = (m) => ({
+/**
+ * `includePrivate` solo para quien administra el semillero: el código estudiantil es la clave
+ * inicial de la cuenta del integrante, así que ni el código ni el correo salen en la ficha pública.
+ */
+const toMemberDto = (m, { includePrivate = false } = {}) => ({
   id: String(m.id),
   name: m.name,
-  studentCode: m.studentCode,
   semester: m.semester,
-  email: m.email,
   role: m.role,
   joinedAt: iso(m.joinedAt),
+  ...(includePrivate ? { studentCode: m.studentCode, email: m.email, shift: m.shift || undefined } : {}),
 });
 
 const toProjectDto = (p) => ({
@@ -27,7 +30,8 @@ const toProjectDto = (p) => ({
   status: p.status,
 });
 
-const toSeedbedDto = (s) => ({
+/** Ficha del semillero; sin `includePrivate` no lleva códigos ni correos de estudiantes (líder e integrantes). */
+const toSeedbedDto = (s, { includePrivate = false } = {}) => ({
   id: String(s.id),
   name: s.name,
   acronym: s.acronym,
@@ -36,8 +40,8 @@ const toSeedbedDto = (s) => ({
   description: s.description,
   fullDescription: s.fullDescription,
   tutors: (s.tutors || []).map(toTutorDto),
-  leader: { name: s.leaderName, studentCode: s.leaderStudentCode, email: s.leaderEmail },
-  members: (s.members || []).map(toMemberDto),
+  leader: includePrivate ? { name: s.leaderName, studentCode: s.leaderStudentCode, email: s.leaderEmail } : { name: s.leaderName },
+  members: (s.members || []).map((m) => toMemberDto(m, { includePrivate })),
   status: s.status,
   foundedAt: dateToIso(s.foundedAt),
   capacity: s.capacity ?? null,
@@ -60,6 +64,7 @@ const toApplicationDto = (a) => ({
   applicantEmail: a.applicantEmail,
   studentCode: a.studentCode,
   semester: a.semester,
+  shift: a.shift || undefined,
   motivation: a.motivation,
   status: a.status,
   createdAt: iso(a.createdAt),

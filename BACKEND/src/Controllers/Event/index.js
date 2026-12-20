@@ -36,13 +36,13 @@ const remove = async (req, res) => {
 
 const register = async (req, res) => {
   // #swagger.tags = ['Eventos']
-  // #swagger.summary = 'Inscribirse a un evento (público). 409 EVENT_CLOSED | EVENT_FULL | REGISTRATION_DUPLICATED'
+  // #swagger.summary = 'Inscribirse a un evento (público, con jornada day|night). 409 EVENT_CLOSED | EVENT_ENDED | EVENT_FULL | REGISTRATION_DUPLICATED'
   res.status(201).json(await service.register(req.valid.params.id, req.valid.body));
 };
 
 const registrations = async (req, res) => {
   // #swagger.tags = ['Eventos']
-  // #swagger.summary = 'Inscritos de un evento (events.read)'
+  // #swagger.summary = 'Inscritos de un evento (events.read). Filtro: shift=day|night'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.listRegistrations(req.valid.params.id, req.valid.query, req.user));
 };

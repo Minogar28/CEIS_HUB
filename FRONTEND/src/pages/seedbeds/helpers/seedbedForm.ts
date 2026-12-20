@@ -48,8 +48,9 @@ export function toFormValues(seedbed: Seedbed): SeedbedFormValues {
     status: seedbed.status,
     foundedAt: seedbed.foundedAt.slice(0, 10),
     leaderName: seedbed.leader.name,
-    leaderStudentCode: seedbed.leader.studentCode,
-    leaderEmail: seedbed.leader.email,
+    // Solo llegan a quien administra el semillero (la ficha pública no los publica)
+    leaderStudentCode: seedbed.leader.studentCode ?? '',
+    leaderEmail: seedbed.leader.email ?? '',
     capacity: seedbed.capacity === null ? '' : String(seedbed.capacity),
     meetingSchedule: seedbed.meetingSchedule,
     meetingPlace: seedbed.meetingPlace,

@@ -1,4 +1,5 @@
 import type { ListParams, Paginated } from '@/types/api.types';
+import type { Shift } from '@/types/ceis.types';
 import type {
   AddSeedbedMemberPayload,
   ApplicationStatus,
@@ -87,6 +88,7 @@ export function deleteSeedbedProject(seedbedId: string, projectId: string): Prom
 export type ListApplicationsParams = ListParams & {
   seedbedId?: string;
   status?: ApplicationStatus | 'all';
+  shift?: Shift | 'all';
 };
 
 /** GET /api/seedbeds/applications — requiere seedbeds.manage_applications */

@@ -1,15 +1,22 @@
+import type { Shift } from './ceis.types';
+
 /** Estado del semillero dentro del programa de investigación. */
 export type SeedbedStatus = 'activo' | 'inactivo' | 'en_formacion';
 
 /** Línea de investigación: nombre de una entrada del catálogo `research_lines`. */
 export type ResearchLine = string;
 
+/**
+ * `studentCode`, `email` y `shift` solo llegan a quien administra el semillero: la ficha
+ * pública no los publica (el código es la clave inicial de la cuenta del estudiante).
+ */
 export interface SeedbedMember {
   id: string;
   name: string;
-  studentCode: string;
+  studentCode?: string;
   semester: number;
-  email: string;
+  email?: string;
+  shift?: Shift;
   /** Rol dentro del semillero: 'Líder', 'Investigador', 'Auxiliar'… */
   role: string;
   joinedAt: string;
@@ -55,11 +62,11 @@ export interface Seedbed {
    * vive como tutoredSeedbedId en el usuario, no en una tabla intermedia).
    */
   tutors: SeedbedTutor[];
-  /** Estudiante que lidera el semillero. */
+  /** Estudiante que lidera el semillero; código y correo solo para quien lo administra. */
   leader: {
     name: string;
-    studentCode: string;
-    email: string;
+    studentCode?: string;
+    email?: string;
   };
   members: SeedbedMember[];
 
@@ -95,7 +102,7 @@ export interface SeedbedPayload {
   tutorUserIds: string[];
   /** Departamento opcional por tutor, indexado por userId. */
   tutorDepartments?: Record<string, string>;
-  leader: Seedbed['leader'];
+  leader: { name: string; studentCode: string; email: string };
   status: SeedbedStatus;
   foundedAt: string;
   capacity: number | null;
@@ -108,7 +115,15 @@ export interface SeedbedPayload {
 }
 
 /** Payload para añadir un integrante directamente (fuera del flujo de postulación). */
-export type AddSeedbedMemberPayload = Omit<SeedbedMember, 'id' | 'joinedAt'>;
+export interface AddSeedbedMemberPayload {
+  name: string;
+  studentCode: string;
+  semester: number;
+  email: string;
+  role: string;
+  /** Opcional: quien administra puede no saberla. */
+  shift?: Shift | null;
+}
 
 /** Payload para crear o editar un proyecto asociado al semillero. */
 export type SeedbedProjectPayload = Omit<SeedbedProject, 'id'>;
@@ -132,6 +147,8 @@ export interface SeedbedApplication {
   applicantEmail: string;
   studentCode: string;
   semester: number;
+  /** Ausente en las postulaciones anteriores a la jornada. */
+  shift?: Shift;
   motivation: string;
   status: ApplicationStatus;
   createdAt: string;
@@ -145,6 +162,7 @@ export interface SeedbedApplicationPayload {
   applicantEmail: string;
   studentCode: string;
   semester: number;
+  shift: Shift;
   motivation: string;
 }
 

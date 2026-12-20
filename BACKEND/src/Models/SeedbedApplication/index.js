@@ -10,6 +10,7 @@ const SeedbedApplication = sequelize.define(
     applicantEmail: { type: DataTypes.STRING(255), allowNull: false, field: 'email_postulante' },
     studentCode: { type: DataTypes.STRING(20), allowNull: false, field: 'codigo_estudiante' },
     semester: { type: DataTypes.SMALLINT, allowNull: false, field: 'semestre' },
+    shift: { type: DataTypes.STRING(10), field: 'jornada' },
     motivation: { type: DataTypes.TEXT, allowNull: false, field: 'motivacion' },
     status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'pendiente', field: 'estado' },
     reviewNote: { type: DataTypes.TEXT, field: 'nota_revision' },

@@ -10,6 +10,7 @@ const EventRegistration = sequelize.define(
     email: { type: DataTypes.STRING(255), allowNull: false },
     studentCode: { type: DataTypes.STRING(20), allowNull: false, field: 'codigo_estudiante' },
     semester: { type: DataTypes.SMALLINT, allowNull: false, field: 'semestre' },
+    shift: { type: DataTypes.STRING(10), field: 'jornada' },
     createdAt: { type: DataTypes.DATE, field: 'fecha_creacion' },
   },
   { schema: 'contenido', tableName: 'inscripciones_evento', updatedAt: false }

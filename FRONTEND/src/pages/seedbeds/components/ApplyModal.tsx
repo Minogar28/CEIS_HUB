@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { HoneypotField } from '@/components/ui/HoneypotField';
+import { SHIFT_OPTIONS } from '@/helpers/shift';
 import { INSTITUTIONAL_DOMAIN } from '@/helpers/validations/auth.schema';
 import type { Seedbed } from '@/types/seedbeds.types';
 import { useApplyModal } from '../hooks/useApplyModal';
@@ -77,6 +78,14 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
             {...register('semester')}
           />
         </div>
+
+        <Select
+          label="Jornada"
+          placeholder="Selecciona tu jornada"
+          options={SHIFT_OPTIONS}
+          error={errors.shift?.message}
+          {...register('shift')}
+        />
 
         <Textarea
           label="¿Por qué quieres unirte?"

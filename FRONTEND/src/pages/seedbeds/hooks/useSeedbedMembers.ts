@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { addSeedbedMember, removeSeedbedMember } from '@/services/seedbed.service';
 import { ApiError } from '@/helpers/apiError';
+import type { Shift } from '@/types/ceis.types';
 import type { Seedbed, SeedbedMember } from '@/types/seedbeds.types';
 
 export const EMPTY_MEMBER_DRAFT = {
   name: '',
   studentCode: '',
   semester: '1',
+  /** '' = sin dato: quien administra puede no saber la jornada. */
+  shift: '' as Shift | '',
   email: '',
   role: 'Investigador',
 };
@@ -36,6 +39,7 @@ export function useSeedbedMembers({ seedbedId, onChange }: UseSeedbedMembersOpti
         name: draft.name.trim(),
         studentCode: draft.studentCode.trim(),
         semester: Number(draft.semester),
+        shift: draft.shift || null,
         email: draft.email.trim(),
         role: draft.role.trim() || 'Investigador',
       });

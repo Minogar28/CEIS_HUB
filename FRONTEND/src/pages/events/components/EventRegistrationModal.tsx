@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import type { AcademicEvent } from '@/types/events.types';
 import type { EventRegistrationFormValues } from '@/helpers/validations/eventRegistration.schema';
+import { SHIFT_OPTIONS } from '@/helpers/shift';
 import { SEMESTER_OPTIONS } from '../helpers/events';
 
 interface EventRegistrationModalProps {
@@ -70,6 +71,13 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
               {...register('semester')}
             />
           </div>
+          <Select
+            label="Jornada"
+            placeholder="Selecciona tu jornada"
+            options={SHIFT_OPTIONS}
+            error={errors.shift?.message}
+            {...register('shift')}
+          />
 
           <div className="pt-2">
             <Button

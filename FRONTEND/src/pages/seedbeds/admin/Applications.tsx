@@ -7,7 +7,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
+import { SHIFT_FILTER_OPTIONS, shiftLabel } from '@/helpers/shift';
 import { formatDate } from '@/helpers/utils';
+import type { Shift } from '@/types/ceis.types';
 import type { ApplicationStatus, SeedbedApplication } from '@/types/seedbeds.types';
 import { useApplications } from '../hooks/useApplications';
 import { APPLICATION_STATUS_META, APPLICATION_STATUS_OPTIONS } from '../helpers/seedbeds';
@@ -26,7 +28,16 @@ export const Applications: React.FC = () => {
           <p className="text-xs text-fg-muted truncate">
             {application.studentCode} · Semestre {application.semester}
           </p>
+          <p className="text-xs text-fg-muted truncate">{application.applicantEmail}</p>
         </div>
+      ),
+    },
+    {
+      key: 'shift',
+      header: 'Jornada',
+      sortable: true,
+      render: (application) => (
+        <span className={application.shift ? 'text-sm text-fg' : 'text-xs text-fg-subtle'}>{shiftLabel(application.shift)}</span>
       ),
     },
     {
@@ -121,6 +132,13 @@ export const Applications: React.FC = () => {
                 options: APPLICATION_STATUS_OPTIONS,
                 value: list.params.status ?? 'all',
                 onChange: (status) => list.setParams({ status: status as ApplicationStatus | 'all' }),
+              },
+              {
+                key: 'shift',
+                label: 'Jornada',
+                options: SHIFT_FILTER_OPTIONS,
+                value: list.params.shift ?? 'all',
+                onChange: (shift) => list.setParams({ shift: shift as Shift | 'all' }),
               },
             ]}
           />

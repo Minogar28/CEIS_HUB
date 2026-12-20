@@ -61,7 +61,13 @@ export const EventsAdmin: React.FC = () => {
       key: 'status',
       header: 'Estado',
       sortable: true,
-      render: (e) => <Badge variant={EVENT_STATUS_META[e.status].variant}>{EVENT_STATUS_META[e.status].label}</Badge>,
+      render: (e) =>
+        e.status === 'open' && e.hasEnded ? (
+          // Sigue «abierto» en la base, pero ya pasó: el sitio lo muestra en «Pasados» y no admite inscripciones
+          <Badge variant="secondary">Ya terminó</Badge>
+        ) : (
+          <Badge variant={EVENT_STATUS_META[e.status].variant}>{EVENT_STATUS_META[e.status].label}</Badge>
+        ),
     },
     {
       key: 'registeredCount',
