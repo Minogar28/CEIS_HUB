@@ -40,5 +40,5 @@ module.exports = {
   createSubject: { params: idParam, body: z.object(subjectFields) },
   updateSubject: { params: subjectParams, body: patchBody(subjectFields) },
   deleteSubject: { params: subjectParams },
-  import: { params: idParam, body: z.object({ mode: z.enum(['merge', 'replace']).default('merge') }) },
+  import: { params: idParam, body: z.object({ mode: z.enum(['merge', 'replace']).default('merge'), dryRun: z.enum(['true', 'false']).default('false').transform((v) => v === 'true') }) },
 };

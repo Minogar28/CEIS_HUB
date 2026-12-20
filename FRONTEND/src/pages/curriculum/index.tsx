@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { TableToolbar } from '@/components/ui/TableToolbar';
 import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
-import { Switch } from '@/components/ui/Switch';
+import { cn } from '@/helpers/utils';
 import { ViewSwitch } from '@/components/ui/ViewSwitch';
 import { useSiteSection } from '@/hooks/useSiteModules';
 import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
@@ -24,6 +24,8 @@ export const Curriculum: React.FC = () => {
   const c = useCurriculum();
   const header = useSiteSection('curriculum', 'header');
   const areas = useAreas(c.subjects);
+  // En la malla el detalle va en un panel lateral que no la tapa; en la lista, en un modal
+  const showsMap = c.curricula.length > 0 && c.filteredCount > 0 && c.view === 'malla' && Boolean(c.curriculum);
   // Vigentes primero y, en cada grupo, el más reciente arriba
   const curriculumOptions = [...c.curricula]
     .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || b.year - a.year)
@@ -43,17 +45,6 @@ export const Curriculum: React.FC = () => {
             c.curriculum
               ? `${c.curriculum.name}: ${c.subjects.length} asignaturas en ${c.semesters.length} semestres y ${c.programCredits} créditos. Consulta prerrequisitos y simula tu avance.`
               : header?.subtitle
-          }
-          actions={
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-              <ListChecks className="h-4 w-4 shrink-0 text-ceis-primary" />
-              <Switch
-                checked={c.simulatorMode}
-                onChange={c.setSimulatorMode}
-                label="Simulador de progreso"
-                description="Marca las materias aprobadas"
-              />
-            </div>
           }
         />
 
@@ -138,6 +129,21 @@ export const Curriculum: React.FC = () => {
               },
             ]}
           >
+            {/* Simulador: una opción más de la barra, con el mismo lenguaje que el selector de vista */}
+            <div className="flex shrink-0 items-center rounded-xl bg-surface-3 p-1">
+              <button
+                type="button"
+                onClick={() => c.setSimulatorMode(!c.simulatorMode)}
+                aria-pressed={c.simulatorMode}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ceis-primary/40',
+                  c.simulatorMode ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted'
+                )}
+              >
+                <ListChecks className={cn('h-4 w-4', c.simulatorMode && 'text-ceis-primary')} aria-hidden />
+                Simular avance
+              </button>
+            </div>
             {/* Malla o lista por semestre: iconos, como el tipo de vista de noticias y eventos */}
             <ViewSwitch views={CURRICULUM_VIEWS} value={c.view} onChange={c.setView} />
           </TableToolbar>
@@ -159,6 +165,9 @@ export const Curriculum: React.FC = () => {
                 hasUnmetPrerequisites={c.hasUnmetPrerequisites}
                 onSubjectClick={c.onSubjectClick}
                 onMarkSemesterPassed={c.onMarkSemesterPassed}
+                selectedSubject={c.selectedSubject}
+                onSelectSubject={c.setSelectedSubject}
+                onTogglePassed={c.toggleFromModal}
               />
             </Suspense>
           ) : (
@@ -168,6 +177,7 @@ export const Curriculum: React.FC = () => {
                   key={semester}
                   semester={semester}
                   subjects={subjects}
+                  allSubjects={c.subjects}
                   simulatorMode={c.simulatorMode}
                   isPassed={c.isPassed}
                   hasUnmetPrerequisites={c.hasUnmetPrerequisites}
@@ -179,12 +189,13 @@ export const Curriculum: React.FC = () => {
           )}
         </CardGridState>
 
-        {c.selectedSubject && (
+        {c.selectedSubject && !showsMap && (
           <SubjectDetailModal
             subject={c.selectedSubject}
             allSubjects={c.subjects}
             isPassed={c.isPassed(c.selectedSubject.code)}
             onTogglePassed={c.toggleFromModal}
+            onSelectSubject={c.setSelectedSubject}
             onClose={() => c.setSelectedSubject(null)}
           />
         )}

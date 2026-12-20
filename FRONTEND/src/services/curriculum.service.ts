@@ -3,6 +3,7 @@ import type {
   Curriculum,
   CurriculumPayload,
   ImportMode,
+  ImportPreview,
   ImportResult,
   SubjectPayload,
 } from '@/types/curriculum.types';
@@ -42,7 +43,7 @@ export function deleteSubject(curriculumId: string, subjectId: string): Promise<
   return request<Curriculum>({ method: 'DELETE', url: `/curricula/${curriculumId}/subjects/${subjectId}` });
 }
 
-/** POST /api/curricula/:id/import — todo o nada; 422 IMPORT_INVALID trae details.errors por fila. */
+/** POST /api/curricula/:id/import — actualiza por código; todo o nada; 422 IMPORT_INVALID trae details.errors por fila. */
 export function importSubjects(
   curriculumId: string,
   file: File,
@@ -53,6 +54,15 @@ export function importSubjects(
   form.append('mode', mode);
   form.append('file', file);
   return upload<ImportResult>(`/curricula/${curriculumId}/import`, form, onProgress);
+}
+
+/** Misma ruta con dryRun: valida el archivo y dice qué asignaturas (y recursos) se borrarían, sin guardar. */
+export function previewImport(curriculumId: string, file: File, mode: ImportMode): Promise<ImportPreview> {
+  const form = new FormData();
+  form.append('mode', mode);
+  form.append('dryRun', 'true');
+  form.append('file', file);
+  return upload<ImportPreview>(`/curricula/${curriculumId}/import`, form);
 }
 
 /** Plantilla vacía o, con `curriculum`, sus asignaturas listas para editar y reimportar. */

@@ -5,6 +5,8 @@ import { SubjectCard } from './SubjectCard';
 interface SemesterSectionProps {
   semester: number;
   subjects: Subject[];
+  /** Todo el pensum: los prerrequisitos pueden no estar entre las materias filtradas. */
+  allSubjects: Subject[];
   simulatorMode: boolean;
   isPassed: (code: string) => boolean;
   hasUnmetPrerequisites: (subject: Subject) => boolean;
@@ -16,6 +18,7 @@ interface SemesterSectionProps {
 export const SemesterSection: React.FC<SemesterSectionProps> = ({
   semester,
   subjects,
+  allSubjects,
   simulatorMode,
   isPassed,
   hasUnmetPrerequisites,
@@ -23,6 +26,7 @@ export const SemesterSection: React.FC<SemesterSectionProps> = ({
   onMarkSemesterPassed,
 }) => {
   const semCredits = subjects.reduce((a, b) => a + b.credits, 0);
+  const nameOf = (code: string) => allSubjects.find((s) => s.code === code)?.name ?? code;
 
   return (
     <div className="space-y-4">
@@ -54,6 +58,7 @@ export const SemesterSection: React.FC<SemesterSectionProps> = ({
           <SubjectCard
             key={subj.code}
             subject={subj}
+            prerequisiteNames={subj.prerequisites.map(nameOf)}
             simulatorMode={simulatorMode}
             isPassed={isPassed(subj.code)}
             hasUnmetPrerequisites={hasUnmetPrerequisites(subj)}

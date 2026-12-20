@@ -65,3 +65,59 @@ export function savePassedSubjects(curriculumCode: string, codes: string[]): voi
 export function clearPassedSubjects(curriculumCode: string): void {
   localStorage.removeItem(storageKey(curriculumCode));
 }
+
+/** Prerrequisitos de la materia (del mismo pensum) que aún no están aprobados. */
+export function missingPrerequisites(subject: Subject, subjects: Subject[], passedCodes: Iterable<string>): Subject[] {
+  const passed = new Set(passedCodes);
+  return subject.prerequisites
+    .filter((code) => !passed.has(code))
+    .map((code) => subjects.find((s) => s.code === code))
+    .filter((s): s is Subject => Boolean(s));
+}
+
+/** Materias aprobadas que dependen (directa o indirectamente) de `code`: hay que desmarcarlas con ella. */
+export function passedDependents(subjects: Subject[], code: string, passedCodes: Iterable<string>): Subject[] {
+  const passed = new Set(passedCodes);
+  const found = new Map<string, Subject>();
+  const stack = [code];
+  while (stack.length) {
+    const current = stack.pop()!;
+    for (const s of subjects) {
+      if (s.prerequisites.includes(current) && passed.has(s.code) && !found.has(s.code)) {
+        found.set(s.code, s);
+        stack.push(s.code);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+/**
+ * Aprueba varias materias a la vez respetando los prerrequisitos: una materia entra si sus
+ * prerrequisitos ya estaban aprobados o se aprueban en el mismo lote. Devuelve el nuevo
+ * avance y las que no se pudieron aprobar, con lo que les falta.
+ */
+export function approveSubjects(subjects: Subject[], codes: string[], passedCodes: string[]) {
+  const passed = new Set(passedCodes);
+  let pending = subjects.filter((s) => codes.includes(s.code) && !passed.has(s.code));
+  for (let changed = true; changed; ) {
+    changed = false;
+    pending = pending.filter((s) => {
+      if (missingPrerequisites(s, subjects, passed).length) return true;
+      passed.add(s.code);
+      changed = true;
+      return false;
+    });
+  }
+  return {
+    codes: [...passed],
+    added: [...passed].filter((c) => !passedCodes.includes(c)),
+    blocked: pending.map((subject) => ({ subject, missing: missingPrerequisites(subject, subjects, passed) })),
+  };
+}
+
+/** «A», «A» y «B», «A», «B» y «C». */
+export function listNames(subjects: Subject[]): string {
+  const names = subjects.map((s) => `«${s.name}»`);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : (names[0] ?? '');
+}

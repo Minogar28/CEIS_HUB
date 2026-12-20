@@ -69,7 +69,19 @@ export interface ImportResult {
   created: number;
   updated: number;
   deleted: number;
+  /** Recursos de la guía de estudio que se fueron con las asignaturas eliminadas. */
+  deletedResources: number;
   curriculum: Curriculum;
+}
+
+/** Vista previa (dryRun) de una importación: qué pasaría, sin guardar nada. */
+export interface ImportPreview {
+  dryRun: true;
+  created: number;
+  updated: number;
+  deleted: number;
+  deletedResources: number;
+  removedSubjects: { code: string; name: string; resources: number }[];
 }
 
 /** Error por fila de una importación (422 IMPORT_INVALID → details.errors). */
