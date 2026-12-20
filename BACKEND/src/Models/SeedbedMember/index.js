@@ -10,6 +10,7 @@ const SeedbedMember = sequelize.define(
     name: { type: DataTypes.STRING(120), allowNull: false, field: 'nombre' },
     studentCode: { type: DataTypes.STRING(20), allowNull: false, field: 'codigo_estudiante' },
     semester: { type: DataTypes.SMALLINT, allowNull: false, field: 'semestre' },
+    shift: { type: DataTypes.STRING(10), field: 'jornada' },
     email: { type: DataTypes.STRING(255), allowNull: false },
     role: { type: DataTypes.STRING(60), allowNull: false, defaultValue: 'Investigador', field: 'rol' },
     joinedAt: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW, field: 'fecha_ingreso' },

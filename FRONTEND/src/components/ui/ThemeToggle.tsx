@@ -12,10 +12,12 @@ const OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactNode }[] = [
 export interface ThemeToggleProps {
   /** 'switch' alterna claro/oscuro con un botón; 'group' muestra las 3 opciones. */
   variant?: 'switch' | 'group';
+  /** 'onDark': botón sobre la barra azul del panel (blanco en modo claro; en oscuro, igual que siempre). */
+  tone?: 'default' | 'onDark';
   className?: string;
 }
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'switch', className }) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'switch', tone = 'default', className }) => {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
 
   if (variant === 'group') {
@@ -54,7 +56,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'switch', cl
       title={resolvedTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       aria-label={resolvedTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       className={cn(
-        'inline-flex items-center justify-center w-9 h-9 rounded-xl text-fg-muted transition-all cursor-pointer hover:bg-surface-3 hover:text-fg focus:outline-none focus:ring-2 focus:ring-ceis-primary/40',
+        'inline-flex items-center justify-center w-9 h-9 rounded-xl transition-all cursor-pointer focus:outline-none focus:ring-2',
+        tone === 'onDark'
+          ? 'text-white hover:bg-white/10 focus:ring-white/80 dark:text-fg-muted dark:hover:bg-surface-3 dark:hover:text-fg dark:focus:ring-ceis-primary/40'
+          : 'text-fg-muted hover:bg-surface-3 hover:text-fg focus:ring-ceis-primary/40',
         className
       )}
     >

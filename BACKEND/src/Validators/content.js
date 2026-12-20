@@ -1,5 +1,5 @@
 const {
-  z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, isoDate, patchBody, honeypotField,
+  z, idParam, listQuery, email, studentCode, semester, shift, optionalUrl, optionalImage, entityId, isoDate, patchBody, honeypotField,
 } = require('./common');
 
 // Categorías y tipos salen del catálogo (institucional.catalogos): el service comprueba que existan
@@ -81,10 +81,10 @@ module.exports = {
     register: {
       params: z.object({ id: entityId }),
       body: z
-        .object({ name: text(3, 120, 'El nombre'), email, studentCode, semester, ...honeypotField })
+        .object({ name: text(3, 120, 'El nombre'), email, studentCode, semester, shift, ...honeypotField })
         .transform(({ website, ...rest }) => rest),  
     },
-    registrations: { params: idParam, query: listQuery },
+    registrations: { params: idParam, query: listQuery.extend({ shift: z.union([shift, z.literal('all')]).optional() }) },
   },
   contact: {
     submit: {

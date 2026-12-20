@@ -1,5 +1,10 @@
 /** Mappers de contenido → FRONTEND/src/types/{news,events,contact}.types.ts */
+const { toDateOnly } = require('../Shared/calendarDate');
+
 const iso = (value) => (value ? new Date(value).toISOString() : undefined);
+
+/** Un evento terminó cuando su último día (o el único) ya pasó en Colombia: los de todo el día siguen vigentes hasta medianoche. */
+const hasEventEnded = (e, today = toDateOnly()) => (e.endDate || e.date) < today;
 
 const toNewsDto = (n) => ({
   id: String(n.id),
@@ -36,6 +41,7 @@ const toEventDto = (e) => ({
   imageUrl: e.imageUrl || undefined,
   capacity: e.capacity ?? undefined,
   registeredCount: Number((e.get && e.get('registeredCount')) || 0),
+  hasEnded: hasEventEnded(e),
   speaker: e.speaker || undefined,
   requirements: e.requirements || [],
   tags: e.tags || [],
@@ -50,6 +56,7 @@ const toRegistrationDto = (r) => ({
   email: r.email,
   studentCode: r.studentCode,
   semester: r.semester,
+  shift: r.shift || undefined,
   createdAt: iso(r.createdAt),
 });
 
@@ -64,4 +71,4 @@ const toContactMessageDto = (m) => ({
   updatedAt: iso(m.updatedAt),
 });
 
-module.exports = { toNewsDto, toEventDto, toRegistrationDto, toContactMessageDto };
+module.exports = { hasEventEnded, toNewsDto, toEventDto, toRegistrationDto, toContactMessageDto };

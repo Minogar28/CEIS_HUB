@@ -13,6 +13,13 @@ const GAP_Y = 28;
 const TRACK_PAD = 14;
 const LANE_PAD = 8;
 const RADIUS = 8;
+/**
+ * Altura a la que sale y entra cada flecha. Si las dos fueran a media altura, la flecha
+ * que sale de una tarjeta y la que entra en la vecina de la misma fila quedarían en la
+ * misma línea y parecerían un prerrequisito que no existe: salen abajo y entran arriba.
+ */
+export const PORT_OUT_Y = Math.round(NODE_H * 0.64);
+export const PORT_IN_Y = Math.round(NODE_H * 0.36);
 
 export interface MallaNode {
   subject: Subject;
@@ -162,9 +169,9 @@ export function buildMalla(subjects: Subject[]): MallaLayout {
       const s = nodeOf.get(code);
       if (!s) continue;
       const sx = s.x + NODE_W;
-      const sy = s.y + NODE_H / 2;
+      const sy = s.y + PORT_OUT_Y;
       const tx = t.x;
-      const ty = t.y + NODE_H / 2;
+      const ty = t.y + PORT_IN_Y;
       const gutter = (col: number) => tracks.claim({ kind: 'gutter', key: col, source: code });
       const lane = () => tracks.claim({ kind: 'lane', key: t.row, source: code });
       let points: [Coord, Coord][];
@@ -207,20 +214,39 @@ export function buildMalla(subjects: Subject[]): MallaLayout {
   };
 }
 
-/** Prerrequisitos (directos e indirectos) y lo que habilita, para resaltar la cadena de una materia. */
-export function relatedCodes(subjects: Subject[], code: string): { ancestors: Set<string>; descendants: Set<string> } {
+export interface RelatedCodes {
+  /** Prerrequisitos directos: los que exige la materia. */
+  parents: Set<string>;
+  /** Materias que habilita directamente: las que la exigen. */
+  children: Set<string>;
+  /** Toda la cadena hacia atrás (incluye los directos). */
+  ancestors: Set<string>;
+  /** Toda la cadena hacia adelante (incluye los directos). */
+  descendants: Set<string>;
+}
+
+/** Prerrequisitos y lo que habilita, separando los directos del resto de la cadena. */
+export function relatedCodes(subjects: Subject[], code: string): RelatedCodes {
   const byCode = new Map(subjects.map((s) => [s.code, s]));
-  const walk = (start: string, next: (s: Subject) => string[]) => {
+  const unlocksOf = new Map<string, string[]>();
+  for (const s of subjects) for (const p of s.prerequisites) unlocksOf.set(p, [...(unlocksOf.get(p) ?? []), s.code]);
+  const prerequisitesOf = (c: string) => (byCode.get(c)?.prerequisites ?? []).filter((p) => byCode.has(p));
+  const unlocks = (c: string) => unlocksOf.get(c) ?? [];
+  const walk = (next: (c: string) => string[]) => {
     const seen = new Set<string>();
-    const stack = [...(byCode.get(start) ? next(byCode.get(start)!) : [])];
+    const stack = [...next(code)];
     while (stack.length) {
       const current = stack.pop()!;
-      if (seen.has(current) || !byCode.has(current)) continue;
+      if (seen.has(current) || current === code) continue;
       seen.add(current);
-      stack.push(...next(byCode.get(current)!));
+      stack.push(...next(current));
     }
     return seen;
   };
-  const unlocks = (s: Subject) => subjects.filter((o) => o.prerequisites.includes(s.code)).map((o) => o.code);
-  return { ancestors: walk(code, (s) => s.prerequisites), descendants: walk(code, unlocks) };
+  return {
+    parents: new Set(prerequisitesOf(code)),
+    children: new Set(unlocks(code)),
+    ancestors: walk(prerequisitesOf),
+    descendants: walk(unlocks),
+  };
 }

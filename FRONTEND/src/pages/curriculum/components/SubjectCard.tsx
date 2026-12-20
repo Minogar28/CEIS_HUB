@@ -6,6 +6,8 @@ import type { Subject } from '@/types/curriculum.types';
 
 interface SubjectCardProps {
   subject: Subject;
+  /** Nombres de sus prerrequisitos, en el orden del pensum. */
+  prerequisiteNames: string[];
   simulatorMode: boolean;
   isPassed: boolean;
   hasUnmetPrerequisites: boolean;
@@ -15,6 +17,7 @@ interface SubjectCardProps {
 /** Tarjeta de una asignatura en la malla curricular. */
 export const SubjectCard: React.FC<SubjectCardProps> = ({
   subject: subj,
+  prerequisiteNames,
   simulatorMode,
   isPassed,
   hasUnmetPrerequisites,
@@ -55,18 +58,24 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
         <span className="text-[10px] text-fg-subtle font-mono block">Cód: {subj.code}</span>
       </div>
 
-      {/* Prerequisites preview */}
-      <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-[10px] text-fg-subtle">
-        {subj.prerequisites.length > 0 ? (
-          <span className="flex items-center gap-1 text-amber-600 dark:text-amber-300 font-medium">
-            <Lock className="w-3 h-3" /> {subj.prerequisites.length} Prerr.
-          </span>
+      {/* Prerrequisitos por nombre: «2 Prerr.» no decía cuáles */}
+      <div className="mt-3 pt-2 border-t border-border text-[11px] leading-snug">
+        {prerequisiteNames.length > 0 ? (
+          <p className="flex items-start gap-1 text-amber-700 dark:text-amber-300">
+            <Lock className="mt-px w-3 h-3 shrink-0" aria-hidden />
+            <span>
+              <span className="font-semibold">Requiere: </span>
+              {prerequisiteNames.join(', ')}
+            </span>
+          </p>
         ) : (
-          <span className="flex items-center gap-1 text-fg-subtle">
-            <Unlock className="w-3 h-3" /> Sin prerr.
-          </span>
+          <p className="flex items-center gap-1 text-fg-subtle">
+            <Unlock className="w-3 h-3" aria-hidden /> Sin prerrequisitos
+          </p>
         )}
+      </div>
 
+      <div className="mt-2 flex items-center justify-end text-[10px] text-fg-subtle">
         {simulatorMode ? (
           <span
             className={`font-bold flex items-center gap-1 ${

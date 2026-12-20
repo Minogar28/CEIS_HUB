@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import type { LoginCredentials, RegisterData, User } from '@/types/auth.types';
+import type { LoginCredentials, RegisterData, RegisterResponse, User } from '@/types/auth.types';
 import {
   fetchCurrentUser,
   getStoredUser,
@@ -16,7 +16,8 @@ export interface AuthContextType {
   /** true durante la revalidación inicial de la sesión y durante login/registro. */
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
+  /** Crea la cuenta sin sesión: hay que confirmar el correo con el enlace que llega. */
+  register: (data: RegisterData) => Promise<RegisterResponse>;
   logout: () => void;
   /** Sustituye los datos de la cuenta tras editar el perfil. */
   updateUser: (user: User) => void;
@@ -81,7 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = useCallback(async (data: RegisterData) => {
     setIsLoading(true);
     try {
-      setUser(await registerUser(data));
+      return await registerUser(data);
     } finally {
       setIsLoading(false);
     }

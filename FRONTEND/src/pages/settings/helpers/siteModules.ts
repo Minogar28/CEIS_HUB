@@ -10,7 +10,15 @@ export interface SectionSpec {
   fixed?: boolean;
   /** Aclara de dónde sale el resto del contenido. */
   hint?: string;
-  items?: { noun: string; fields: ItemField[]; badgeLabel?: string };
+  items?: {
+    noun: string;
+    fields: ItemField[];
+    badgeLabel?: string;
+    /** La etiqueta se escoge entre la Junta Directiva y los representantes vigentes. */
+    badgeFromBoard?: boolean;
+    /** Foto ancha (momentos de la historia) en vez de emblema. */
+    imageVariant?: 'logo' | 'cover';
+  };
 }
 
 const header: SectionSpec = { label: 'Encabezado', fields: ['title', 'subtitle'], fixed: true };
@@ -62,20 +70,26 @@ export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
   about: {
     hero: { label: 'Presentación', fields: ['title', 'subtitle'] },
     pillars: { label: 'Pilares', fields: ['title', 'subtitle'], items: { noun: 'pilar', fields: ['description', 'icon'] } },
+    history: {
+      label: 'Nuestra historia',
+      fields: ['title', 'subtitle'],
+      hint: 'Línea de tiempo con los momentos relevantes del CEIS, en el orden en que los pongas. Sin momentos, la sección no aparece.',
+      items: { noun: 'momento', fields: ['badge', 'description', 'image'], badgeLabel: 'Fecha o año (p. ej. 2019 o Marzo de 2021)', imageVariant: 'cover' },
+    },
     board: { label: 'Junta Directiva', fields: ['title', 'subtitle'], hint: 'Los integrantes salen de Institucional → Junta Directiva.' },
     representatives: { label: 'Representantes por semestre', fields: ['title', 'subtitle'], hint: 'Se gestionan en Institucional → Junta Directiva.' },
     directorates: { label: 'Direcciones', fields: ['title', 'subtitle'], items: { noun: 'dirección', fields: ['description', 'image'] } },
     committees: {
       label: 'Comités',
       fields: ['title', 'subtitle'],
-      hint: 'Cada comité lleva su líder, una descripción y sus responsabilidades clave (una por línea).',
-      items: { noun: 'comité', fields: ['badge', 'description', 'points'], badgeLabel: 'Líder' },
+      hint: 'Crea tantos comités como necesites. Cada uno lleva su líder (de la Junta Directiva o de los representantes vigentes), una descripción y sus responsabilidades clave (una por línea).',
+      items: { noun: 'comité', fields: ['badge', 'description', 'points'], badgeLabel: 'Líder', badgeFromBoard: true },
     },
     documents: { label: 'Documentos públicos', fields: ['title', 'subtitle'], hint: 'Publica los archivos desde Gestión documental con el icono del globo.' },
     contact: {
       label: 'Ubicación y contacto',
       fields: ['title', 'subtitle'],
-      hint: 'La oficina del CEIS en campus: se muestra aquí y en el inicio, junto al formulario de contacto. Cada dato lleva título (p. ej. Correo oficial), texto e ícono.',
+      hint: 'La oficina del CEIS en campus, junto al formulario de contacto: aquí y en el inicio se despliega con el botón «Contactar al CEIS», cuya invitación se edita en Inicio → Invitación a contactar. Cada dato lleva título (p. ej. Correo oficial), texto e ícono.',
       items: { noun: 'dato', fields: ['description', 'icon'] },
     },
   },

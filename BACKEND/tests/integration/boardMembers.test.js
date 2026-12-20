@@ -110,6 +110,57 @@ describe('cuenta de cada integrante y representante', () => {
   });
 });
 
+describe('cuentas desactivadas y rol Miembro CEIS', () => {
+  const login = (email, password) => api().post('/api/auth/login').send({ email, password });
+  const roleSlugs = async (user) => (await login(user.email, PASSWORD)).body.user.roles.map((r) => r.slug).sort();
+  const addMember = (token, email, extra = {}) =>
+    api().post('/api/ceis/board-members').set(auth(token))
+      .send({ name: 'Persona Prueba', role: 'Vocal', semester: 3, email, studentCode: '0222015555', ...extra });
+
+  it('sin permiso de usuarios, agregar a la Junta no reactiva una cuenta desactivada ni eliminada', async () => {
+    const inactive = await createUser({ roles: ['estudiante'], active: false });
+    const res = await addMember(manager.token, inactive.user.email);
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ accountCreated: false, accountSkipped: 'inactive' });
+    expect((await login(inactive.user.email, PASSWORD)).body.code).toBe('ACCOUNT_INACTIVE');
+
+    const deleted = await createUser({ roles: ['estudiante'] });
+    await deleted.user.destroy();
+    expect((await addMember(manager.token, deleted.user.email)).body.accountSkipped).toBe('inactive');
+    expect((await login(deleted.user.email, PASSWORD)).status).toBe(401);
+  });
+
+  it('con permiso de usuarios sí la reactiva', async () => {
+    const admin = await createUser({ permissions: ['ceis_members.create', 'users.update'] });
+    const inactive = await createUser({ roles: ['estudiante'], active: false });
+    const res = await addMember(admin.token, inactive.user.email);
+    expect(res.status).toBe(201);
+    expect(res.body.accountSkipped).toBeUndefined();
+    expect((await login(inactive.user.email, PASSWORD)).status).toBe(200);
+  });
+
+  it('quien sale de la Junta pierde el rol si ya no ocupa ningún cargo', async () => {
+    const t = auth(manager.token);
+    const { user } = await createUser({ roles: ['estudiante'] });
+    const first = await addMember(manager.token, user.email);
+    const second = await addMember(manager.token, user.email, { role: 'Tesorero' });
+    expect(await roleSlugs(user)).toEqual(['estudiante', 'miembro-ceis']);
+
+    // Le queda otro cargo: conserva el rol
+    expect((await api().delete(`/api/ceis/board-members/${first.body.id}`).set(t)).status).toBe(204);
+    expect(await roleSlugs(user)).toEqual(['estudiante', 'miembro-ceis']);
+
+    // Desactivado del último cargo: lo pierde; reactivado, lo recupera al volver a vincular
+    expect((await api().patch(`/api/ceis/board-members/${second.body.id}`).set(t).send({ isActive: false })).status).toBe(200);
+    expect(await roleSlugs(user)).toEqual(['estudiante']);
+
+    const third = await addMember(manager.token, user.email);
+    expect(await roleSlugs(user)).toEqual(['estudiante', 'miembro-ceis']);
+    expect((await api().delete(`/api/ceis/board-members/${third.body.id}`).set(t)).status).toBe(204);
+    expect(await roleSlugs(user)).toEqual(['estudiante']);
+  });
+});
+
 describe('/api/ceis/board-periods', () => {
   it('solo un periodo vigente; en público solo se ven los activos del vigente', async () => {
     const t = auth(manager.token);

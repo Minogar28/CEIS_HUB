@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,6 +14,11 @@ export const REGISTER_STEPS: (keyof RegisterFormValues)[][] = [
   ['email', 'studentCode', 'semester'],
   ['password', 'confirmPassword'],
 ];
+
+/** Aviso largo: la línea de tiempo del aviso (--toast-duration) dura lo mismo. */
+const LONG_TOAST = { duration: 10000, style: { '--toast-duration': '10000ms' } as CSSProperties };
+
+const REGISTERED_MESSAGE = 'Te enviamos un enlace a tu correo institucional. Ábrelo para activar tu cuenta.';
 
 /** Registro de estudiante en tres pasos, con honeypot anti-bots. */
 export function useRegister() {
@@ -39,13 +44,13 @@ export function useRegister() {
   const submit = async (values: RegisterFormValues) => {
     // Si el honeypot viene lleno, simular éxito inmediato sin llamar a la API
     if (values.website) {
-      toast.success('¡Registro exitoso! Bienvenido a la comunidad CEIS.');
-      navigate(ROUTES.home, { replace: true });
+      toast.success(REGISTERED_MESSAGE, LONG_TOAST);
+      navigate(ROUTES.login, { replace: true });
       return;
     }
 
     try {
-      await registerUser({
+      const result = await registerUser({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -53,8 +58,9 @@ export function useRegister() {
         semester: values.semester,
         password: values.password,
       });
-      toast.success('¡Registro exitoso! Bienvenido a la comunidad CEIS.');
-      navigate(ROUTES.home, { replace: true });
+      // La cuenta no se puede usar hasta abrir el enlace del correo
+      toast.success(result.message || REGISTERED_MESSAGE, LONG_TOAST);
+      navigate(ROUTES.login, { replace: true });
     } catch (error) {
       const apiError = error instanceof ApiError ? error : null;
 

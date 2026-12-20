@@ -164,6 +164,13 @@
         ]
       },
       {
+        "key": "history",
+        "visible": true,
+        "title": "Nuestra historia",
+        "subtitle": "Momentos que han marcado el camino del CEIS.",
+        "items": []
+      },
+      {
         "key": "board",
         "title": "Junta Directiva",
         "subtitle": "Representantes elegidos democráticamente por la asamblea de estudiantes"

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requiredShiftField } from '@/helpers/shift';
 import { INSTITUTIONAL_DOMAIN } from './auth.schema';
 
 export const eventRegistrationSchema = z.object({
@@ -26,6 +27,7 @@ export const eventRegistrationSchema = z.object({
     .int()
     .min(1, 'El semestre mínimo es 1')
     .max(10, 'El semestre máximo es 10'),
+  shift: requiredShiftField,
   website: z.string().optional(),
 });
 

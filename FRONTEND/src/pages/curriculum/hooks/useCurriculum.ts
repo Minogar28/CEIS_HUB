@@ -5,11 +5,15 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { getCurriculum, listCurricula } from '@/services/curriculum.service';
 import type { KnowledgeArea, Subject } from '@/types/curriculum.types';
 import {
+  approveSubjects,
   clearPassedSubjects,
   countApprovedCredits,
   filterSubjects,
   groupBySemester,
+  listNames,
   loadPassedSubjects,
+  missingPrerequisites,
+  passedDependents,
   pickDefaultCurriculum,
   savePassedSubjects,
   semestersOf,
@@ -87,17 +91,47 @@ export function useCurriculum() {
     setSelectedArea('all'); // cada pensum tiene sus propias áreas
   };
 
-  const toggleSubjectPassed = (code: string) =>
-    updatePassed(
-      passedSubjectCodes.includes(code)
-        ? passedSubjectCodes.filter((c) => c !== code)
-        : [...passedSubjectCodes, code]
-    );
+  /**
+   * Marca o desmarca una materia sin romper la cadena: no se aprueba si falta un
+   * prerrequisito, y al desmarcarla se desmarcan también las que dependen de ella.
+   * `announce` avisa también cuando todo sale bien (desde el detalle, donde no se ve la malla).
+   */
+  const toggleSubjectPassed = (code: string, announce = false) => {
+    const subject = subjects.find((s) => s.code === code);
+    if (!subject) return;
+    if (passedSubjectCodes.includes(code)) {
+      const dependents = passedDependents(subjects, code, passedSubjectCodes);
+      const removed = new Set([code, ...dependents.map((s) => s.code)]);
+      updatePassed(passedSubjectCodes.filter((c) => !removed.has(c)));
+      if (dependents.length)
+        toast.info(`Desmarcaste «${subject.name}». También se desmarcó ${listNames(dependents)}, porque la exige${dependents.length > 1 ? 'n' : ''} como prerrequisito.`);
+      else if (announce) toast.success(`«${subject.name}» desmarcada`);
+      return;
+    }
+    const missing = missingPrerequisites(subject, subjects, passedSubjectCodes);
+    if (missing.length) {
+      toast.error(`No puedes aprobar «${subject.name}» todavía`, {
+        description: `Falta aprobar ${missing.length > 1 ? 'sus prerrequisitos' : 'su prerrequisito'} ${listNames(missing)}.`,
+      });
+      return;
+    }
+    updatePassed([...passedSubjectCodes, code]);
+    if (announce) toast.success(`«${subject.name}» marcada como aprobada`);
+  };
 
   const markSemesterPassed = (semesterNum: number) => {
     const semCodes = subjects.filter((s) => s.semester === semesterNum).map((s) => s.code);
-    updatePassed(Array.from(new Set([...passedSubjectCodes, ...semCodes])));
-    toast.success(`Semestre ${semesterNum} marcado como aprobado`);
+    const result = approveSubjects(subjects, semCodes, passedSubjectCodes);
+    if (result.added.length) updatePassed(result.codes);
+    if (!result.blocked.length) {
+      toast.success(`Semestre ${semesterNum} marcado como aprobado`);
+      return;
+    }
+    const detail = result.blocked.map(({ subject, missing }) => `${subject.name} (falta ${missing.map((m) => m.name).join(', ')})`).join('; ');
+    const message = result.added.length
+      ? `Aprobaste ${result.added.length} materia${result.added.length > 1 ? 's' : ''} del semestre ${semesterNum}; ${result.blocked.length} quedan pendientes`
+      : `No se pudo aprobar ninguna materia del semestre ${semesterNum}`;
+    toast.warning(message, { description: `Les faltan prerrequisitos: ${detail}.` });
   };
 
   const resetSimulator = () => {
@@ -141,11 +175,7 @@ export function useCurriculum() {
   );
   const onMarkSemesterPassed = useCallback((semester: number) => markRef.current(semester), []);
 
-  const toggleFromModal = (subj: Subject) => {
-    const wasPassed = isPassed(subj.code);
-    toggleSubjectPassed(subj.code);
-    toast.success(wasPassed ? 'Materia desmarcada' : 'Materia marcada como aprobada');
-  };
+  const toggleFromModal = (subj: Subject) => toggleSubjectPassed(subj.code, true);
 
   return {
     curricula,

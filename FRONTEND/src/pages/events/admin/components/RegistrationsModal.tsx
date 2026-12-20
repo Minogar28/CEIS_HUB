@@ -4,9 +4,10 @@ import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { listEventRegistrations } from '@/services/event.service';
+import { listEventRegistrations, type ListEventRegistrationsParams } from '@/services/event.service';
+import { SHIFT_FILTER_OPTIONS, shiftLabel } from '@/helpers/shift';
 import { formatDate } from '@/helpers/utils';
-import type { ListParams } from '@/types/api.types';
+import type { Shift } from '@/types/ceis.types';
 import type { AcademicEvent, EventRegistration } from '@/types/events.types';
 
 const columns: Column<EventRegistration>[] = [
@@ -26,7 +27,13 @@ const columns: Column<EventRegistration>[] = [
     header: 'Código',
     render: (r) => <span className="text-sm tabular-nums text-fg-muted">{r.studentCode}</span>,
   },
-  { key: 'semester', header: 'Semestre', hideOnMobile: true, render: (r) => r.semester },
+  { key: 'semester', header: 'Semestre', sortable: true, hideOnMobile: true, render: (r) => r.semester },
+  {
+    key: 'shift',
+    header: 'Jornada',
+    sortable: true,
+    render: (r) => <span className={r.shift ? 'text-sm text-fg' : 'text-xs text-fg-subtle'}>{shiftLabel(r.shift)}</span>,
+  },
   {
     key: 'createdAt',
     header: 'Fecha',
@@ -41,7 +48,7 @@ export const RegistrationsModal: React.FC<{ event: AcademicEvent; onClose: () =>
   event,
   onClose,
 }) => {
-  const list = usePaginatedList<EventRegistration, ListParams>(
+  const list = usePaginatedList<EventRegistration, ListEventRegistrationsParams>(
     (params) => listEventRegistrations(event.id, params),
     { sortBy: 'createdAt', sortDir: 'asc' }
   );
@@ -69,6 +76,15 @@ export const RegistrationsModal: React.FC<{ event: AcademicEvent; onClose: () =>
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}
+            filters={[
+              {
+                key: 'shift',
+                label: 'Jornada',
+                options: SHIFT_FILTER_OPTIONS,
+                value: list.params.shift ?? 'all',
+                onChange: (shift) => list.setParams({ shift: shift as Shift | 'all' }),
+              },
+            ]}
           />
         }
         footer={

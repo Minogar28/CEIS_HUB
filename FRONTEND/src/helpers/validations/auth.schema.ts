@@ -22,6 +22,13 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+/** Confirmar el correo del registro: se pide la clave que se eligió al registrarse. */
+export const verifyEmailSchema = z.object({
+  password: z.string().min(1, 'Escribe la contraseña que elegiste al registrarte'),
+});
+
+export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>;
+
 export const registerSchema = z
   .object({
     firstName: personName('Ingresa tus nombres'),

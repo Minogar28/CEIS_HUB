@@ -5,6 +5,7 @@ const audit = require('../../Shared/audit');
 const { detectMimeType } = require('../../Shared/files');
 const catalogs = require('../Catalog');
 const repository = require('../../Repositories/Curriculum');
+const resourceRepository = require('../../Repositories/StudyResource');
 const sheet = require('../../Integrations/excel/curriculumSheet');
 const { subjectSchema } = require('../../Validators/curriculum');
 const { toCurriculumDto, subjectsDto } = require('../../Mappers/curriculum');
@@ -207,7 +208,7 @@ const validateRows = (rows, existing, mode, resolveArea) => {
   return { errors: errors.sort((a, b) => a.row - b.row), valid: valid.map((v) => v.data) };
 };
 
-const importSubjects = async (curriculumId, file, { mode }, actor) => {
+const importSubjects = async (curriculumId, file, { mode, dryRun = false }, actor) => {
   if (!file) throw AppError.badRequest('Adjunta el archivo de Excel.', 'FILE_REQUIRED', { file: 'Selecciona un archivo .xlsx.' });
   if (file.size > MAX_IMPORT_BYTES) {
     throw AppError.badRequest('El archivo supera el máximo de 2 MB.', 'FILE_TOO_LARGE', { file: 'Máximo 2 MB.' });
@@ -240,36 +241,47 @@ const importSubjects = async (curriculumId, file, { mode }, actor) => {
       );
     }
 
+    // Se actualiza por código (también en "replace") para no perder los recursos
+    // de la guía de estudio de las asignaturas que siguen en el pensum.
     const base = { curriculumId: curriculum.id, companyId: actor.companyId };
-    let created = 0;
-    let updated = 0;
-    let deleted = 0;
-    if (mode === 'replace') {
-      deleted = await repository.destroyAllSubjects(curriculum.id, { transaction });
-      await repository.bulkCreateSubjects(valid.map((s) => ({ ...s, ...base, createdBy: actor.id })), { transaction });
-      created = valid.length;
-    } else {
-      const byCode = new Map(existing.map((s) => [s.code, s]));
-      for (const data of valid) {
-        const current = byCode.get(data.code);
-        if (current) {
-          await repository.updateSubject(current, { ...data, updatedBy: actor.id }, { transaction });
-          updated += 1;
-        } else {
-          await repository.createSubject({ ...data, ...base, createdBy: actor.id }, { transaction });
-          created += 1;
-        }
-      }
+    const byCode = new Map(existing.map((s) => [s.code, s]));
+    const inFile = new Set(valid.map((s) => s.code));
+    const removed = mode === 'replace' ? existing.filter((s) => !inFile.has(s.code)) : [];
+    const resources = removed.length ? await resourceRepository.listBySubjectIds(removed.map((s) => s.id), { transaction }) : [];
+    const resourcesBySubject = resources.reduce((acc, r) => acc.set(r.subjectId, (acc.get(r.subjectId) || 0) + 1), new Map());
+    const updated = valid.filter((s) => byCode.has(s.code)).length;
+    const created = valid.length - updated;
+    const deleted = removed.length;
+    const deletedResources = resources.length;
+
+    // Vista previa: cuenta lo que pasaría (incluidas las asignaturas y recursos que se borran) sin guardar nada
+    if (dryRun) {
+      return {
+        dryRun: true,
+        created,
+        updated,
+        deleted,
+        deletedResources,
+        removedSubjects: removed.map((s) => ({ code: s.code, name: s.name, resources: resourcesBySubject.get(s.id) || 0 })),
+      };
+    }
+
+    // Primero las que salen (sus recursos se borran en cascada) y luego el resto por código
+    for (const subject of removed) await repository.destroySubject(subject, { transaction });
+    for (const data of valid) {
+      const current = byCode.get(data.code);
+      if (current) await repository.updateSubject(current, { ...data, updatedBy: actor.id }, { transaction });
+      else await repository.createSubject({ ...data, ...base, createdBy: actor.id }, { transaction });
     }
     await audit.log({
       actor,
       action: 'curricula.import',
       entity: 'curricula',
       entityId: curriculum.id,
-      metadata: { mode, created, updated, deleted, file: file.originalname },
+      metadata: { mode, created, updated, deleted, deletedResources, file: file.originalname },
       transaction,
     });
-    return { created, updated, deleted, curriculum: await loadDto(curriculum.id, { transaction }) };
+    return { created, updated, deleted, deletedResources, curriculum: await loadDto(curriculum.id, { transaction }) };
   });
 };
 

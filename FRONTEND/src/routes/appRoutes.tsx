@@ -76,8 +76,8 @@ const AboutCeis = lazy(() => import('@/pages/about'));
 const Profile = lazy(() => import('@/pages/profile'));
 
 export const PUBLIC_ROUTES: RouteDef[] = [
-  // La entrada de la app es el login: '/' exige sesión y vuelve aquí tras entrar.
-  { path: ROUTES.home, page: Home, requiresAuth: true },
+  // El inicio es público: cualquiera ve la portada; tras el login se vuelve aquí.
+  { path: ROUTES.home, page: Home },
   { path: ROUTES.news, page: News },
   { path: ROUTES.events, page: Events },
   { path: ROUTES.calendar, page: Calendar },
@@ -96,12 +96,14 @@ const Login = lazy(() => import('@/pages/auth/Login'));
 const Register = lazy(() => import('@/pages/auth/Register'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
+const VerifyEmail = lazy(() => import('@/pages/auth/VerifyEmail'));
 
 export const AUTH_ROUTES: RouteDef[] = [
   { path: ROUTES.login, page: Login },
   { path: ROUTES.register, page: Register },
   { path: ROUTES.forgotPassword, page: ForgotPassword },
   { path: ROUTES.resetPassword, page: ResetPassword },
+  { path: ROUTES.verifyEmail, page: VerifyEmail },
 ];
 
 // ─── Panel administrativo ───────────────────────────────────────────────────

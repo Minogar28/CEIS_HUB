@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requiredShiftField } from '@/helpers/shift';
 import { INSTITUTIONAL_DOMAIN } from '@/helpers/validations/auth.schema';
 
 export const applySchema = z.object({
@@ -16,6 +17,7 @@ export const applySchema = z.object({
     .trim()
     .regex(/^\d{8,12}$/, 'El código debe tener entre 8 y 12 dígitos'),
   semester: z.coerce.number<number>().int().min(1).max(10),
+  shift: requiredShiftField,
   motivation: z
     .string()
     .trim()

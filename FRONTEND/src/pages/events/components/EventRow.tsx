@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { ContentRow } from '@/components/ui/ContentRow';
 import { formatDateRange } from '@/helpers/utils';
 import type { AcademicEvent } from '@/types/events.types';
-import { eventTypeVariant } from '../helpers/events';
+import { canRegister, eventTypeVariant, registrationClosedLabel } from '../helpers/events';
 
 export interface EventRowProps {
   event: AcademicEvent;
@@ -33,7 +33,7 @@ export const EventRow: React.FC<EventRowProps> = ({ event, onViewDetails, onRegi
       </button>
     )}
     actions={
-      event.status === 'open' ? (
+      canRegister(event) ? (
         <Button
           variant="primary"
           size="sm"
@@ -43,7 +43,7 @@ export const EventRow: React.FC<EventRowProps> = ({ event, onViewDetails, onRegi
           Inscribirme
         </Button>
       ) : (
-        <Badge variant="secondary">{event.status === 'closed' ? 'Inscripciones cerradas' : 'Finalizado'}</Badge>
+        <Badge variant="secondary">{registrationClosedLabel(event)}</Badge>
       )
     }
   />

@@ -8,10 +8,11 @@ const media = require('../MediaFile');
 const { uniqueSlug } = require('../../Shared/slugify');
 const { parseListParams, toPaginated, isFilterSet } = require('../../Shared/pagination');
 const repository = require('../../Repositories/Event');
-const { toEventDto, toRegistrationDto } = require('../../Mappers/content');
+const { toEventDto, toRegistrationDto, hasEventEnded } = require('../../Mappers/content');
+const { toDateOnly } = require('../../Shared/calendarDate');
 
 const SORTABLE = { startDate: 'date', title: 'title', type: 'type', status: 'status' };
-const REGISTRATION_SORTABLE = { createdAt: 'createdAt', name: 'name' };
+const REGISTRATION_SORTABLE = { createdAt: 'createdAt', name: 'name', semester: 'semester', shift: 'shift' };
 
 /** startDate (API) → date (modelo). */
 const toAttributes = ({ startDate, ...rest }) => ({ ...rest, ...(startDate !== undefined ? { date: startDate } : {}) });
@@ -27,13 +28,14 @@ const findOrFail = async (where, options) => {
 const list = async (query, actor) => {
   const params = parseListParams(query, { sortable: SORTABLE, defaultSort: 'date' });
   if (!query.sortBy && query.tab === 'past') params.order = [['date', 'DESC']];
-  const tabStatuses = { upcoming: ['open'], past: ['closed', 'finished'] }[query.tab];
   const result = await repository.list({
     companyId: companyOf(actor),
     search: params.search,
     type: isFilterSet(query.type) ? query.type : undefined,
     status: isFilterSet(query.status) ? query.status : undefined,
-    statuses: tabStatuses,
+    // La pestaña mira el estado y también la fecha de fin: un evento «open» que ya pasó va a «pasados»
+    tab: query.tab,
+    today: toDateOnly(),
     from: query.from,
     to: query.to,
     order: params.order,
@@ -98,6 +100,7 @@ const register = async (id, payload) =>
     const event = await repository.lockById(id, transaction);
     if (!event || event.companyId !== config.companyId) throw AppError.notFound('El evento no existe.');
     if (event.status !== 'open') throw AppError.conflict('Las inscripciones para este evento están cerradas.', 'EVENT_CLOSED');
+    if (hasEventEnded(event)) throw AppError.conflict('Este evento ya terminó: no admite inscripciones.', 'EVENT_ENDED');
     if (await repository.findRegistration(event.id, payload.studentCode, { transaction })) {
       throw AppError.conflict('Ya estás inscrito en este evento.', 'REGISTRATION_DUPLICATED', { studentCode: 'Ya hay una inscripción con este código.' });
     }
@@ -111,7 +114,7 @@ const register = async (id, payload) =>
 const listRegistrations = async (id, query, actor) => {
   const event = await findOrFail({ id, companyId: actor.companyId });
   const params = parseListParams(query, { sortable: REGISTRATION_SORTABLE, defaultSort: 'createdAt' });
-  const result = await repository.listRegistrations({ eventId: event.id, ...params });
+  const result = await repository.listRegistrations({ eventId: event.id, ...params, shift: isFilterSet(query.shift) ? query.shift : undefined });
   return toPaginated(result, params, toRegistrationDto);
 };
 

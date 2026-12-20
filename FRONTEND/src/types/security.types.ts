@@ -54,7 +54,8 @@ export interface CreateUserPayload {
   lastName: string;
   email: string;
   studentCode?: string;
-  semester?: number;
+  /** null = sin semestre. */
+  semester?: number | null;
   password?: string;
   roleIds: string[];
   status: UserStatus;

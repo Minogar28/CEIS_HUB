@@ -123,6 +123,35 @@ describe('pensum: carga masiva desde Excel', () => {
     expect(replace.body.curriculum.subjects.map((s) => s.code)).toEqual(['X1']);
   });
 
+  it('«Reemplazar todo» actualiza por código: conserva los recursos de la guía y avisa antes de borrar', async () => {
+    const c = await newCurriculum();
+    const first = await importFile(c.id, await workbook([['KEEP', 'Se queda', 1, 3, 'data'], ['GONE', 'Se va', 1, 3, 'data']]), 'replace');
+    expect(first.status).toBe(200);
+    const ids = Object.fromEntries(first.body.curriculum.subjects.map((s) => [s.code, s.id]));
+    for (const code of ['KEEP', 'GONE']) {
+      const res = await api().post(`/api/study-guides/subjects/${ids[code]}/resources`).set(auth(superadmin.token)).send({ type: 'video', title: `Recurso ${code}` });
+      expect(res.status).toBe(201);
+    }
+    const file = await workbook([['KEEP', 'Se queda (renombrada)', 1, 4, 'data'], ['NEW', 'Nueva', 2, 3, 'data']]);
+
+    // Vista previa: dice qué se borraría y no guarda nada
+    const preview = await importFile(c.id, file, 'replace').field('dryRun', 'true');
+    expect(preview.status).toBe(200);
+    expect(preview.body).toMatchObject({ dryRun: true, created: 1, updated: 1, deleted: 1, deletedResources: 1 });
+    expect(preview.body.removedSubjects).toEqual([{ code: 'GONE', name: 'Se va', resources: 1 }]);
+    const unchanged = await api().get(`/api/curricula/${c.id}`).set(auth(editor.token));
+    expect(unchanged.body.subjects.map((s) => s.code).sort()).toEqual(['GONE', 'KEEP']);
+
+    const replace = await importFile(c.id, file, 'replace');
+    expect(replace.body).toMatchObject({ created: 1, updated: 1, deleted: 1, deletedResources: 1 });
+    const keep = replace.body.curriculum.subjects.find((s) => s.code === 'KEEP');
+    expect(keep).toMatchObject({ id: ids.KEEP, name: 'Se queda (renombrada)', credits: 4 });
+
+    const guide = await api().get(`/api/study-guides/${c.code}`).query({ semester: 1 });
+    expect(guide.status).toBe(200);
+    expect(guide.body.subjects.find((s) => s.code === 'KEEP').resources.map((r) => r.title)).toEqual(['Recurso KEEP']);
+  });
+
   it('todo o nada: reporta errores por fila y no guarda', async () => {
     const c = await newCurriculum();
     const res = await importFile(c.id, await workbook([

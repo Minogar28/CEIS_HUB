@@ -38,7 +38,7 @@ const remove = async (req, res) => {
 
 const applicationsFindAll = async (req, res) => {
   // #swagger.tags = ['Semilleros']
-  // #swagger.summary = 'Postulaciones (global o solo las del semillero del tutor)'
+  // #swagger.summary = 'Postulaciones (global o solo las del semillero del tutor). Filtros: seedbedId, status, shift'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.listApplications(req.valid.query, req.user));
 };
@@ -46,7 +46,7 @@ const applicationsFindAll = async (req, res) => {
 const applicationsApply = async (req, res) => {
   // #swagger.tags = ['Semilleros']
   // #swagger.summary = 'Postularse a un semillero (público)'
-  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { applicantName: 'Ana Rodríguez', applicantEmail: 'arodriguez@unicartagena.edu.co', studentCode: '0222010145', semester: 2, motivation: 'Me interesa investigar en calidad de software porque...' } } } } */
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { applicantName: 'Ana Rodríguez', applicantEmail: 'arodriguez@unicartagena.edu.co', studentCode: '0222010145', semester: 2, shift: 'day', motivation: 'Me interesa investigar en calidad de software porque...' } } } } */
   res.status(201).json(await service.apply(req.valid.params.id, req.valid.body));
 };
 

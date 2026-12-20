@@ -97,6 +97,28 @@ describe('gestión de usuarios', () => {
     const res = await api().delete(`/api/users/${target.id}`).set(auth(token));
     expect(res.status).toBe(403);
   });
+
+  it('solo un superadmin modifica, desactiva o elimina la cuenta de un Administrador CEIS', async () => {
+    const manager = await createUser({ permissions: ['users.read', 'users.update', 'users.delete', 'users.assign_roles'] });
+    const otherAdmin = await createUser({ roles: ['admin-ceis'], permissions: ['users.update', 'users.delete'] });
+    const { user: target } = await createUser({ roles: ['admin-ceis'] });
+
+    // Ni un gestor de usuarios ni otro administrador: cambiar el correo permitiría tomar la cuenta
+    for (const token of [manager.token, otherAdmin.token]) {
+      const takeover = await api().patch(`/api/users/${target.id}`).set(auth(token)).send({ email: `robo.${unique()}@unicartagena.edu.co` });
+      expect(takeover.status).toBe(403);
+      expect(takeover.body.code).toBe('ADMIN_PROTECTED');
+      expect((await api().patch(`/api/users/${target.id}`).set(auth(token)).send({ status: 'inactive' })).status).toBe(403);
+      expect((await api().delete(`/api/users/${target.id}`).set(auth(token))).status).toBe(403);
+    }
+    await target.reload();
+    expect(target.isActive).toBe(true);
+
+    const superadmin = await createUser({ roles: ['superadmin'] });
+    const ok = await api().patch(`/api/users/${target.id}`).set(auth(superadmin.token)).send({ status: 'inactive' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.status).toBe('inactive');
+  });
 });
 
 describe('gestión de roles', () => {

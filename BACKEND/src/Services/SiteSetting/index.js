@@ -82,8 +82,10 @@ const resetModule = async (module, actor) =>
     const key = MODULE_PREFIX + module;
     const sections = mergeSections(module, initialContent.modules[module]);
     const row = await lockSetting(key, actor, transaction);
-    await media.releaseImages(imagesOf(row ? row.value.sections : []), imagesOf(sections), transaction);
+    const previous = imagesOf(row ? row.value.sections : []);
     const saved = await saveSetting(row, key, { sections }, actor, transaction);
+    // Después de guardar: una foto solo se borra si ya nadie la usa
+    await media.releaseImages(previous, imagesOf(sections), transaction);
     await audit.log({ actor, action: 'settings.reset_module', entity: 'site_settings', entityId: saved.id, metadata: { module }, transaction });
     return sections;
   });

@@ -67,6 +67,12 @@ export interface RegisterData {
   password: string;
 }
 
+/** POST /auth/register: la cuenta queda pendiente hasta confirmar el correo (no abre sesión). */
+export interface RegisterResponse {
+  message: string;
+  email: string;
+}
+
 /** Los tokens viajan en cookies HttpOnly, no en el cuerpo. */
 export interface AuthResponse {
   user: User;

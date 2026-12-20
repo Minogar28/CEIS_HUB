@@ -21,7 +21,11 @@ const NOT_FOUND = () => AppError.notFound('El semillero solicitado no existe.');
 
 const companyOf = (actor) => (actor ? actor.companyId : config.companyId);
 
-const loadDto = async (id, transaction) => toSeedbedDto(await seedbedRepository.findDetail({ id }, { transaction }));
+/** Datos de contacto de los estudiantes (código, correo, jornada) solo para quien administra ese semillero. */
+const toDtoFor = (seedbed, actor) => toSeedbedDto(seedbed, { includePrivate: policy.canManageSeedbed(actor, seedbed.id) });
+
+/** Tras una escritura: quien escribe ya pasó por getManageable o tiene permiso global. */
+const loadDto = async (id, transaction) => toSeedbedDto(await seedbedRepository.findDetail({ id }, { transaction }), { includePrivate: true });
 
 /** Carga el semillero y verifica que el actor pueda administrarlo (403 si no). */
 const getManageable = async (id, actor, transaction) => {
@@ -87,7 +91,7 @@ const list = async (query, actor) => {
     limit: params.limit,
     offset: params.offset,
   });
-  return toPaginated(result, params, toSeedbedDto);
+  return toPaginated(result, params, (seedbed) => toDtoFor(seedbed, actor));
 };
 
 /** Acepta id numérico o slug. */
@@ -95,7 +99,7 @@ const get = async (idOrSlug, actor) => {
   const where = /^\d+$/.test(String(idOrSlug)) ? { id: Number(idOrSlug) } : { slug: String(idOrSlug).toLowerCase() };
   const seedbed = await seedbedRepository.findDetail({ ...where, companyId: companyOf(actor) });
   if (!seedbed) throw NOT_FOUND();
-  return toSeedbedDto(seedbed);
+  return toDtoFor(seedbed, actor);
 };
 
 const create = async (payload, actor) =>

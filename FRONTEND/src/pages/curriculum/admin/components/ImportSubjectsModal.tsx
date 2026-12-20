@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ApiError } from '@/helpers/apiError';
 import { cn, formatBytes } from '@/helpers/utils';
-import { downloadCurriculumSheet, importSubjects } from '@/services/curriculum.service';
-import type { Curriculum, ImportMode, ImportRowError } from '@/types/curriculum.types';
+import { downloadCurriculumSheet, importSubjects, previewImport } from '@/services/curriculum.service';
+import type { Curriculum, ImportMode, ImportPreview, ImportRowError } from '@/types/curriculum.types';
 import { ModalActions } from '@/components/ui/ModalActions';
 
 export interface ImportSubjectsModalProps {
@@ -19,13 +19,16 @@ const MAX_BYTES = 2 * 1024 * 1024;
 
 const MODES: { value: ImportMode; title: string; description: string }[] = [
   { value: 'merge', title: 'Combinar', description: 'Añade las nuevas y actualiza las que tengan el mismo código. No borra nada.' },
-  { value: 'replace', title: 'Reemplazar todo', description: 'El pensum queda exactamente con las asignaturas del archivo.' },
+  { value: 'replace', title: 'Reemplazar todo', description: 'El pensum queda exactamente con las asignaturas del archivo. Las que no estén se borran con sus recursos de la guía.' },
 ];
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
 /**
  * Carga masiva de asignaturas desde Excel. El backend valida el archivo entero
  * antes de guardar: si una fila falla no se guarda ninguna y aquí se listan
- * los errores por fila y columna.
+ * los errores por fila y columna. En «Reemplazar todo» primero se pide una
+ * vista previa y, si se van a borrar asignaturas, se avisa antes de confirmar.
  */
 export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curriculum, onClose, onImported }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,10 +37,19 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
   const [progress, setProgress] = useState<number | null>(null);
   const [rowErrors, setRowErrors] = useState<ImportRowError[]>([]);
   const [downloading, setDownloading] = useState<'template' | 'export' | null>(null);
+  // Vista previa de «Reemplazar todo» con asignaturas a borrar: el siguiente clic confirma
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [checking, setChecking] = useState(false);
   const isUploading = progress !== null;
+
+  const changeMode = (next: ImportMode) => {
+    setMode(next);
+    setPreview(null);
+  };
 
   const pick = (selected: File | undefined) => {
     setRowErrors([]);
+    setPreview(null);
     if (!selected) return;
     if (!/\.xlsx$/i.test(selected.name)) {
       toast.error('Sube un archivo de Excel (.xlsx).');
@@ -61,9 +73,31 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
     }
   };
 
+  const showErrors = (error: unknown) => {
+    const errors = error instanceof ApiError ? (error.details?.errors as ImportRowError[] | undefined) : undefined;
+    if (errors?.length) setRowErrors(errors);
+    toast.error(error instanceof ApiError ? error.message : 'No se pudo importar el archivo');
+  };
+
   const submit = async () => {
     if (!file) return;
     setRowErrors([]);
+    if (mode === 'replace' && curriculum.subjectsCount > 0 && !preview) {
+      setChecking(true);
+      try {
+        const result = await previewImport(curriculum.id, file, mode);
+        // Solo hace falta confirmar si se borra algo; si no, se importa de una vez
+        if (result.deleted > 0) {
+          setPreview(result);
+          return;
+        }
+      } catch (error) {
+        showErrors(error);
+        return;
+      } finally {
+        setChecking(false);
+      }
+    }
     setProgress(0);
     try {
       const result = await importSubjects(curriculum.id, file, mode, setProgress);
@@ -71,13 +105,13 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
         result.created && `${result.created} nuevas`,
         result.updated && `${result.updated} actualizadas`,
         result.deleted && `${result.deleted} eliminadas`,
+        result.deletedResources && plural(result.deletedResources, 'recurso de la guía eliminado', 'recursos de la guía eliminados'),
       ].filter(Boolean);
       toast.success(`Importación completa: ${parts.join(', ') || 'sin cambios'}.`);
       onImported(result.curriculum);
     } catch (error) {
-      const errors = error instanceof ApiError ? (error.details?.errors as ImportRowError[] | undefined) : undefined;
-      if (errors?.length) setRowErrors(errors);
-      toast.error(error instanceof ApiError ? error.message : 'No se pudo importar el archivo');
+      setPreview(null);
+      showErrors(error);
     } finally {
       setProgress(null);
     }
@@ -88,15 +122,23 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
       open
       onClose={onClose}
       size="lg"
-      dismissible={!isUploading}
+      dismissible={!isUploading && !checking}
       title="Importar asignaturas desde Excel"
       description={`${curriculum.name} · ${curriculum.subjectsCount} asignaturas actualmente`}
       footer={
         <ModalActions
           onCancel={onClose}
           onConfirm={submit}
-          confirmLabel={isUploading ? `Importando ${progress}%` : 'Importar'}
-          busy={isUploading}
+          confirmLabel={
+            isUploading
+              ? `Importando ${progress}%`
+              : checking
+                ? 'Revisando…'
+                : preview
+                  ? `Importar y eliminar ${plural(preview.deleted, 'asignatura', 'asignaturas')}`
+                  : 'Importar'
+          }
+          busy={isUploading || checking}
           confirmDisabled={!file}
           confirmLeftIcon={<Upload className="h-4 w-4" />}
         />
@@ -158,12 +200,35 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
                 mode === m.value ? 'border-ceis-primary bg-ceis-primary/5' : 'border-border hover:bg-surface-2'
               )}
             >
-              <input type="radio" name="import-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="sr-only" />
+              <input type="radio" name="import-mode" value={m.value} checked={mode === m.value} onChange={() => changeMode(m.value)} className="sr-only" />
               <span className="block text-sm font-semibold text-fg">{m.title}</span>
               <span className="block text-xs text-fg-muted">{m.description}</span>
             </label>
           ))}
         </fieldset>
+
+        {preview && (
+          <section className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10" role="alert">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-amber-800 dark:text-amber-200">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              Se eliminarán {plural(preview.deleted, 'asignatura que no está', 'asignaturas que no están')} en el archivo
+              {preview.deletedResources > 0 && ` y ${plural(preview.deletedResources, 'recurso', 'recursos')} de su guía de estudio`}.
+            </h3>
+            <p className="text-xs text-amber-800 dark:text-amber-200">
+              Las asignaturas que siguen en el archivo se actualizan por código y conservan sus recursos
+              {preview.created > 0 && `; se crean ${preview.created} nuevas`}. Si no quieres borrar nada, usa «Combinar».
+            </p>
+            <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
+              {preview.removedSubjects.map((s) => (
+                <li key={s.code} className="flex gap-2 text-amber-900 dark:text-amber-100">
+                  <span className="shrink-0 font-semibold">{s.code}</span>
+                  <span className="min-w-0 truncate">{s.name}</span>
+                  {s.resources > 0 && <span className="ml-auto shrink-0">{plural(s.resources, 'recurso', 'recursos')}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {rowErrors.length > 0 && (
           <section className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-500/30 dark:bg-rose-500/10" aria-live="polite">

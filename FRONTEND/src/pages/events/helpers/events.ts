@@ -5,8 +5,16 @@ export const ALL_EVENT_TYPES = 'Todos';
 
 export type EventTab = 'upcoming' | 'past';
 
+/** Mismo criterio que la pestaña «Pasados» del servidor: cerrado, finalizado o con su último día ya pasado. */
 export const isPastEvent = (evt: AcademicEvent) =>
-  evt.status === 'finished' || evt.status === 'closed';
+  evt.status === 'finished' || evt.status === 'closed' || Boolean(evt.hasEnded);
+
+/** Admite inscripciones: abierto y sin terminar (`hasEnded` lo calcula el servidor con la hora de Colombia). */
+export const canRegister = (evt: AcademicEvent) => evt.status === 'open' && !evt.hasEnded;
+
+/** Texto en lugar del botón de inscripción cuando no se admite. */
+export const registrationClosedLabel = (evt: AcademicEvent) =>
+  evt.status === 'closed' && !evt.hasEnded ? 'Inscripciones cerradas' : 'Finalizado';
 
 /** Filtra por pestaña (próximos/pasados) y tipo de evento. */
 export function filterEvents(

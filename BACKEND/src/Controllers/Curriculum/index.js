@@ -60,7 +60,7 @@ const deleteSubject = async (req, res) => {
 
 const importSubjects = async (req, res) => {
   // #swagger.tags = ['Pensum']
-  // #swagger.summary = 'Importar asignaturas desde Excel (multipart: file, mode=merge|replace). Todo o nada; 422 IMPORT_INVALID con details.errors por fila'
+  // #swagger.summary = 'Importar asignaturas desde Excel (multipart: file, mode=merge|replace, dryRun=true para ver antes cuántas asignaturas y recursos se borrarían). Actualiza por código; todo o nada; 422 IMPORT_INVALID con details.errors por fila'
   // #swagger.security = [{ bearerAuth: [] }]
   res.json(await service.importSubjects(req.valid.params.id, req.file, req.valid.body, req.user));
 };

@@ -28,6 +28,23 @@ const SORTABLE = {
 const EMAIL_TAKEN = () =>
   AppError.conflict('Ya existe una cuenta con ese correo.', 'EMAIL_TAKEN', { email: 'Ya existe una cuenta con ese correo.' });
 
+/** Cuentas de administración: quien tiene permisos de usuarios no debe poder tomarlas ni desactivarlas. */
+const isAdminAccount = (user) => (user.roles || []).some((r) => r.slug === 'admin-ceis');
+
+/**
+ * Una cuenta superadmin o Administrador CEIS solo la modifica, desactiva o elimina un superadmin
+ * (cambiarle el correo permitiría tomarla con «Olvidé mi clave»). Cada quien puede editar la suya.
+ */
+const assertCanManage = (user, actor, verb) => {
+  if (actor.isSuperadmin) return;
+  if (isSuperadmin(user)) {
+    throw AppError.forbidden(`Solo un superadministrador puede ${verb} esta cuenta.`, 'SUPERADMIN_PROTECTED');
+  }
+  if (isAdminAccount(user) && user.id !== actor.id) {
+    throw AppError.forbidden(`Solo un superadministrador puede ${verb} la cuenta de un administrador.`, 'ADMIN_PROTECTED');
+  }
+};
+
 const getOrFail = async (id, actor) => {
   const user = await userRepository.findByIdWithSecurity(id);
   if (!user || user.companyId !== actor.companyId) throw AppError.notFound('El usuario no existe.');
@@ -131,10 +148,7 @@ const create = async (payload, actor) => {
 const update = async (id, payload, actor) => {
   const user = await getOrFail(id, actor);
   const targetIsSuperadmin = isSuperadmin(user);
-
-  if (targetIsSuperadmin && !actor.isSuperadmin) {
-    throw AppError.forbidden('Solo un superadministrador puede modificar esta cuenta.', 'SUPERADMIN_PROTECTED');
-  }
+  assertCanManage(user, actor, 'modificar');
   if (payload.email && (await userRepository.findConflict({ email: payload.email, companyId: actor.companyId, excludeId: user.id }))) {
     throw EMAIL_TAKEN();
   }
@@ -186,6 +200,7 @@ const remove = async (id, actor) => {
     throw AppError.forbidden('La cuenta de superadministrador no se puede eliminar.', 'SUPERADMIN_PROTECTED');
   }
   if (user.id === actor.id) throw AppError.badRequest('No puedes eliminar tu propia cuenta.', 'SELF_DELETE');
+  assertCanManage(user, actor, 'eliminar');
 
   await sequelize.transaction(async (transaction) => {
     // La foto es pública: no debe sobrevivir a la cuenta

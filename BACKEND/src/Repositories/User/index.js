@@ -135,6 +135,9 @@ const syncRoles = async (userId, roleIds, { actorId, companyId, transaction }) =
 const activeRoleIds = async (userId, options = {}) =>
   (await UserRole.findAll({ where: { userId, isActive: true }, attributes: ['roleId'], ...options })).map((r) => r.roleId);
 
+/** Quita un rol a la cuenta sin tocar los demás. */
+const removeRole = (userId, roleId, options = {}) => UserRole.destroy({ where: { userId, roleId }, ...options });
+
 const count = (where) => User.count({ where });
 
 module.exports = {
@@ -152,5 +155,6 @@ module.exports = {
   softDelete,
   touchLastLogin,
   syncRoles,
+  removeRole,
   count,
 };

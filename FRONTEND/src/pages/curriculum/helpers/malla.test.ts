@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Subject } from '@/types/curriculum.types';
-import { buildMalla, NODE_H, NODE_W, relatedCodes, roundedPath } from './malla';
+import { buildMalla, NODE_H, NODE_W, PORT_IN_Y, PORT_OUT_Y, relatedCodes, roundedPath, type MallaLink } from './malla';
 
 const subject = (code: string, semester: number, prerequisites: string[] = []): Subject => ({
   code,
@@ -49,6 +49,9 @@ describe('malla curricular', () => {
       const [start, end] = [link.points[0], link.points[link.points.length - 1]];
       expect(start[0]).toBe(node(link.source).x + NODE_W);
       expect(end[0]).toBe(node(link.target).x);
+      // Sale abajo y entra arriba: nunca a la misma altura
+      expect(start[1]).toBe(node(link.source).y + PORT_OUT_Y);
+      expect(end[1]).toBe(node(link.target).y + PORT_IN_Y);
     }
   });
 
@@ -62,14 +65,47 @@ describe('malla curricular', () => {
     }
   });
 
-  it('resalta toda la cadena de una materia', () => {
-    const { ancestors, descendants } = relatedCodes(subjects, 'E');
-    expect([...ancestors]).toEqual(['A']);
-    expect([...descendants]).toEqual(['G']);
+  it('separa los prerrequisitos y lo que habilita directo del resto de la cadena', () => {
+    const e = relatedCodes(subjects, 'E');
+    expect([...e.parents]).toEqual(['A']);
+    expect([...e.children]).toEqual(['G']);
+    expect([...e.ancestors]).toEqual(['A']);
+    expect([...e.descendants]).toEqual(['G']);
+    const f = relatedCodes(subjects, 'F');
+    expect([...f.parents]).toEqual(['D']);
+    expect([...f.ancestors].sort()).toEqual(['B', 'D']);
+    const b = relatedCodes(subjects, 'B');
+    expect([...b.children]).toEqual(['D']);
+    expect([...b.descendants].sort()).toEqual(['D', 'F']);
   });
 
   it('redondea las esquinas y une los tramos rectos', () => {
     expect(roundedPath([[0, 0], [10, 0], [20, 0]])).toBe('M 0 0 L 20 0');
     expect(roundedPath([[0, 0], [20, 0], [20, 20]])).toContain('Q 20 0');
+  });
+
+  it('la flecha que sale de una tarjeta no empalma con la que entra en su vecina de fila', () => {
+    // Y queda en la fila de X (sus vecinas ocupan las demás) pero su prerrequisito es W; Z exige X
+    const crossed = buildMalla([
+      subject('X', 1),
+      subject('W', 1),
+      subject('S', 2, ['W']),
+      subject('R', 2, ['W']),
+      subject('Y', 2, ['W']),
+      subject('Z', 3, ['X']),
+    ]);
+    const at = (code: string) => crossed.nodes.find((n) => n.subject.code === code)!;
+    expect(at('Y').row).toBe(at('X').row);
+    const horizontals = (link: MallaLink) =>
+      link.points.slice(1).flatMap((b, i) => {
+        const a = link.points[i];
+        return a[1] === b[1] ? [{ y: a[1], from: Math.min(a[0], b[0]), to: Math.max(a[0], b[0]) }] : [];
+      });
+    for (const a of crossed.links)
+      for (const b of crossed.links) {
+        if (a.source === b.source || a.target === b.target) continue;
+        for (const sa of horizontals(a))
+          for (const sb of horizontals(b)) expect(sa.y === sb.y && sa.from < sb.to && sb.from < sa.to).toBe(false);
+      }
   });
 });

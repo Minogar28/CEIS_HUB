@@ -19,6 +19,7 @@ export const ROUTES = {
   register: '/registro',
   forgotPassword: '/recuperar-clave',
   resetPassword: '/restablecer-clave',
+  verifyEmail: '/verificar-correo',
 
   // Panel administrativo
   adminDashboard: '/admin',

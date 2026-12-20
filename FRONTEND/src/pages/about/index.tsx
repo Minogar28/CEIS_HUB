@@ -1,17 +1,16 @@
 import React from 'react';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
-import { useSiteSections } from '@/hooks/useSiteModules';
+import { useSiteSection, useSiteSections } from '@/hooks/useSiteModules';
+import { ContactBanner } from '@/pages/home/components/HomeSections';
 import type { SiteSection } from '@/types/site.types';
 import { useAboutCeis } from './hooks/useAboutCeis';
-import { useContactForm } from './hooks/useContactForm';
-import { ContactForm } from './components/ContactForm';
 import {
   AboutHero,
   BoardSection,
   CommitteesSection,
-  ContactSection,
   DirectoratesSection,
   DocumentsSection,
+  HistorySection,
   Pillars,
   RepresentativesSection,
 } from './components/AboutSections';
@@ -19,7 +18,8 @@ import {
 /** Sobre el CEIS: el orden, la visibilidad y los textos se editan en Configuración. */
 export const AboutCeis: React.FC = () => {
   const about = useAboutCeis();
-  const contact = useContactForm();
+  // La invitación a contactar es la misma del inicio; al desplegarla sale esta oficina y el formulario
+  const contactInvite = useSiteSection('home', 'contact');
   const sections = (useSiteSections('about') ?? []).filter((s) => s.visible);
 
   const render = (section: SiteSection) => {
@@ -28,6 +28,8 @@ export const AboutCeis: React.FC = () => {
         return <AboutHero section={section} />;
       case 'pillars':
         return <Pillars section={section} />;
+      case 'history':
+        return <HistorySection section={section} />;
       case 'board':
         return <BoardSection section={section} period={about.period} members={about.boardMembers} isLoading={about.isLoadingBoard} />;
       case 'representatives':
@@ -35,15 +37,11 @@ export const AboutCeis: React.FC = () => {
       case 'directorates':
         return <DirectoratesSection section={section} />;
       case 'committees':
-        return <CommitteesSection section={section} />;
+        return <CommitteesSection section={section} members={about.boardMembers} representatives={about.representatives} />;
       case 'documents':
         return <DocumentsSection section={section} documents={about.documents} />;
       case 'contact':
-        return (
-          <ContactSection section={section}>
-            <ContactForm contact={contact} />
-          </ContactSection>
-        );
+        return <ContactBanner section={contactInvite?.title ? contactInvite : section} panelId="contacto-sobre-ceis" />;
       default:
         return null;
     }

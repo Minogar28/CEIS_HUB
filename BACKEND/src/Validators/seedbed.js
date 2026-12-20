@@ -1,4 +1,4 @@
-const { z, idParam, listQuery, email, studentCode, semester, optionalUrl, optionalImage, entityId, patchBody, honeypotField } = require('./common');
+const { z, idParam, listQuery, email, studentCode, semester, shift, optionalUrl, optionalImage, entityId, patchBody, honeypotField } = require('./common');
 
 const STATUS = ['activo', 'inactivo', 'en_formacion'];
 const PROJECT_STATUS = ['en_curso', 'finalizado', 'propuesto'];
@@ -37,6 +37,8 @@ const memberBody = z.object({
   name: text(3, 120, 'El nombre'),
   studentCode,
   semester,
+  // Opcional: quien administra puede no saber la jornada de un integrante que suma a mano
+  shift: shift.nullable().optional(),
   email,
   role: z.string().trim().min(2).max(60).default('Investigador'),
 });
@@ -71,6 +73,7 @@ module.exports = {
     query: listQuery.extend({
       seedbedId: z.union([entityId, z.literal('all')]).optional(),
       status: z.enum(['pendiente', 'aprobada', 'rechazada', 'all']).optional(),
+      shift: z.union([shift, z.literal('all')]).optional(),
     }),
   },
   apply: {
@@ -80,6 +83,7 @@ module.exports = {
       applicantEmail: email,
       studentCode,
       semester,
+      shift,
       motivation: z.string().trim().min(40, 'Cuéntanos tu motivación (mínimo 40 caracteres)').max(600, 'Máximo 600 caracteres'),
       ...honeypotField,
     }).transform(({ website, ...rest }) => rest),  

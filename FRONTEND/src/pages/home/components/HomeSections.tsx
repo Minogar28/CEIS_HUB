@@ -228,8 +228,8 @@ export const FormsSection: React.FC<{ forms: PublicForm[] }> = ({ forms }) => (
 // Se descarga al abrirlo por primera vez: trae el formulario y la animación del avión
 const ContactPanel = lazy(() => import('./ContactPanel'));
 
-/** Invitación a escribir al CEIS. El botón despliega ahí mismo la oficina y el formulario. */
-export const ContactBanner: React.FC<{ section: SiteSection }> = ({ section }) => {
+/** Invitación a escribir al CEIS, en el inicio y en Sobre el CEIS. El botón despliega ahí mismo la oficina y el formulario. */
+export const ContactBanner: React.FC<{ section: SiteSection; panelId?: string }> = ({ section, panelId = 'contacto-inicio' }) => {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const toggle = () => {
@@ -249,7 +249,7 @@ export const ContactBanner: React.FC<{ section: SiteSection }> = ({ section }) =
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          aria-controls="contacto-inicio"
+          aria-controls={panelId}
           className="group relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl bg-ceis-dark px-5 text-sm font-semibold text-white shadow-sm transition-[transform,box-shadow,background-color] duration-200 hover:bg-udec-blue hover:shadow-[0_10px_28px_-8px_var(--color-ceis-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0"
         >
           {/* Brillo que cruza el botón al pasar el cursor */}
@@ -268,7 +268,7 @@ export const ContactBanner: React.FC<{ section: SiteSection }> = ({ section }) =
 
       {/* Se despliega con una transición de altura (filas de grid de 0fr a 1fr) */}
       <div
-        id="contacto-inicio"
+        id={panelId}
         className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
         inert={!open}
       >

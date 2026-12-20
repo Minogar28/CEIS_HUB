@@ -35,8 +35,8 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
     await fillHoneypot(page);
 
     await page.click('button[type="submit"]');
-    await page.waitForURL('/', { timeout: 5000 });
-    await expect(page.getByText(/¡Registro exitoso!/i)).toBeVisible();
+    await page.waitForURL('/login', { timeout: 5000 });
+    await expect(page.getByText(/Te enviamos un enlace/i)).toBeVisible();
   });
 
   test('Postulación a semillero: honeypot presente y trampa silenciosa', async ({ page }) => {
@@ -50,6 +50,7 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
     await page.fill('#nombre-completo', 'Bot Automatizado');
     await page.fill('#correo-institucional', 'bot@unicartagena.edu.co');
     await page.fill('#codigo-estudiantil', '0222019999');
+    await page.selectOption('#jornada', 'night');
     await page.fill(
       '#por-que-quieres-unirte',
       'Este es un mensaje de prueba automatizado con más de cuarenta caracteres para superar la validación.'
@@ -124,6 +125,7 @@ test.describe('Envíos reales contra el backend', () => {
     await page.fill('input[placeholder*="Manuel Francisco"]', 'Estudiante E2E');
     await page.fill('input[placeholder*="usuario@unicartagena"]', 'e2e.evento@unicartagena.edu.co');
     await page.fill('input[placeholder="0222010045"]', code);
+    await page.selectOption('#jornada', 'day');
     await page.click('button:has-text("Confirmar Inscripción")');
     await expect(page.getByText(/Inscripción confirmada/i)).toBeVisible();
   });

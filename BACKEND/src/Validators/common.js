@@ -38,6 +38,10 @@ const semester = z.coerce
   .min(1, 'El semestre mínimo es 1')
   .max(12, 'El semestre máximo es 12');
 
+/** Jornada del estudiante: mismos valores que pensums y representantes ('day' diurna, 'night' nocturna). */
+const SHIFTS = ['day', 'night'];
+const shift = z.enum(SHIFTS, { error: 'Selecciona la jornada' });
+
 const personName = (label = 'El nombre') =>
   z.string().trim().min(2, `${label} es obligatorio`).max(100, `${label} es demasiado largo`);
 
@@ -89,6 +93,8 @@ module.exports = {
   password,
   studentCode,
   semester,
+  SHIFTS,
+  shift,
   personName,
   optionalUrl,
   optionalImage,

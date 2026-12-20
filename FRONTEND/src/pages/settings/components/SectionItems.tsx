@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import type { ModuleFormValues } from '@/helpers/validations/site.schema';
 import { SECTION_ICONS } from '@/types/site.types';
 import { ICON_LABELS, type SectionSpec } from '../helpers/siteModules';
+import { LeaderSelect, useLeaderOptions } from './LeaderSelect';
 
 const MAX_ITEMS = 12;
 const ICON_OPTIONS = [{ value: '', label: 'Predeterminado' }, ...SECTION_ICONS.map((icon) => ({ value: icon, label: ICON_LABELS[icon] }))];
@@ -28,6 +29,7 @@ export interface SectionItemsProps {
 export const SectionItems: React.FC<SectionItemsProps> = ({ index, idPrefix, spec, control, register, errors }) => {
   const items = useFieldArray({ control, name: `sections.${index}.items` });
   const has = (field: (typeof spec.fields)[number]) => spec.fields.includes(field);
+  const leaders = useLeaderOptions(Boolean(spec.badgeFromBoard));
 
   return (
     <div className="space-y-3">
@@ -59,7 +61,27 @@ export const SectionItems: React.FC<SectionItemsProps> = ({ index, idPrefix, spe
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {has('badge') && <Input id={id('badge')} label={spec.badgeLabel ?? 'Etiqueta'} error={error?.badge?.message} {...register(`${path}.badge`)} />}
+              {has('badge') &&
+                (spec.badgeFromBoard ? (
+                  <Controller
+                    control={control}
+                    name={`${path}.badge`}
+                    render={({ field }) => (
+                      <LeaderSelect
+                        id={id('badge')}
+                        label={spec.badgeLabel ?? 'Líder'}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        options={leaders.options}
+                        isLoading={leaders.isLoading}
+                        error={error?.badge?.message}
+                      />
+                    )}
+                  />
+                ) : (
+                  <Input id={id('badge')} label={spec.badgeLabel ?? 'Etiqueta'} error={error?.badge?.message} {...register(`${path}.badge`)} />
+                ))}
               {has('url') && <Input id={id('url')} label="Enlace" placeholder="/noticias o https://…" error={error?.url?.message} {...register(`${path}.url`)} />}
               {has('icon') && <Select id={id('icon')} label="Icono" options={ICON_OPTIONS} error={error?.icon?.message} {...register(`${path}.icon`)} />}
             </div>
@@ -67,7 +89,7 @@ export const SectionItems: React.FC<SectionItemsProps> = ({ index, idPrefix, spe
               <Controller
                 control={control}
                 name={`${path}.image`}
-                render={({ field }) => <ImageUploadField label="Imagen" variant="logo" value={field.value} onChange={field.onChange} name={item.title} error={error?.image?.message} />}
+                render={({ field }) => <ImageUploadField label={spec.imageVariant === 'cover' ? 'Foto (opcional)' : 'Imagen'} variant={spec.imageVariant ?? 'logo'} value={field.value} onChange={field.onChange} name={item.title} error={error?.image?.message} />}
               />
             )}
             {has('description') && <Textarea id={id('description')} label="Descripción" rows={2} error={error?.description?.message} {...register(`${path}.description`)} />}
