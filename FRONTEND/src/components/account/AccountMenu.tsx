@@ -7,13 +7,22 @@ import { useLogout } from '@/hooks/useLogout';
 import { canUsePanel } from '@/helpers/permissions';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { ROUTES } from '@/routes/routes';
+import { cn } from '@/helpers/utils';
 import { ChangePasswordModal } from './ChangePasswordModal';
 
 const itemClass =
   'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-fg transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ceis-primary';
 
+interface AccountMenuProps {
+  showName?: boolean;
+  onOpen?: () => void;
+  /** 'onDark': botón sobre la barra azul del panel (solo en modo claro). El menú desplegable no cambia. */
+  tone?: 'default' | 'onDark';
+}
+
 /** Foto de la cuenta con su menú: perfil, contraseña y cierre de sesión. Lo comparten el sitio y el panel. */
-export const AccountMenu: React.FC<{ showName?: boolean; onOpen?: () => void }> = ({ showName = false, onOpen }) => {
+export const AccountMenu: React.FC<AccountMenuProps> = ({ showName = false, onOpen, tone = 'default' }) => {
+  const onDark = tone === 'onDark';
   const { user } = useAuth();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
@@ -53,19 +62,24 @@ export const AccountMenu: React.FC<{ showName?: boolean; onOpen?: () => void }> 
           if (!open) onOpen?.();
           setOpen(!open);
         }}
-        className="flex cursor-pointer items-center gap-3 rounded-full p-0.5 transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-ceis-primary"
+        className={cn(
+          'flex cursor-pointer items-center gap-3 rounded-full p-0.5 transition-colors focus-visible:outline-2',
+          onDark
+            ? 'hover:bg-white/10 focus-visible:outline-white dark:hover:bg-surface-3 dark:focus-visible:outline-ceis-primary'
+            : 'hover:bg-surface-3 focus-visible:outline-ceis-primary'
+        )}
       >
         {/* Nombre del botón: texto para lectores (sin aria-label, que chocaba con el texto visible) */}
         <span className="sr-only">Cuenta de {user.name}</span>
         {showName && (
           <span aria-hidden className="hidden flex-col pl-3 text-right sm:flex">
-            <span className="text-sm font-semibold text-fg">{user.name}</span>
-            <span className="text-xs text-fg-muted">{role}</span>
+            <span className={cn('text-sm font-semibold', onDark ? 'text-white dark:text-fg' : 'text-fg')}>{user.name}</span>
+            <span className={cn('text-xs', onDark ? 'text-white/80 dark:text-fg-muted' : 'text-fg-muted')}>{role}</span>
           </span>
         )}
         {/* Las iniciales del avatar no son parte del nombre del botón */}
         <span aria-hidden className="contents">
-          <Avatar name={user.name} src={user.avatarUrl} size="sm" />
+          <Avatar name={user.name} src={user.avatarUrl} size="sm" className={onDark ? 'bg-white ring-white/40 dark:bg-ceis-secondary/15 dark:ring-white/10' : undefined} />
         </span>
       </button>
 

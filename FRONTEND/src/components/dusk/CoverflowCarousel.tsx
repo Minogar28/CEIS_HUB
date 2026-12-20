@@ -17,7 +17,7 @@ import {
 } from './Carousel';
 import { cn } from '@/helpers/utils';
 
-const CoverflowContext = React.createContext({ rotate: 42, depth: 140, overlap: 0.18 });
+const CoverflowContext = React.createContext({ rotate: 42, depth: 140, overlap: 0.18, fade: 0.28, dim: 0.45 });
 
 export interface CoverflowCarouselProps extends Omit<CarouselProps, 'align'> {
   /** Inclinación máxima de las diapositivas laterales, en grados. */
@@ -26,6 +26,10 @@ export interface CoverflowCarouselProps extends Omit<CarouselProps, 'align'> {
   depth?: number;
   /** Cuánto se meten detrás de la elegida (0–0.5 del ancho de una slide). */
   overlap?: number;
+  /** Opacidad que pierde cada slide de distancia (0–0.5). Bájalo si las laterales llevan texto. */
+  fade?: number;
+  /** Oscurecimiento (brightness) de las laterales (0–1). 0 = sin oscurecer, para tarjetas con texto. */
+  dim?: number;
 }
 
 /**
@@ -36,14 +40,16 @@ export function CoverflowCarousel({
   rotate = 42,
   depth = 140,
   overlap = 0.18,
+  fade = 0.28,
+  dim = 0.45,
   loop = true,
   className,
   ...props
 }: CoverflowCarouselProps) {
   const reduceMotion = useReducedMotion();
   const value = React.useMemo(
-    () => ({ rotate: reduceMotion ? rotate / 2 : rotate, depth, overlap }),
-    [reduceMotion, rotate, depth, overlap]
+    () => ({ rotate: reduceMotion ? rotate / 2 : rotate, depth, overlap, fade, dim }),
+    [reduceMotion, rotate, depth, overlap, fade, dim]
   );
   return (
     <CoverflowContext.Provider value={value}>
@@ -72,15 +78,15 @@ export function CoverflowItem({ className, children, ...props }: CarouselItemPro
 
 function CoverflowFace({ children }: { children: React.ReactNode }) {
   const { progress } = useCarouselSlide();
-  const { rotate, depth, overlap } = React.useContext(CoverflowContext);
+  const { rotate, depth, overlap, fade, dim } = React.useContext(CoverflowContext);
 
   const clamped = useTransform(progress, (p) => Math.max(-2, Math.min(2, p)));
   const rotateY = useTransform(clamped, (p) => Math.max(-1, Math.min(1, p)) * -rotate);
   const z = useTransform(clamped, (p) => -Math.abs(p) * depth);
   // Las laterales se acercan al centro para meterse detrás de la elegida
   const x = useTransform(clamped, (p) => `${-p * overlap * 100}%`);
-  const opacity = useTransform(clamped, (p) => 1 - Math.min(Math.abs(p), 2) * 0.28);
-  const brightness = useTransform(clamped, (p) => `brightness(${1 - Math.min(Math.abs(p), 1) * 0.45})`);
+  const opacity = useTransform(clamped, (p) => 1 - Math.min(Math.abs(p), 2) * fade);
+  const brightness = useTransform(clamped, (p) => `brightness(${1 - Math.min(Math.abs(p), 1) * dim})`);
 
   return (
     <motion.div

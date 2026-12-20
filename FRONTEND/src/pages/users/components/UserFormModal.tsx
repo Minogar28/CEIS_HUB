@@ -15,7 +15,8 @@ export interface UserFormValues {
   lastName: string;
   email: string;
   studentCode: string;
-  semester: number;
+  /** null = sin semestre (docentes, egresados...). */
+  semester: number | null;
   status: UserStatus;
   roleIds: string[];
 }
@@ -28,17 +29,17 @@ export interface UserFormModalProps {
   onSubmit: (values: UserFormValues) => Promise<void>;
 }
 
-const SEMESTER_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
-  value: String(i + 1),
-  label: `Semestre ${i + 1}`,
-}));
+const SEMESTER_OPTIONS = [
+  { value: '', label: 'Sin semestre' },
+  ...Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: `Semestre ${i + 1}` })),
+];
 
 const EMPTY: UserFormValues = {
   firstName: '',
   lastName: '',
   email: '',
   studentCode: '',
-  semester: 1,
+  semester: null,
   status: 'active',
   roleIds: [],
 };
@@ -60,7 +61,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           lastName: user.lastName,
           email: user.email,
           studentCode: user.studentCode ?? '',
-          semester: user.semester ?? 1,
+          semester: user.semester ?? null,
           status: user.status,
           roleIds: user.roles.map((r) => r.id),
         }
@@ -165,8 +166,8 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           <Select
             label="Semestre"
             options={SEMESTER_OPTIONS}
-            value={String(values.semester)}
-            onChange={(e) => setValues((prev) => ({ ...prev, semester: Number(e.target.value) }))}
+            value={values.semester ? String(values.semester) : ''}
+            onChange={(e) => setValues((prev) => ({ ...prev, semester: e.target.value ? Number(e.target.value) : null }))}
           />
           <Select
             label="Estado"

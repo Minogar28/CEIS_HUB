@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, BookOpen, Lightbulb, Link2, Play, Wrench, type LucideIcon } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/dusk/Accordion';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { STUDY_RESOURCE_TYPE_LABELS, type GuideSubject, type SemesterTip, type StudyResource, type StudyResourceType } from '@/types/studyGuide.types';
 
@@ -95,30 +95,41 @@ export const SubjectResources: React.FC<{
           description="La administración irá publicando videos, lecturas y tips por asignatura."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        // Con búsqueda se abren todas las que coinciden; sin ella, solo la primera. La clave
+        // vuelve a montar el acordeón cuando cambia la búsqueda para aplicar esa apertura.
+        <Accordion
+          key={visibleCodes ? [...visibleCodes].join(',') : 'all'}
+          type="multiple"
+          defaultValue={visibleCodes ? withResources.map((s) => s.code) : withResources.slice(0, 1).map((s) => s.code)}
+          className="rounded-2xl border border-border bg-surface-2/40 p-2"
+        >
           {withResources.map((subject) => (
-            <Card key={subject.id} className="space-y-3 p-5">
-              <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-                <div className="min-w-0">
-                  <h3 className="font-bold text-fg leading-snug">{subject.name}</h3>
-                  <p className="mt-0.5 text-xs text-fg-muted tabular-nums">
-                    {subject.code} · {subject.credits} créditos
-                  </p>
-                </div>
-                <Badge variant="secondary" className="shrink-0">
-                  {subject.resources.length} {subject.resources.length === 1 ? 'recurso' : 'recursos'}
-                </Badge>
-              </div>
-              <ul className="space-y-2">
-                {subject.resources.map((resource) => (
-                  <li key={resource.id}>
-                    <ResourceLink resource={resource} />
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            <AccordionItem key={subject.id} value={subject.code}>
+              <AccordionTrigger>
+                <span className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug text-fg">{subject.name}</span>
+                    <span className="mt-0.5 block text-xs text-fg-muted tabular-nums">
+                      {subject.code} · {subject.credits} créditos
+                    </span>
+                  </span>
+                  <Badge variant="secondary" className="shrink-0">
+                    {subject.resources.length} {subject.resources.length === 1 ? 'recurso' : 'recursos'}
+                  </Badge>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
+                <ul className="space-y-2">
+                  {subject.resources.map((resource) => (
+                    <li key={resource.id}>
+                      <ResourceLink resource={resource} />
+                    </li>
+                  ))}
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       )}
     </section>
   );
