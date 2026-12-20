@@ -20,10 +20,19 @@ const login = async (req, res) => {
 
 const register = async (req, res) => {
   // #swagger.tags = ['Auth']
-  // #swagger.summary = 'Registro de estudiante (rol estudiante por defecto)'
+  // #swagger.summary = 'Registro de estudiante (rol estudiante por defecto). No abre sesión: envía un enlace para confirmar el correo'
   /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { firstName: 'Ana', lastName: 'Rodríguez', email: 'arodriguez@unicartagena.edu.co', studentCode: '0222010145', semester: 2, password: 'Secreta123' } } } } */
   // #swagger.responses[409] = { description: 'EMAIL_TAKEN' }
-  sendSession(res, 201, await service.register(req.valid.body));
+  res.status(201).json(await service.register(req.valid.body));
+};
+
+const verifyEmail = async (req, res) => {
+  // #swagger.tags = ['Auth']
+  // #swagger.summary = 'Confirmar el correo del registro con el token del enlace y la contraseña. Abre la sesión'
+  /* #swagger.requestBody = { required: true, content: { 'application/json': { example: { token: '...', password: 'Secreta123' } } } } */
+  // #swagger.responses[400] = { description: 'INVALID_TOKEN' }
+  // #swagger.responses[422] = { description: 'La contraseña no es correcta' }
+  sendSession(res, 200, await service.verifyEmail(req.valid.body));
 };
 
 const refresh = async (req, res) => {
@@ -80,4 +89,4 @@ const changePassword = async (req, res) => {
   res.status(204).end();
 };
 
-module.exports = { login, register, refresh, logout, me, forgotPassword, resetPassword, changePassword };
+module.exports = { login, register, verifyEmail, refresh, logout, me, forgotPassword, resetPassword, changePassword };

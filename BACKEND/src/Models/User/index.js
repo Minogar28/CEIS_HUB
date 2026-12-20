@@ -21,6 +21,8 @@ const User = sequelize.define(
     avatarUrl: { type: DataTypes.STRING(500), field: 'avatar_url' },
     /** Cuenta creada con una clave conocida (código estudiantil): debe cambiarla al entrar. */
     mustChangePassword: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'debe_cambiar_clave' },
+    /** Falso solo en el auto-registro hasta abrir el enlace del correo: mientras tanto no puede entrar. */
+    emailVerified: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'correo_verificado' },
     deletedAt: { type: DataTypes.DATE, field: 'fecha_eliminacion' },
     ...audit(),
   },

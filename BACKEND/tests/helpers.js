@@ -62,4 +62,15 @@ const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 const closeDb = () => sequelize.close();
 
-module.exports = { cookieValue, api, createUser, auth, unique, closeDb, PASSWORD };
+/** Los correos de cuenta se envían sin esperar: espera a que llegue uno al buzón de pruebas. */
+const waitForMail = async (to, match = () => true) => {
+  const { outbox } = require('../src/Integrations/mail');
+  for (let i = 0; i < 100; i += 1) {
+    const found = outbox.filter((m) => m.to === to && match(m)).pop();
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`No llegó el correo a ${to}`);
+};
+
+module.exports = { cookieValue, api, createUser, auth, unique, closeDb, waitForMail, PASSWORD };

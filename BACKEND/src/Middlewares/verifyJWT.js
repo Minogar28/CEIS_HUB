@@ -18,6 +18,19 @@ const readToken = (req) => {
 };
 
 /**
+ * Lo único que puede hacer una cuenta que debe cambiar su clave inicial (código estudiantil, que
+ * otros pueden conocer): ver su sesión y cambiarla. Cerrar sesión y renovar no pasan por verifyJWT.
+ */
+const ALLOWED_WHILE_PASSWORD_CHANGE = new Set(['GET /api/auth/me', 'POST /api/auth/me/password']);
+
+const assertPasswordChanged = (req, principal) => {
+  if (!principal.mustChangePassword) return;
+  const path = req.originalUrl.split('?')[0].replace(/\/+$/, '');
+  if (ALLOWED_WHILE_PASSWORD_CHANGE.has(`${req.method} ${path}`)) return;
+  throw AppError.forbidden('Debes cambiar tu contraseña inicial antes de continuar.', 'PASSWORD_CHANGE_REQUIRED');
+};
+
+/**
  * Exige un JWT válido y reconstruye el usuario DESDE LA BD (permisos vigentes,
  * no los congelados en el payload). Deja `req.user` con el principal.
  * 401 solo cuando falta o venció el token; los permisos se validan aparte (403).
@@ -36,6 +49,7 @@ const verifyJWT = async (req, res, next) => {
 
   const principal = await authService.loadPrincipal(payload.sub);
   if (!principal) throw AppError.unauthorized();
+  assertPasswordChanged(req, principal);
 
   req.user = principal;
   next();
@@ -56,7 +70,9 @@ const optionalAuth = async (req, res, next) => {
     if (fromCookie && error instanceof jwt.TokenExpiredError) throw AppError.unauthorized();
     return next();
   }
-  req.user = (await authService.loadPrincipal(payload.sub)) || undefined;
+  const principal = await authService.loadPrincipal(payload.sub);
+  // Sin cambiar la clave inicial navega como visitante: no usa permisos de su cuenta
+  req.user = principal && !principal.mustChangePassword ? principal : undefined;
   return next();
 };
 

@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const config = require('../../src/Config');
 const { Session } = require('../../src/Models');
 const { ROTATION_GRACE_MS } = require('../../src/Services/Session');
-const { api, createUser, cookieValue, closeDb, PASSWORD } = require('../helpers');
+const { api, createUser, cookieValue, closeDb, waitForMail, PASSWORD } = require('../helpers');
 
 afterAll(closeDb);
 
@@ -72,11 +72,10 @@ describe('sesión en cookies', () => {
   });
 
   it('cambiar la contraseña cierra las sesiones abiertas', async () => {
-    const mail = require('../../src/Integrations/mail');
     const { user } = await createUser();
     const session = await login(user);
     await api().post('/api/auth/forgot-password').send({ email: user.email });
-    const token = decodeURIComponent(mail.outbox.filter((m) => m.to === user.email).pop().text.match(/token=([^\s]+)/)[1]);
+    const token = decodeURIComponent((await waitForMail(user.email)).text.match(/token=([^\s]+)/)[1]);
     await api().post('/api/auth/reset-password').send({ token, password: 'NuevaClave1' });
     expect((await refresh(refreshCookie(session))).status).toBe(401);
   });

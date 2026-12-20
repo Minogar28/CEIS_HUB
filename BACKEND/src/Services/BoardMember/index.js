@@ -28,12 +28,18 @@ const list = async (query, actor) => {
 
 const get = async (id, actor) => privateDto(await getOrFail(id, actor.companyId));
 
-/** Crea o vincula la cuenta del integrante y la guarda en el registro. */
+/**
+ * Crea o vincula la cuenta del integrante y la guarda en el registro.
+ * Devuelve lo que se informa al cliente: { accountCreated, accountSkipped? }.
+ */
 const syncAccount = async (member, actor, transaction) => {
-  const { userId, created } = await accounts.linkAccount(member, actor, transaction);
+  const { userId, created, skipped } = await accounts.linkAccount(member, actor, transaction);
   if (userId !== member.userId) await repository.update(member, { userId }, { transaction });
-  return created;
+  return { accountCreated: created, ...(skipped ? { accountSkipped: skipped } : {}) };
 };
+
+/** Quién ocupaba el cargo antes del cambio: si ya no ocupa ninguno, pierde el rol Miembro CEIS. */
+const holderOf = (member) => ({ userId: member.userId, email: member.email });
 
 const create = async (payload, actor) =>
   sequelize.transaction(async (transaction) => {
@@ -42,9 +48,9 @@ const create = async (payload, actor) =>
       { ...toAttributes(payload), periodId, companyId: actor.companyId, createdBy: actor.id },
       { transaction }
     );
-    const accountCreated = await syncAccount(member, actor, transaction);
+    const account = await syncAccount(member, actor, transaction);
     await audit.log({ actor, action: 'ceis_members.create', entity: 'board_members', entityId: member.id, transaction });
-    return privateDto(member, { accountCreated });
+    return privateDto(member, account);
   });
 
 const update = async (id, payload, actor) =>
@@ -52,11 +58,14 @@ const update = async (id, payload, actor) =>
     const member = await getOrFail(id, actor.companyId, { transaction });
     if (payload.periodId) await periods.getOrFail(payload.periodId, actor.companyId, { transaction });
     const previousAvatar = member.avatarUrl;
+    const previousHolder = holderOf(member);
     await repository.update(member, { ...toAttributes(payload), updatedBy: actor.id }, { transaction });
     await media.releaseImages([previousAvatar], [member.avatarUrl], transaction);
-    const accountCreated = payload.email || payload.studentCode ? await syncAccount(member, actor, transaction) : false;
+    const account = payload.email || payload.studentCode ? await syncAccount(member, actor, transaction) : { accountCreated: false };
+    // Desactivado, movido de periodo o con otro correo: quien lo ocupaba puede haber quedado sin cargo
+    await accounts.releaseMemberRole([previousHolder], actor, transaction);
     await audit.log({ actor, action: 'ceis_members.update', entity: 'board_members', entityId: member.id, transaction });
-    return privateDto(member, { accountCreated });
+    return privateDto(member, account);
   });
 
 const remove = async (id, actor) =>
@@ -64,6 +73,7 @@ const remove = async (id, actor) =>
     const member = await getOrFail(id, actor.companyId, { transaction });
     await repository.destroy(member, { transaction });
     await media.releaseImages([member.avatarUrl], [], transaction);
+    await accounts.releaseMemberRole([holderOf(member)], actor, transaction);
     await audit.log({
       actor,
       action: 'ceis_members.delete',

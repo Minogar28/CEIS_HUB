@@ -12,7 +12,7 @@ export const SESSION_EXPIRED_EVENT = 'ceis:session-expired';
 export type RenewalResult = 'renewed' | 'expired' | 'unavailable';
 
 /** 401 aquí significa "credenciales incorrectas", no "sesión vencida". */
-const CREDENTIAL_ROUTES = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/forgot-password', '/auth/reset-password'];
+const CREDENTIAL_ROUTES = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/forgot-password', '/auth/reset-password', '/auth/verify-email'];
 export const isCredentialRoute = (url: string): boolean => CREDENTIAL_ROUTES.includes(url);
 
 let renewal: Promise<RenewalResult> | null = null;

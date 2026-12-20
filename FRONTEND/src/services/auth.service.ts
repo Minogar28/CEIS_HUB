@@ -2,6 +2,7 @@ import type {
   AuthResponse,
   LoginCredentials,
   RegisterData,
+  RegisterResponse,
   ResetPasswordPayload,
   UpdateProfilePayload,
   User,
@@ -24,9 +25,14 @@ export async function loginUser(credentials: LoginCredentials): Promise<User> {
   return cacheUser(user);
 }
 
-/** POST /api/auth/register — crea la cuenta e inicia sesión. */
-export async function registerUser(data: RegisterData): Promise<User> {
-  const { user } = await request<AuthResponse>({ method: 'POST', url: '/auth/register', data });
+/** POST /api/auth/register — crea la cuenta y envía el enlace para confirmar el correo (no abre sesión). */
+export function registerUser(data: RegisterData): Promise<RegisterResponse> {
+  return request<RegisterResponse>({ method: 'POST', url: '/auth/register', data });
+}
+
+/** POST /api/auth/verify-email — confirma el correo con el token del enlace y la clave; abre la sesión. */
+export async function verifyEmail(payload: { token: string; password: string }): Promise<User> {
+  const { user } = await request<AuthResponse>({ method: 'POST', url: '/auth/verify-email', data: payload });
   return cacheUser(user);
 }
 
