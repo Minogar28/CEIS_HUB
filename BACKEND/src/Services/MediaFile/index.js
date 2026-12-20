@@ -117,11 +117,16 @@ const removeBinariesAfterCommit = (files, transaction) => {
 
 /**
  * Libera fotos subidas que dejaron de usarse (reemplazadas o de un registro borrado).
- * Ignora URLs externas y no toca nada si la foto sigue referenciada en `keep`.
+ * Ignora URLs externas y no toca nada si la foto sigue referenciada en `keep` o en
+ * cualquier otro registro (p. ej. dos noticias con la misma portada). Se llama
+ * después de guardar o borrar el registro, dentro de la misma transacción.
  */
 const releaseImages = async (urls, keep, transaction) => {
   const keepSet = new Set(keep.filter(Boolean));
-  const publicIds = [...new Set(urls.filter((u) => u && !keepSet.has(u)).map((u) => (FILE_URL.exec(u) || [])[1]).filter(Boolean))];
+  const candidates = [...new Set(urls.filter((u) => u && !keepSet.has(u) && FILE_URL.test(u)))];
+  if (!candidates.length) return;
+  const inUse = await repository.referencedUrls(candidates, { transaction });
+  const publicIds = candidates.filter((u) => !inUse.has(u)).map((u) => FILE_URL.exec(u)[1]);
   if (!publicIds.length) return;
   const files = await repository.findImages(publicIds, { transaction });
   await repository.destroyMany(files.map((f) => f.id), { transaction });

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
 import { RepresentativesGrid } from '@/components/ceis/RepresentativesGrid';
 import { CoverflowGallery } from '@/components/dusk/CoverflowGallery';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ContentIcon } from '@/components/ui/ContentIcon';
@@ -141,7 +142,8 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
     <section className="space-y-6">
       <Heading title={section.title} subtitle={section.subtitle} centered />
       {several ? (
-        <CoverflowCarousel autoplay={6000} aria-label={section.title || 'Direcciones'} rotate={30} depth={120}>
+        // Las tarjetas llevan texto: las laterales casi no se atenúan ni oscurecen para que se sigan leyendo
+        <CoverflowCarousel autoplay={6000} aria-label={section.title || 'Direcciones'} rotate={30} depth={120} fade={0.1} dim={0}>
           <CarouselContent className="gap-4 sm:gap-6">
             {items.map((item, i) => (
               <CoverflowItem key={i} className="h-64 basis-[72%] sm:h-72 sm:basis-1/2 lg:basis-[38%]">
@@ -187,36 +189,84 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
   );
 };
 
-export const CommitteesSection: React.FC<SectionProps> = ({ section }) => (
+/** Momentos de la historia del CEIS en una línea de tiempo. Sin momentos, la sección no aparece. */
+export const HistorySection: React.FC<SectionProps> = ({ section }) =>
+  section.items.length === 0 ? null : (
+    <section className="space-y-8">
+      <Heading title={section.title} subtitle={section.subtitle} centered />
+      <ol className="relative mx-auto max-w-3xl space-y-10 border-l border-border-strong pl-6 sm:pl-8">
+        {section.items.map((moment, i) => (
+          <li key={i} className="relative">
+            <span aria-hidden className="absolute top-1.5 -left-[30px] h-3 w-3 rounded-full border-2 border-ceis-primary bg-surface sm:-left-[38px]" />
+            {moment.badge && <p className="text-xs font-semibold uppercase tracking-wide text-ceis-primary tabular-nums">{moment.badge}</p>}
+            <h3 className="mt-1 text-lg font-bold text-fg">{moment.title}</h3>
+            {moment.description && <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg-muted whitespace-pre-line">{moment.description}</p>}
+            {moment.image && (
+              <img
+                src={mediaUrl(moment.image)}
+                alt={moment.title}
+                loading="lazy"
+                className="mt-4 aspect-video w-full max-w-xl rounded-xl border border-border object-cover"
+              />
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+
+interface CommitteesSectionProps extends SectionProps {
+  members: BoardMember[];
+  representatives: SemesterRepresentative[];
+}
+
+/** El líder se guarda por nombre; si está en la junta vigente se muestra con su foto y su cargo. */
+const findLeader = (name: string, members: BoardMember[], representatives: SemesterRepresentative[]) => {
+  const member = members.find((m) => m.name === name);
+  if (member) return { photo: member.avatar, detail: member.role };
+  const rep = representatives.find((r) => r.name === name);
+  if (rep) return { photo: rep.photo, detail: `Representante de ${rep.semester}.° semestre` };
+  return null;
+};
+
+export const CommitteesSection: React.FC<CommitteesSectionProps> = ({ section, members, representatives }) => (
   <section className="space-y-6">
     <Heading title={section.title} subtitle={section.subtitle} centered />
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {section.items.map((committee, i) => (
-        <Card key={i} className="p-6 space-y-4">
-          <div className="space-y-1">
-            {committee.badge && (
-              <Badge variant="primary" className="mb-1">
-                Líder: {committee.badge}
-              </Badge>
-            )}
-            <h3 className="font-bold text-base text-fg">{committee.title}</h3>
-            <p className="text-xs text-fg-muted leading-relaxed">{committee.description}</p>
-          </div>
-          {committee.points.length > 0 && (
-            <div className="space-y-2 pt-3 border-t border-border">
-              <h4 className="text-xs font-semibold text-fg">Responsabilidades clave</h4>
-              <ul className="space-y-1.5 text-xs text-fg-muted">
-                {committee.points.map((point, j) => (
-                  <li key={j} className="flex items-start gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-ceis-primary shrink-0 mt-0.5" aria-hidden />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {section.items.map((committee, i) => {
+        const leader = committee.badge ? findLeader(committee.badge, members, representatives) : null;
+        return (
+          <Card key={i} className="p-6 flex flex-col gap-4">
+            <div className="space-y-1">
+              <h3 className="font-bold text-base text-fg">{committee.title}</h3>
+              <p className="text-xs text-fg-muted leading-relaxed">{committee.description}</p>
             </div>
-          )}
-        </Card>
-      ))}
+            {committee.points.length > 0 && (
+              <div className="space-y-2 pt-3 border-t border-border">
+                <h4 className="text-xs font-semibold text-fg">Responsabilidades clave</h4>
+                <ul className="space-y-1.5 text-xs text-fg-muted">
+                  {committee.points.map((point, j) => (
+                    <li key={j} className="flex items-start gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-ceis-primary shrink-0 mt-0.5" aria-hidden />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {committee.badge && (
+              <div className="mt-auto flex items-center gap-3 pt-3 border-t border-border">
+                <Avatar name={committee.badge} src={leader?.photo} size="sm" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">Líder</p>
+                  <p className="truncate text-sm font-semibold text-fg">{committee.badge}</p>
+                  {leader?.detail && <p className="truncate text-xs text-fg-muted">{leader.detail}</p>}
+                </div>
+              </div>
+            )}
+          </Card>
+        );
+      })}
     </div>
   </section>
 );
@@ -251,7 +301,7 @@ export const DocumentsSection: React.FC<SectionProps & { documents: PublicDocume
     </section>
   );
 
-/** Ubicación y contacto; `children` es el formulario. */
+/** Ubicación y contacto; `children` es el formulario. Se despliega desde la invitación a contactar. */
 export const ContactSection: React.FC<SectionProps & { children: React.ReactNode }> = ({ section, children }) => (
   <section className="rounded-3xl bg-slate-900 text-white p-8 sm:p-12 border border-slate-800 shadow-2xl">
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">

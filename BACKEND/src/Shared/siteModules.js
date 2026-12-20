@@ -11,7 +11,7 @@ const SECTION_KEYS = Object.freeze({
   seedbeds: ['header'],
   curriculum: ['header'],
   studyguide: ['header'],
-  about: ['hero', 'pillars', 'board', 'representatives', 'directorates', 'committees', 'documents', 'contact'],
+  about: ['hero', 'pillars', 'history', 'board', 'representatives', 'directorates', 'committees', 'documents', 'contact'],
 });
 
 const MODULES = Object.keys(SECTION_KEYS);

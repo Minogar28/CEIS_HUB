@@ -52,6 +52,26 @@ describe('archivos públicos: fotos y adjuntos', () => {
     expect(news.imageUrl).toBe(up.body.url);
   });
 
+  it('borrar una noticia no deja sin foto a otra que usa la misma; la última en irse la libera', async () => {
+    const up = await uploadImage(editor.token);
+    const a = await createNews({ imageUrl: up.body.url });
+    const b = await createNews({ imageUrl: up.body.url });
+
+    expect((await api().delete(`/api/news/${a.id}`).set(auth(editor.token))).status).toBe(204);
+    expect(await findFile(up.body.id)).not.toBeNull();
+    expect((await api().get(up.body.url)).status).toBe(200);
+
+    // También al cambiar la portada de la otra: si nadie más la usa, se libera
+    const other = await uploadImage(editor.token);
+    const c = await createNews({ imageUrl: up.body.url });
+    const patched = await api().patch(`/api/news/${b.id}`).set(auth(editor.token)).send({ imageUrl: other.body.url });
+    expect(patched.status).toBe(200);
+    expect(await findFile(up.body.id)).not.toBeNull();
+
+    expect((await api().delete(`/api/news/${c.id}`).set(auth(editor.token))).status).toBe(204);
+    expect(await findFile(up.body.id)).toBeNull();
+  });
+
   it('rechaza fotos que no son imagen o sin permiso de contenido', async () => {
     const pdfAsImage = await uploadImage(editor.token, PDF, 'foto.png', 'image/png');
     expect(pdfAsImage.status).toBe(400);

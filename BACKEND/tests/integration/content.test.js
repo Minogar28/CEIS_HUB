@@ -1,5 +1,6 @@
 const { api, createUser, auth, unique, closeDb } = require('../helpers');
 const { readTimeOf } = require('../../src/Services/News');
+const { toDateOnly, addDays } = require('../../src/Shared/calendarDate');
 
 afterAll(closeDb);
 
@@ -23,8 +24,8 @@ const eventPayload = (overrides = {}) => ({
   title: `Hackathon CEIS ${unique()}`,
   type: 'Hackathon',
   status: 'open',
-  startDate: '2026-08-28',
-  endDate: '2026-08-29',
+  startDate: '2027-08-28',
+  endDate: '2027-08-29',
   time: '09:00 AM',
   location: 'Laboratorio 3',
   description: '48 horas de desarrollo en equipos multidisciplinarios.',
@@ -38,6 +39,7 @@ const registration = (overrides = {}) => ({
   email: 'arodriguez@unicartagena.edu.co',
   studentCode: `0222${Math.floor(100000 + Math.random() * 899999)}`,
   semester: 3,
+  shift: 'night',
   ...overrides,
 });
 
@@ -84,7 +86,7 @@ describe('eventos e inscripciones', () => {
   it('CRUD, conteo de inscritos y pestañas', async () => {
     const created = await api().post('/api/events').set(auth(editor.token)).send(eventPayload());
     expect(created.status).toBe(201);
-    expect(created.body).toMatchObject({ startDate: '2026-08-28', endDate: '2026-08-29', registeredCount: 0, capacity: 2 });
+    expect(created.body).toMatchObject({ startDate: '2027-08-28', endDate: '2027-08-29', registeredCount: 0, capacity: 2, hasEnded: false });
 
     await api().post(`/api/events/${created.body.id}/registrations`).send(registration());
     const detail = await api().get(`/api/events/${created.body.slug}`);
@@ -103,7 +105,7 @@ describe('eventos e inscripciones', () => {
   });
 
   it('422 si la fecha de fin es anterior al inicio', async () => {
-    const res = await api().post('/api/events').set(auth(editor.token)).send(eventPayload({ endDate: '2026-08-01' }));
+    const res = await api().post('/api/events').set(auth(editor.token)).send(eventPayload({ endDate: '2027-08-01' }));
     expect(res.status).toBe(422);
     expect(res.body.fields.endDate).toBeDefined();
   });
@@ -118,6 +120,51 @@ describe('eventos e inscripciones', () => {
 
     const closed = (await api().post('/api/events').set(auth(editor.token)).send(eventPayload({ status: 'closed' }))).body;
     expect((await api().post(`/api/events/${closed.id}/registrations`).send(registration())).body.code).toBe('EVENT_CLOSED');
+  });
+
+  it('la inscripción exige la jornada y el listado la devuelve y filtra por ella', async () => {
+    const event = (await api().post('/api/events').set(auth(editor.token)).send(eventPayload({ capacity: 10 }))).body;
+    const missing = await api().post(`/api/events/${event.id}/registrations`).send(registration({ shift: undefined }));
+    expect(missing.status).toBe(422);
+    expect(missing.body.fields.shift).toBeDefined();
+    expect((await api().post(`/api/events/${event.id}/registrations`).send(registration({ shift: 'tarde' }))).status).toBe(422);
+
+    const night = await api().post(`/api/events/${event.id}/registrations`).send(registration({ shift: 'night' }));
+    expect(night.status).toBe(201);
+    expect(night.body.shift).toBe('night');
+    await api().post(`/api/events/${event.id}/registrations`).send(registration({ shift: 'day' }));
+
+    const all = await api().get(`/api/events/${event.id}/registrations`).set(auth(editor.token));
+    expect(all.body.data.map((r) => r.shift).sort()).toEqual(['day', 'night']);
+    const onlyDay = await api().get(`/api/events/${event.id}/registrations?shift=day`).set(auth(editor.token));
+    expect(onlyDay.body.total).toBe(1);
+    expect(onlyDay.body.data[0].shift).toBe('day');
+  });
+
+  it('un evento «open» cuya fecha de fin ya pasó va a «pasados» y no admite inscripciones', async () => {
+    const today = toDateOnly();
+    const mark = unique();
+    const create = async (startDate, endDate) =>
+      (await api().post('/api/events').set(auth(editor.token)).send(eventPayload({ title: `Vencido ${mark} ${startDate}`, startDate, endDate }))).body;
+    const ended = await create(addDays(today, -10), addDays(today, -9));
+    const oneDay = await create(addDays(today, -1), null);
+    const lastDay = await create(addDays(today, -2), today);
+    expect(ended).toMatchObject({ status: 'open', hasEnded: true });
+    expect(oneDay.hasEnded).toBe(true);
+    expect(lastDay.hasEnded).toBe(false);
+
+    const upcoming = (await api().get(`/api/events?tab=upcoming&search=${mark}`)).body.data.map((e) => e.id);
+    const past = (await api().get(`/api/events?tab=past&search=${mark}`)).body.data.map((e) => e.id);
+    expect(upcoming).not.toContain(ended.id);
+    expect(upcoming).not.toContain(oneDay.id);
+    expect(upcoming).toContain(lastDay.id);
+    expect(past).toEqual(expect.arrayContaining([ended.id, oneDay.id]));
+    expect(past).not.toContain(lastDay.id);
+
+    const late = await api().post(`/api/events/${ended.id}/registrations`).send(registration());
+    expect(late.status).toBe(409);
+    expect(late.body.code).toBe('EVENT_ENDED');
+    expect((await api().post(`/api/events/${lastDay.id}/registrations`).send(registration())).status).toBe(201);
   });
 
   it('inscripciones concurrentes no sobrepasan el cupo', async () => {
