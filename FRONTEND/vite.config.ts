@@ -48,6 +48,8 @@ export default defineConfig({
     // Si 5173 esta ocupado, Vite usa el siguiente libre (5174, ...)
     port: Number(process.env.VITE_PORT) || 5173,
     strictPort: false,
+    // ngrok y túneles similares generan subdominios *.ngrok-free.dev / *.ngrok.io
+    allowedHosts: ['.ngrok-free.dev', '.ngrok.io', '.ngrok.app'],
     proxy: {
       '/api': {
         target: backendTarget(),
