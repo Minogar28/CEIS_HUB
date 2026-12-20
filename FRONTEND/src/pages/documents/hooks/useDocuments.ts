@@ -77,6 +77,8 @@ export function useDocuments() {
     setUploads((prev) => [...prev, ...tasks]);
 
     // Secuencial: mantiene legible el progreso y no satura al backend
+    let failed = 0;
+    let lastError = '';
     for (let i = 0; i < files.length; i++) {
       const task = tasks[i];
       const patch = (changes: Partial<UploadTask>) =>
@@ -90,15 +92,19 @@ export function useDocuments() {
         );
         patch({ status: 'done', progress: 100 });
       } catch (error) {
-        patch({
-          status: 'error',
-          error: error instanceof ApiError ? error.message : 'Error al subir',
-        });
+        failed += 1;
+        lastError = error instanceof ApiError ? error.message : 'Error al subir';
+        patch({ status: 'error', error: lastError });
       }
     }
 
     folder.reload();
-    toast.success('Subida finalizada');
+    // El aviso verde solo si todo subió; si algo falló se dice cuántos y por qué (el detalle queda en la lista)
+    const succeeded = files.length - failed;
+    const label = (n: number) => (n === 1 ? '1 archivo' : `${n} archivos`);
+    if (!failed) toast.success(files.length === 1 ? 'Archivo subido' : `${label(files.length)} subidos`);
+    else if (!succeeded) toast.error(files.length === 1 ? `No se pudo subir el archivo: ${lastError}` : `No se pudo subir ninguno de los ${files.length} archivos`);
+    else toast.warning(`Se subieron ${label(succeeded)}; ${failed === 1 ? 'falló 1' : `fallaron ${failed}`}. Revisa la lista de subidas.`);
   };
 
   const submitFolder = async () => {
