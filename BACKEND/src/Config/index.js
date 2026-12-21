@@ -26,6 +26,7 @@ const config = {
     user: env.DB_USER,
     password: env.DB_PASSWORD,
     logging: env.DB_LOGGING,
+    ssl: env.DB_SSL,
   },
   auth: {
     jwtSecret: env.JWT_SECRET,
