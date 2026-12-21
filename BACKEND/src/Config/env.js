@@ -27,6 +27,8 @@ const schema = z
     DB_PASSWORD: z.string().default(''),
     TEST_DB_NAME: z.string().optional(),
     DB_LOGGING: bool(false),
+    // true para Postgres administrados que exigen TLS (Supabase, Neon, RDS...)
+    DB_SSL: bool(false),
 
     JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
     // El token de acceso vence pronto y se renueva solo con la cookie de sesión

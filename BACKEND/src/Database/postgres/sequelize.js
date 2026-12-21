@@ -9,6 +9,7 @@ const sequelize = new Sequelize(config.db.database, config.db.user, config.db.pa
   port: config.db.port,
   dialect: 'postgres',
   logging: config.db.logging ? (sql) => logger.info(sql) : false,
+  dialectOptions: config.db.ssl ? { ssl: { rejectUnauthorized: false } } : {},
   define: {
     freezeTableName: true,
     timestamps: true,

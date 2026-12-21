@@ -16,6 +16,7 @@ const createDatabase = async () => {
     user: config.db.user,
     password: config.db.password,
     database: 'postgres',
+    ssl: config.db.ssl ? { rejectUnauthorized: false } : undefined,
   });
   await client.connect();
   const exists = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [config.db.database]);
