@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
@@ -25,18 +25,24 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   cancelLabel = 'Cancelar',
   variant = 'danger',
   isLoading = false,
-}) => (
+}) => {
+  const id = useId();
+  // Al confirmar algo destructivo, Enter por inercia debe cancelar
+  const initialFocus = variant === 'danger' ? 'cancel' : 'confirm';
+  return (
   <Modal
     open={open}
     onClose={onClose}
     size="sm"
     dismissible={!isLoading}
+    labelledBy={`${id}-title`}
+    describedBy={`${id}-message`}
     footer={
       <>
-        <Button variant="ghost" size="sm" onClick={onClose} disabled={isLoading}>
+        <Button variant="ghost" size="sm" onClick={onClose} disabled={isLoading} data-autofocus={initialFocus === 'cancel' || undefined}>
           {cancelLabel}
         </Button>
-        <Button variant={variant} size="sm" onClick={onConfirm} isLoading={isLoading}>
+        <Button variant={variant} size="sm" onClick={onConfirm} isLoading={isLoading} data-autofocus={initialFocus === 'confirm' || undefined}>
           {confirmLabel}
         </Button>
       </>
@@ -53,11 +59,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <AlertTriangle className="w-5 h-5" />
       </div>
       <div>
-        <h3 className="text-sm font-bold text-fg">{title}</h3>
-        <div className="text-xs text-fg-muted mt-1.5 leading-relaxed">{message}</div>
+        <h2 id={`${id}-title`} className="text-base font-bold text-fg">{title}</h2>
+        <div id={`${id}-message`} className="text-sm text-fg-muted mt-1.5 leading-relaxed">{message}</div>
       </div>
     </div>
   </Modal>
-);
+  );
+};
 
 export default ConfirmDialog;

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -48,7 +49,7 @@ export const Roles: React.FC = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-fg-muted mt-0.5 line-clamp-2 max-w-md">{role.description}</p>
+            <p className="text-sm text-fg-muted mt-0.5 line-clamp-2 max-w-md">{role.description}</p>
           </div>
         </div>
       ),
@@ -70,6 +71,7 @@ export const Roles: React.FC = () => {
     },
     {
       key: 'usersCount',
+      numeric: true,
       header: 'Usuarios',
       sortable: true,
       hideOnMobile: true,
@@ -122,12 +124,10 @@ export const Roles: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(role) => role.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin roles registrados"
+        label="Roles"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay roles"
         emptyDescription="Crea el primer rol para empezar a asignar permisos."
         toolbar={
           <TableToolbar
@@ -144,11 +144,10 @@ export const Roles: React.FC = () => {
         }
       />
 
-      <div className="mt-4 text-xs text-fg-muted bg-surface-3 rounded-xl p-3.5 leading-relaxed">
-        <strong className="text-fg">Nota de seguridad:</strong> estos permisos controlan qué se
-        muestra en la interfaz. La validación definitiva la hace el backend en cada petición, por lo
-        que un usuario no obtiene acceso real manipulando el navegador.
-      </div>
+      <p className="mt-4 text-sm text-fg-muted bg-surface-3 rounded-xl p-3.5 leading-relaxed">
+        <strong className="text-fg">Nota de seguridad:</strong> estos permisos deciden qué ve cada persona. Además, el servidor los vuelve a comprobar en
+        cada acción.
+      </p>
 
       {(isCreating || editing !== null) && (
         <RoleFormModal role={editing} catalog={PERMISSION_CATALOG} onClose={closeForm} onSubmit={submit} />

@@ -1,3 +1,7 @@
+import { ROUTES } from '@/routes/routes';
+import { FROM_LIST } from '@/hooks/useContentDetail';
+import { detailPath } from '@/helpers/contentDetail';
+import { Link } from 'react-router-dom';
 import React from 'react';
 import { CalendarDays, Ticket } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -9,11 +13,10 @@ import { canRegister, eventTypeVariant, registrationClosedLabel } from '../helpe
 
 export interface EventRowProps {
   event: AcademicEvent;
-  onViewDetails: (event: AcademicEvent) => void;
   onRegister: (event: AcademicEvent) => void;
 }
 
-export const EventRow: React.FC<EventRowProps> = ({ event, onViewDetails, onRegister }) => (
+export const EventRow: React.FC<EventRowProps> = ({ event, onRegister }) => (
   <ContentRow
     title={event.title}
     description={event.description}
@@ -24,13 +27,9 @@ export const EventRow: React.FC<EventRowProps> = ({ event, onViewDetails, onRegi
       .filter(Boolean)
       .join(' · ')}
     renderTitle={(title) => (
-      <button
-        type="button"
-        onClick={() => onViewDetails(event)}
-        className="text-left hover:text-ceis-primary cursor-pointer"
-      >
+      <Link to={detailPath(ROUTES.events, event)} state={FROM_LIST} className="rounded hover:text-ceis-primary">
         {title}
-      </button>
+      </Link>
     )}
     actions={
       canRegister(event) ? (

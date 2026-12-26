@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Archive, Mail, MailOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -48,10 +49,9 @@ export const ContactMessageModal: React.FC<ContactMessageModalProps> = ({
             Marcar como no leído
           </Button>
         )}
-        <a href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.subject}`)}`}>
-          <Button variant="primary" size="sm" leftIcon={<Mail className="w-4 h-4" />}>
-            Responder
-          </Button>
+        <a href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.subject}`)}`} className={buttonClasses({ size: 'sm' })}>
+          <Mail className="w-4 h-4" aria-hidden />
+          Responder
         </a>
       </>
     }

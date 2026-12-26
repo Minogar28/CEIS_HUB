@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -44,7 +45,7 @@ export const EventsAdmin: React.FC = () => {
       render: (e) => (
         <div className="min-w-0">
           <p className="font-semibold text-fg line-clamp-1">{e.title}</p>
-          <p className="text-xs text-fg-muted line-clamp-1">
+          <p className="text-sm text-fg-muted line-clamp-1">
             {e.type} · {e.isVirtual ? 'Virtual' : e.location || 'Sin lugar definido'}
           </p>
         </div>
@@ -55,7 +56,7 @@ export const EventsAdmin: React.FC = () => {
       header: 'Fecha',
       sortable: true,
       hideOnMobile: true,
-      render: (e) => <span className="text-xs text-fg-muted">{formatDateRange(e.startDate, e.endDate)}</span>,
+      render: (e) => <span className="text-sm text-fg-muted">{formatDateRange(e.startDate, e.endDate)}</span>,
     },
     {
       key: 'status',
@@ -71,6 +72,7 @@ export const EventsAdmin: React.FC = () => {
     },
     {
       key: 'registeredCount',
+      numeric: true,
       header: 'Inscritos',
       hideOnMobile: true,
       render: (e) => (
@@ -125,13 +127,11 @@ export const EventsAdmin: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(e) => e.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin eventos"
-        emptyDescription="Crea el primero o ajusta los filtros."
+        label="Eventos"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay eventos"
+        emptyDescription="Crea el primero con «Nuevo evento»."
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por título, descripción o lugar…' }}

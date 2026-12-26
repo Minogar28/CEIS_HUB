@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers';
+import { loginAs, openUploadDialog } from './helpers';
 
 test.describe('Contenido, analítica y auditoría', () => {
   test('editar, ocultar y restaurar una página pública', async ({ page }) => {
@@ -52,8 +52,9 @@ test.describe('Contenido, analítica y auditoría', () => {
     const name = `acta-publica-${Date.now()}.txt`;
     await loginAs(page, 'superadmin@unicartagena.edu.co');
     await page.goto('/admin/documentos');
+    await openUploadDialog(page);
     await page.setInputFiles('input[type="file"]', { name, mimeType: 'text/plain', buffer: Buffer.from('acta pública') });
-    await expect(page.getByText('Subida finalizada')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Archivo subido', { exact: true })).toBeVisible({ timeout: 15_000 });
     await page.getByLabel('Buscar', { exact: true }).fill(name);
     const publish = page.getByTitle('Publicar en el sitio');
     await expect(publish).toHaveCount(1); // la búsqueda ya respondió

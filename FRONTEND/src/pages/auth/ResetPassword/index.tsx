@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, ShieldX } from 'lucide-react';
@@ -21,14 +22,12 @@ export const ResetPassword: React.FC = () => {
           <ShieldX className="w-6 h-6" />
         </div>
         <h2 className="text-xl font-bold text-fg tracking-tight">Enlace no válido</h2>
-        <p className="text-xs text-fg-muted mt-2 mb-6">
+        <p className="text-sm text-fg-muted mt-2 mb-6">
           El enlace de restablecimiento está incompleto o expiró. Solicita uno nuevo desde la
           pantalla de recuperación.
         </p>
-        <Link to={ROUTES.forgotPassword}>
-          <Button variant="primary" size="md" className="w-full">
-            Solicitar un enlace nuevo
-          </Button>
+        <Link to={ROUTES.forgotPassword} className={buttonClasses({ className: 'w-full' })}>
+          Solicitar un enlace nuevo
         </Link>
       </div>
     );
@@ -38,7 +37,7 @@ export const ResetPassword: React.FC = () => {
     <div>
       <div className="text-center mb-6">
         <h2 className="text-xl font-bold text-fg tracking-tight">Nueva Contraseña</h2>
-        <p className="text-xs text-fg-muted mt-1">
+        <p className="text-sm text-fg-muted mt-1">
           Define una contraseña nueva para tu cuenta institucional
         </p>
       </div>

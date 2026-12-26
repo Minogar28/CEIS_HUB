@@ -1,12 +1,12 @@
+import { useMemo } from 'react';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { getDashboardStats } from '@/services/dashboard.service';
-import { STAT_CARDS } from '../helpers/dashboard';
+import { summarizeDashboard } from '../helpers/dashboard';
 
-/** Contadores del panel en una sola petición; se muestran solo los que devuelve el backend. */
+/** Contadores del panel en una sola petición, ya separados en pendientes y resumen. */
 export function useDashboard() {
-  const { data, isLoading } = useAsyncResource(getDashboardStats, []);
-  const counts: Record<string, number | undefined> = { ...data };
-  const visibleCards = data ? STAT_CARDS.filter((card) => data[card.key] !== undefined) : [];
+  const { data, isLoading, error, reload } = useAsyncResource(getDashboardStats, []);
+  const summary = useMemo(() => summarizeDashboard(data ?? {}), [data]);
 
-  return { visibleCards, counts, isLoading };
+  return { summary, isLoading, error, reload };
 }

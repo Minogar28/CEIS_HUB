@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Compass, Search, X } from 'lucide-react';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { cn } from '@/helpers/utils';
 import { usePaletteSearch, type SearchResultItem } from './command-palette/usePaletteSearch';
@@ -22,6 +23,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   useBodyScrollLock(open);
   useEscapeKey(onClose, open);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, open);
 
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
@@ -31,14 +34,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       setSelectedIndex(0);
     }
   }
-
-  // Enfocar input al abrir
-  useEffect(() => {
-    if (open) {
-      const timer = setTimeout(() => inputRef.current?.focus(), 50);
-      return () => clearTimeout(timer);
-    }
-  }, [open]);
 
   // Filtrado multi-entidad normalizado e insensible a tildes
   const filteredResults = usePaletteSearch(open, query);
@@ -78,6 +73,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Búsqueda global en CEIS HUB"
@@ -91,6 +87,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           <input
             ref={inputRef}
             type="text"
+            data-autofocus
             role="combobox"
             aria-expanded={filteredResults.length > 0}
             aria-controls="command-palette-listbox"
@@ -120,7 +117,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-block text-[10px] font-mono text-fg-subtle border border-border bg-surface-2 px-2 py-1 rounded-md">
+            <kbd className="hidden sm:inline-block text-xs font-mono text-fg-subtle border border-border bg-surface-2 px-2 py-1 rounded-md">
               ESC
             </kbd>
           )}
@@ -138,7 +135,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
             <div className="text-center py-12 px-4">
               <Compass className="w-10 h-10 text-fg-subtle mx-auto mb-2 opacity-60" />
               <p className="text-sm font-semibold text-fg">No se encontraron coincidencias</p>
-              <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto">
+              <p className="text-sm text-fg-muted mt-1 max-w-sm mx-auto">
                 No hay resultados para «{query}». Prueba con el nombre de un semillero, materia o evento.
               </p>
             </div>
@@ -175,7 +172,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
                       <span className="text-sm font-semibold truncate">{item.title}</span>
                       <span
                         className={cn(
-                          'text-[10px] font-bold px-1.5 py-0.5 rounded-md border uppercase tracking-wider',
+                          'text-xs font-bold px-1.5 py-0.5 rounded-md border uppercase tracking-wider',
                           isSelected
                             ? 'bg-ceis-primary/20 text-ceis-primary border-ceis-primary/30'
                             : 'bg-surface-3 text-fg-muted border-border'
@@ -185,7 +182,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
                       </span>
                     </div>
                     {item.subtitle && (
-                      <p className="text-xs text-fg-muted truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-sm text-fg-muted truncate mt-0.5">{item.subtitle}</p>
                     )}
                   </div>
                 </div>
@@ -195,7 +192,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         </div>
 
         {/* Footer con atajos de teclado */}
-        <div className="px-4 py-2.5 bg-surface-2 border-t border-border flex items-center justify-between text-[11px] text-fg-subtle">
+        <div className="px-4 py-2.5 bg-surface-2 border-t border-border flex items-center justify-between text-xs text-fg-subtle">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="font-mono bg-surface border border-border px-1.5 py-0.5 rounded shadow-xs">

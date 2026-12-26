@@ -155,7 +155,7 @@ export const SubjectResourcesModal: React.FC<SubjectResourcesModalProps> = ({ cu
                       {resource.order > 0 && <span className="text-xs text-fg-muted tabular-nums">Orden {resource.order}</span>}
                     </div>
                     <p className="mt-1 font-semibold text-fg">{resource.title}</p>
-                    {resource.description && <p className="mt-0.5 text-xs text-fg-muted">{resource.description}</p>}
+                    {resource.description && <p className="mt-0.5 text-sm text-fg-muted">{resource.description}</p>}
                     {resource.url && (
                       <a href={resource.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-ceis-primary hover:underline">
                         {resource.url}

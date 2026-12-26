@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateRange, parseDate, slugify } from '../utils';
+import { formatDate, formatDateRange, parseDate, slugify, formatShortDate } from '../utils';
 import { splitList } from '../formErrors';
 import { parseLinks } from '../validations/news.schema';
 
@@ -35,5 +35,12 @@ describe('texto', () => {
       { label: 'Formulario', url: 'https://a.co' },
       { label: 'Guía', url: 'https://b.co/x' },
     ]);
+  });
+});
+
+describe('fecha corta', () => {
+  it('cabe en una columna estrecha', () => {
+    expect(formatShortDate('2026-12-25')).toBe('25 dic 2026');
+    expect(formatShortDate(null)).toBe('-');
   });
 });

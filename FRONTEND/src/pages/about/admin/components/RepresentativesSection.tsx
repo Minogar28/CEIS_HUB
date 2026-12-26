@@ -64,6 +64,7 @@ export const RepresentativesSection: React.FC<{ periodId: string }> = ({ periodI
     },
     {
       key: 'representatives',
+      primary: true,
       header: 'Representantes',
       render: (row) => (
         <div className="flex flex-wrap items-center gap-2">
@@ -114,10 +115,13 @@ export const RepresentativesSection: React.FC<{ periodId: string }> = ({ periodI
         }
       />
       <DataTable
+        label="Representantes por semestre"
         columns={columns}
         data={pagination.pageItems}
         rowKey={(row) => String(row.semester)}
         isLoading={r.isLoading}
+        error={r.error}
+        onRetry={r.reload}
         toolbar={
           <TableToolbar filters={[{ key: 'shift', label: 'Jornada', options: SHIFT_OPTIONS, value: r.shift, onChange: r.setShift }]} />
         }

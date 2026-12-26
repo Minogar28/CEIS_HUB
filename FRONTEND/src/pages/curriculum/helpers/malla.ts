@@ -250,3 +250,17 @@ export function relatedCodes(subjects: Subject[], code: string): RelatedCodes {
     descendants: walk(unlocks),
   };
 }
+
+/** Semestres cuya columna se ve (su centro cae dentro del lienzo) con esa posición y zoom. */
+export function visibleSemesters(columns: MallaColumn[], viewport: { x: number; zoom: number }, width: number): number[] {
+  return columns
+    .filter((column) => {
+      const center = (column.x + NODE_W / 2) * viewport.zoom + viewport.x;
+      return center >= 0 && center <= width;
+    })
+    .map((column) => column.semester);
+}
+
+/** «1–6», o «3» si solo se ve uno. */
+export const rangeLabel = (semesters: number[]): string =>
+  semesters.length === 0 ? '—' : semesters.length === 1 ? String(semesters[0]) : `${semesters[0]}–${semesters.at(-1)}`;

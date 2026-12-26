@@ -7,12 +7,14 @@ import { cn } from '@/helpers/utils';
 import { useCarousel } from '@/hooks/useCarousel';
 import type { SectionIcon } from '@/types/site.types';
 import { ContentIcon } from './ContentIcon';
-import { Button } from './Button';
+import { buttonClasses } from './buttonStyles';
 
 export interface HeroSlideCta {
   label: string;
   /** Ruta interna (navega con <Link>) o enlace externo https://… (abre otra pestaña). */
   to?: string;
+  /** Estado de navegación que acompaña a `to`. */
+  state?: unknown;
   /** Acción local (p. ej. abrir un modal). Ignorado si se define `to`. */
   onClick?: () => void;
   /** Ícono del botón por nombre: los hooks entregan datos y aquí se decide qué pintar. */
@@ -56,17 +58,49 @@ const SlideDecor: React.FC<{ kind: NonNullable<HeroSlide['decor']> }> = ({ kind 
     <Newspaper className="h-56 w-56 stroke-[0.5] opacity-15" />
   );
 
+/** Llamada a la acción: un enlace con aspecto de botón (nunca uno dentro del otro) o un botón. */
+const SlideAction: React.FC<{ cta: HeroSlideCta; size: 'md' | 'lg'; tabIndex?: number }> = ({ cta, size, tabIndex }) => {
+  const variant = cta.variant ?? 'solid';
+  const icon = cta.icon && <CtaIcon name={cta.icon} />;
+  const className = buttonClasses({ variant: variant === 'outline' ? 'outline' : 'primary', size, className: ctaButtonClassName[variant] });
+  const content = (
+    <>
+      {variant === 'outline' && icon}
+      <span>{cta.label}</span>
+      {variant === 'solid' && icon}
+    </>
+  );
+  if (cta.to && /^(https?:\/\/|mailto:)/.test(cta.to)) {
+    return (
+      <a href={cta.to} target="_blank" rel="noreferrer" tabIndex={tabIndex} className={className}>
+        {content}
+      </a>
+    );
+  }
+  return cta.to ? (
+    <Link to={cta.to} state={cta.state} tabIndex={tabIndex} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" onClick={cta.onClick} tabIndex={tabIndex} className={className}>
+      {content}
+    </button>
+  );
+};
+
 export interface HeroCarouselProps {
   slides: HeroSlide[];
   /** aria-label de la región del carrusel. */
   label: string;
   intervalMs?: number;
   className?: string;
+  /** Menos alto, para páginas donde debajo hay un listado que debe verse. */
+  compact?: boolean;
 }
 
 const ctaButtonClassName: Record<NonNullable<HeroSlideCta['variant']>, string> = {
-  solid: 'bg-none bg-white text-ceis-dark hover:bg-slate-100 shadow-none font-semibold',
-  outline: 'border-white/40 text-white hover:bg-white/10 font-semibold',
+  solid: 'bg-white text-ceis-dark hover:bg-slate-100 shadow-none font-semibold focus-visible:ring-white focus-visible:ring-offset-ceis-dark',
+  outline: 'border-white/40 text-white hover:bg-white/10 font-semibold focus-visible:ring-white focus-visible:ring-offset-ceis-dark',
 };
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({
@@ -74,6 +108,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
   label,
   intervalMs = 6000,
   className,
+  compact = false,
 }) => {
   const { activeIndex, isPlaying, next, prev, goTo, togglePlay, pause, resume } = useCarousel({
     count: slides.length,
@@ -129,7 +164,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 
       {/* Controles (al pie en el celular): contador + play/pausa + flechas */}
       {hasControls && (
-        <div className="absolute bottom-5 left-8 sm:bottom-auto sm:left-auto sm:top-8 sm:right-8 z-20 flex items-center gap-2">
+        <div className="absolute bottom-4 left-6 sm:bottom-auto sm:left-auto sm:top-8 sm:right-8 z-20 flex items-center gap-2">
           <span className="text-xs font-semibold tabular-nums text-white/80 mr-1">
             {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
@@ -137,23 +172,23 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pausar rotación automática' : 'Reanudar rotación automática'}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </button>
           <button
             type="button"
             onClick={prev}
-            aria-label="Noticia anterior"
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
+            aria-label="Diapositiva anterior"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={next}
-            aria-label="Siguiente noticia"
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
+            aria-label="Siguiente diapositiva"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -161,7 +196,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       )}
 
       {/* Diapositivas apiladas (todas ocupan la misma celda de grid) */}
-      <div className="grid p-8 pb-20 sm:p-14" aria-live={isPlaying ? 'off' : 'polite'}>
+      <div className={cn('grid', compact ? 'p-6 pb-20 sm:px-10 sm:py-8' : 'p-8 pb-20 sm:p-14')} aria-live={isPlaying ? 'off' : 'polite'}>
         {slides.map((slide, index) => {
           const isActive = index === activeIndex;
           return (
@@ -179,7 +214,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   : 'opacity-0 translate-y-2 pointer-events-none'
               )}
             >
-              <div className="relative z-10 max-w-3xl space-y-4">
+              <div className={cn('relative z-10 max-w-3xl', compact ? 'space-y-3' : 'space-y-4')}>
                 {(slide.badge || slide.meta) && (
                   <div className="flex flex-wrap items-center gap-2.5">
                     {slide.badge && (
@@ -191,7 +226,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   </div>
                 )}
 
-                <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.1] text-balance">
+                <h2 className={cn('font-bold tracking-[-0.03em] leading-[1.1] text-balance', compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl')}>
                   {slide.title}
                   {slide.titleHighlight && (
                     <>
@@ -203,52 +238,21 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   )}
                 </h2>
 
-                <p className="text-base sm:text-lg text-white/85 leading-relaxed max-w-2xl">
+                <p className={cn('text-white/85 leading-relaxed max-w-2xl', compact ? 'line-clamp-2 text-sm sm:text-base' : 'text-base sm:text-lg')}>
                   {slide.description}
                 </p>
-                {slide.eyebrow && <p className="text-sm text-white/70">{slide.eyebrow}</p>}
+                {slide.eyebrow && !compact && <p className="text-sm text-white/70">{slide.eyebrow}</p>}
 
                 {slide.ctas.length > 0 && (
                   <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                    {slide.ctas.map((cta) => {
-                      const variant = cta.variant ?? 'solid';
-                      const icon = cta.icon && <CtaIcon name={cta.icon} />;
-                      const buttonProps = {
-                        size: 'lg' as const,
-                        className: ctaButtonClassName[variant],
-                        leftIcon: variant === 'outline' ? icon : undefined,
-                        rightIcon: variant === 'solid' ? icon : undefined,
-                        ...(variant === 'outline' ? { variant: 'outline' as const } : {}),
-                      };
-                      if (cta.to && /^(https?:\/\/|mailto:)/.test(cta.to)) {
-                        return (
-                          <a key={cta.label} href={cta.to} target="_blank" rel="noreferrer" tabIndex={isActive ? undefined : -1}>
-                            <Button {...buttonProps} tabIndex={-1}>
-                              {cta.label}
-                            </Button>
-                          </a>
-                        );
-                      }
-                      return cta.to ? (
-                        <Link key={cta.label} to={cta.to} tabIndex={isActive ? undefined : -1}>
-                          <Button {...buttonProps}>{cta.label}</Button>
-                        </Link>
-                      ) : (
-                        <Button
-                          key={cta.label}
-                          onClick={cta.onClick}
-                          tabIndex={isActive ? undefined : -1}
-                          {...buttonProps}
-                        >
-                          {cta.label}
-                        </Button>
-                      );
-                    })}
+                    {slide.ctas.map((cta) => (
+                      <SlideAction key={cta.label} cta={cta} size={compact ? 'md' : 'lg'} tabIndex={isActive ? undefined : -1} />
+                    ))}
                   </div>
                 )}
               </div>
 
-              {slide.decor && (
+              {slide.decor && !compact && (
                 <div
                   aria-hidden="true"
                   className="hidden lg:flex absolute right-14 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -263,7 +267,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 
       {/* Dots de paginación */}
       {hasControls && (
-        <div className="absolute bottom-7 right-8 sm:bottom-8 sm:right-8 z-20 flex items-center gap-1.5">
+        <div className="absolute bottom-6 right-4 sm:bottom-6 sm:right-8 z-20 flex items-center">
           {slides.map((slide, index) => {
             const isActive = index === activeIndex;
             return (
@@ -273,11 +277,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 onClick={() => goTo(index)}
                 aria-label={`Ir a la diapositiva ${index + 1}`}
                 aria-current={isActive}
-                className={cn(
-                  'h-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white/70 cursor-pointer',
-                  isActive ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'
-                )}
-              />
+                className="group flex h-7 min-w-6 items-center justify-center rounded-full px-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 cursor-pointer"
+              >
+                <span className={cn('block h-2 rounded-full transition-all', isActive ? 'w-6 bg-white' : 'w-2 bg-white/40 group-hover:bg-white/60')} />
+              </button>
             );
           })}
         </div>

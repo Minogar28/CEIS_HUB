@@ -32,7 +32,7 @@ export const ProjectsCard: React.FC<{ projects: Seedbed['projects'] }> = ({ proj
               </Badge>
             </div>
             <p className="text-sm text-fg-muted">{project.description}</p>
-            <p className="text-xs text-fg-subtle mt-2 tabular-nums">{project.year}</p>
+            <p className="text-sm text-fg-subtle mt-2 tabular-nums">{project.year}</p>
           </div>
         ))}
       </div>
@@ -66,7 +66,7 @@ export const MembersCard: React.FC<{
             <Avatar name={member.name} size="sm" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
-              <p className="text-xs text-fg-muted truncate">
+              <p className="text-sm text-fg-muted truncate">
                 {member.role} · Semestre {member.semester}
               </p>
             </div>

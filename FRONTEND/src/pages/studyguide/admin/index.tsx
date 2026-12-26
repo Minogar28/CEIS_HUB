@@ -47,12 +47,12 @@ export const StudyGuideAdmin: React.FC = () => {
       render: (s) => (
         <div className="min-w-0">
           <span className="font-semibold text-fg">{s.name}</span>
-          <span className="block text-xs text-fg-muted tabular-nums">{s.code}</span>
+          <span className="block text-sm text-fg-muted tabular-nums">{s.code}</span>
         </div>
       ),
     },
-    { key: 'semester', header: 'Sem.', render: (s) => <span className="tabular-nums">{s.semester}</span> },
-    { key: 'credits', header: 'Créditos', hideOnMobile: true, render: (s) => <span className="tabular-nums">{s.credits}</span> },
+    { key: 'semester', header: 'Semestre', numeric: true, render: (s) => <span className="tabular-nums">{s.semester}</span> },
+    { key: 'credits', header: 'Créditos', numeric: true, hideOnMobile: true, render: (s) => <span className="tabular-nums">{s.credits}</span> },
     {
       key: 'resources',
       header: 'Recursos',
@@ -112,12 +112,20 @@ export const StudyGuideAdmin: React.FC = () => {
         />
       ) : (
         <DataTable
+          label="Asignaturas y sus recursos"
           columns={columns}
           data={pagination.pageItems}
           rowKey={(s) => s.id}
           isLoading={g.versions.isLoading || g.guide.isLoading}
-          emptyTitle={g.subjects.length ? 'Ninguna asignatura coincide' : 'Este pensum aún no tiene asignaturas'}
-          emptyDescription={g.subjects.length ? 'Prueba con otro filtro.' : 'Añádelas en el módulo Pensum para poder cargarles recursos.'}
+          error={g.guide.error}
+          onRetry={g.guide.reload}
+          isFiltered={Boolean(g.search) || g.semester !== 'all'}
+          onClearFilters={() => {
+            g.setSearch('');
+            g.setSemester('all');
+          }}
+          emptyTitle="Este pensum aún no tiene asignaturas"
+          emptyDescription="Añádelas en el módulo Pensum para poder cargarles recursos."
           toolbar={
             <TableToolbar
               search={{ value: g.search, onChange: g.setSearch, placeholder: 'Buscar asignatura o recurso…', label: 'Buscar asignatura' }}

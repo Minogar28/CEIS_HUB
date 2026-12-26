@@ -59,7 +59,7 @@ export const BoardPeriods: React.FC = () => {
             </Link>
             {period.isCurrent && <Badge variant="success">Vigente</Badge>}
           </div>
-          <p className="mt-0.5 text-xs text-fg-muted tabular-nums">{periodDates(period)}</p>
+          <p className="mt-0.5 text-sm text-fg-muted tabular-nums">{periodDates(period)}</p>
         </div>
       ),
     },
@@ -112,22 +112,21 @@ export const BoardPeriods: React.FC = () => {
         actions={createButton}
       />
       <DataTable
+        label="Periodos de la Junta Directiva"
         columns={columns}
         data={pagination.pageItems}
         rowKey={(period) => period.id}
         isLoading={p.isLoading}
         onRowClick={(period) => navigate(periodPath(period))}
-        emptyTitle={p.error ? 'No pudimos cargar los periodos' : isFiltered ? 'Ningún periodo coincide' : 'Aún no hay periodos'}
-        emptyDescription={
-          p.error?.message ?? (isFiltered ? 'Prueba con otra búsqueda o filtro.' : 'Crea el primero, por ejemplo 2025-2026, y márcalo como vigente.')
-        }
-        emptyAction={
-          p.error ? (
-            <Button variant="outline" size="sm" onClick={p.reload}>
-              Reintentar
-            </Button>
-          ) : undefined
-        }
+        error={p.error}
+        onRetry={p.reload}
+        isFiltered={isFiltered}
+        onClearFilters={() => {
+          setSearch('');
+          setStatus('all');
+        }}
+        emptyTitle="Aún no hay periodos"
+        emptyDescription="Crea el primero, por ejemplo 2025-2026, y márcalo como vigente."
         toolbar={
           <TableToolbar
             search={{ value: search, onChange: setSearch, placeholder: 'Buscar periodo…' }}

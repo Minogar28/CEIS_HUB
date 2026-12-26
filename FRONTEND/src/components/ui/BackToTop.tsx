@@ -30,7 +30,7 @@ export const BackToTop: React.FC<BackToTopProps> = ({ threshold = 400, className
       onClick={scrollToTop}
       aria-label="Volver al inicio de la página"
       className={cn(
-        'fixed bottom-6 right-6 z-40 p-3 rounded-2xl bg-surface/90 backdrop-blur-md border border-border text-fg-muted hover:text-fg hover:bg-surface-3 shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-ceis-primary cursor-pointer animate-fade-in zoom-in-95',
+        'fixed bottom-6 right-6 z-40 p-3 rounded-2xl bg-surface/90 backdrop-blur-md border border-border text-fg-muted hover:text-fg hover:bg-surface-3 shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ceis-primary cursor-pointer animate-fade-in zoom-in-95',
         className
       )}
     >

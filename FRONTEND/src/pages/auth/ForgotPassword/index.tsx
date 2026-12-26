@@ -18,7 +18,7 @@ export const ForgotPassword: React.FC = () => {
     <div>
       <div className="text-center mb-6">
         <h2 className="text-xl font-bold text-fg tracking-tight">Recuperar Contraseña</h2>
-        <p className="text-xs text-fg-muted mt-1">
+        <p className="text-sm text-fg-muted mt-1">
           Te enviaremos un enlace a tu correo institucional para restablecer tu acceso
         </p>
       </div>
@@ -54,7 +54,7 @@ export const ForgotPassword: React.FC = () => {
           <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
             ¡Correo Enviado!
           </h3>
-          <p className="text-xs text-emerald-700 dark:text-emerald-300">
+          <p className="text-sm text-emerald-700 dark:text-emerald-300">
             Si <strong>{submittedEmail}</strong> corresponde a una cuenta registrada, recibirás las
             instrucciones para restablecer tu contraseña. Revisa también la carpeta de spam.
           </p>

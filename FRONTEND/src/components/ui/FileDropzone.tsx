@@ -140,10 +140,10 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       <p className="text-sm font-semibold text-fg">
         Arrastra {multiple ? 'tus archivos' : 'un archivo'} aquí
       </p>
-      <p className="text-xs text-fg-muted mt-1">
+      <p className="text-sm text-fg-muted mt-1">
         o <span className="text-ceis-primary font-medium">haz clic para seleccionar</span>
       </p>
-      {hint && <p className="text-xs text-fg-subtle mt-3">{hint}</p>}
+      {hint && <p className="text-sm text-fg-subtle mt-3">{hint}</p>}
     </div>
   );
 };

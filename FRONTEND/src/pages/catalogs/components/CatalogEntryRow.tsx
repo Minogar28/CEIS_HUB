@@ -72,7 +72,7 @@ export const CatalogEntryRow: React.FC<CatalogEntryRowProps> = ({ entry, hasColo
       ) : (
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-fg">{entry.name}</p>
-          <p className="text-xs text-fg-muted">
+          <p className="text-sm text-fg-muted">
             {entry.uses ? `En uso en ${entry.uses} ${entry.uses === 1 ? 'registro' : 'registros'}` : 'Sin uso todavía'}
           </p>
         </div>

@@ -98,7 +98,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ open, seedbed, onClose, 
           {...register('motivation')}
         />
 
-        <p className="text-xs text-fg-muted bg-surface-3 rounded-xl p-3 leading-relaxed">
+        <p className="text-sm text-fg-muted bg-surface-3 rounded-xl p-3 leading-relaxed">
           Tus datos se comparten únicamente con el tutor y el líder de {seedbed.acronym} para evaluar
           la postulación. Recibirás la respuesta en tu correo institucional.
         </p>

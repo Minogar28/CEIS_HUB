@@ -25,7 +25,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 'md', subtitle, cla
         <span className={cn('block font-bold tracking-tight whitespace-nowrap', tone === 'inverse' ? 'text-white' : 'text-ceis-dark dark:text-white', TITLE[size])}>
           CEIS HUB
         </span>
-        {subtitle && <span className="block text-xs text-fg-muted">{subtitle}</span>}
+        {subtitle && <span className="block text-sm text-fg-muted">{subtitle}</span>}
       </span>
     )}
   </span>

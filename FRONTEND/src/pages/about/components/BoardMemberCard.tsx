@@ -35,7 +35,7 @@ export const BoardMemberCard: React.FC<BoardMemberCardProps> = ({ member, select
           </button>
         </h3>
         <p className="text-sm font-medium text-ceis-primary dark:text-ceis-secondary">{member.role}</p>
-        <p className="mt-0.5 text-xs text-fg-muted">Semestre {member.semester}</p>
+        <p className="mt-0.5 text-sm text-fg-muted">Semestre {member.semester}</p>
       </div>
     </div>
 

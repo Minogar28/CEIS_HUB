@@ -3,8 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
-import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
-import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { registerToEvent } from '@/services/event.service';
 import { ApiError } from '@/helpers/apiError';
 import { applyServerErrors } from '@/helpers/formErrors';
@@ -19,9 +17,6 @@ import {
 export function useEventRegistration(onChanged: () => void) {
   const { user } = useAuth();
   const [registeringEvent, setRegisteringEvent] = useState<AcademicEvent | null>(null);
-
-  useBodyScrollLock(registeringEvent !== null);
-  useEscapeKey(() => setRegisteringEvent(null), registeringEvent !== null);
 
   const form = useForm<EventRegistrationFormValues>({
     resolver: zodResolver(eventRegistrationSchema),

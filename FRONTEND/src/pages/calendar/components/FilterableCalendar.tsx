@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useRestorableState } from '@/hooks/useRestorableState';
+import React from 'react';
 import { FilterMenu } from '@/components/ui/FilterMenu';
 import { useCatalogOptions } from '@/hooks/useCatalogs';
 import { ALL_EVENT_TYPES } from '@/pages/events/helpers/events';
@@ -13,16 +14,17 @@ const KIND_OPTIONS = [
 ];
 
 /** Eventos y noticias juntos, con sus filtros en un solo icono. */
-export const FilterableCalendar: React.FC = () => {
-  const [kind, setKind] = useState('all');
-  const [eventType, setEventType] = useState('all');
-  const [category, setCategory] = useState('all');
+export const FilterableCalendar: React.FC<{ linkToDetail?: boolean }> = ({ linkToDetail }) => {
+  const [kind, setKind] = useRestorableState('ceis_calendar_kind', 'all');
+  const [eventType, setEventType] = useRestorableState('ceis_calendar_type', 'all');
+  const [category, setCategory] = useRestorableState('ceis_calendar_category', 'all');
   const typeOptions = useCatalogOptions('event_types');
   const categoryOptions = useCatalogOptions('news_categories');
   const kinds: CalendarKind[] = kind === 'all' ? ['event', 'news'] : [kind as CalendarKind];
 
   return (
     <ContentCalendar
+      linkToDetail={linkToDetail}
       kinds={kinds}
       eventType={eventType === 'all' ? ALL_EVENT_TYPES : eventType}
       newsCategory={category === 'all' ? ALL_NEWS_CATEGORIES : category}
