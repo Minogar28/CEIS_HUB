@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openUploadDialog } from './helpers';
 
 async function loginAsSuperadmin(page: import('@playwright/test').Page) {
   await page.goto('/login');
@@ -62,7 +63,7 @@ test.describe('Regresión: FileDropzone tras el refactor de validación de tipo 
   test('rechaza un ejecutable disfrazado y acepta un archivo de texto válido', async ({ page }) => {
     await loginAsSuperadmin(page);
     await page.goto('/admin/documentos');
-    await page.waitForSelector('input[type="file"]', { state: 'attached' });
+    await openUploadDialog(page);
 
     await page.setInputFiles('input[type="file"]', {
       name: 'malware.exe',
@@ -76,7 +77,7 @@ test.describe('Regresión: FileDropzone tras el refactor de validación de tipo 
       mimeType: 'text/plain',
       buffer: Buffer.from('contenido de prueba'),
     });
-    await expect(page.getByText('Subida finalizada')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Archivo subido', { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 });
 

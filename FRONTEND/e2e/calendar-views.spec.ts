@@ -16,9 +16,14 @@ test.describe('Calendario y vistas', () => {
     for (let i = 0; i < Math.abs(months); i++) {
       await page.getByRole('button', { name: months < 0 ? 'Periodo anterior' : 'Periodo siguiente' }).click();
     }
-    await calendar.getByRole('button', { name: new RegExp(news.title.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
+    // Cada entrada es un enlace a la dirección propia de la noticia
+    await calendar.getByRole('link', { name: new RegExp(news.title.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
+    await expect(page).toHaveURL(/\/noticias\/.+/);
     await expect(page.getByRole('dialog')).toContainText(news.title);
+    // Al cerrar vuelve al calendario, en el mismo mes
     await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/calendario$/);
+    await expect(calendar.getByRole('link', { name: new RegExp(news.title.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Semana', exact: true }).click();
     await expect(calendar.getByRole('table')).toHaveCount(0);

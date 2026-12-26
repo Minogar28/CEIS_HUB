@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openContactForm } from './helpers';
 
 const PALETTE = '[aria-label="Búsqueda global en CEIS HUB"]';
 const SEARCH_HINT = 'button[aria-label*="Buscar en CEIS HUB"]';
@@ -65,6 +66,7 @@ test.describe('Paleta de comandos (Ctrl+K)', () => {
     // bajo AuthLayout (sin paleta de comandos), así que la carrera real ocurre
     // en páginas de PublicLayout como el formulario de contacto en /ceis.
     await gotoAndWaitReady(page, '/ceis');
+    await openContactForm(page);
     const nameInput = page.locator('input[placeholder="Tu Nombre Completo"]');
     await nameInput.click();
     await nameInput.type('Juan Pérez');
