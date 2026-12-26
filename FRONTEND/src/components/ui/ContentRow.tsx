@@ -30,7 +30,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({ title, description, imag
         {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
         <h3 className="text-sm font-semibold leading-snug text-fg sm:text-base">{renderTitle(title)}</h3>
         {description && <p className="line-clamp-2 text-sm text-fg-muted">{description}</p>}
-        {meta && <p className="text-xs text-fg-muted">{meta}</p>}
+        {meta && <p className="text-sm text-fg-muted">{meta}</p>}
       </div>
     </div>
     {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
