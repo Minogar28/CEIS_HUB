@@ -1,11 +1,11 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BaseEdge,
-  Controls,
   Handle,
   MarkerType,
   Position,
   ReactFlow,
+  ReactFlowProvider,
   useViewportStore,
   type Edge,
   type EdgeProps,
@@ -24,6 +24,7 @@ import type { Curriculum, Subject } from '@/types/curriculum.types';
 import { buildMalla, HEADER_H, NODE_H, NODE_W, PORT_IN_Y, PORT_OUT_Y, relatedCodes } from '../helpers/malla';
 import { downloadMalla } from '../helpers/mallaImage';
 import { useAreas, type AreaInfo } from '../hooks/useAreas';
+import { MallaNavigator } from './MallaNavigator';
 import { PassedToggleButton, SubjectDetail } from './SubjectDetailModal';
 
 type SubjectState = 'passed' | 'blocked' | 'open';
@@ -202,13 +203,6 @@ const MallaEdge = ({ data, markerEnd }: EdgeProps<Edge<MallaEdgeData>>) => {
 const nodeTypes = { subject: SubjectNode, semester: SemesterNode };
 const edgeTypes = { malla: MallaEdge };
 
-const ARIA = {
-  'controls.ariaLabel': 'Controles de la malla',
-  'controls.zoomIn.ariaLabel': 'Acercar',
-  'controls.zoomOut.ariaLabel': 'Alejar',
-  'controls.fitView.ariaLabel': 'Ver la malla completa',
-};
-
 export interface CurriculumMapProps {
   curriculum: Curriculum;
   subjects: Subject[];
@@ -225,8 +219,7 @@ export interface CurriculumMapProps {
   onTogglePassed: (subject: Subject) => void;
 }
 
-/** Malla curricular horizontal: un semestre por columna y una flecha por prerrequisito. */
-export const CurriculumMap: React.FC<CurriculumMapProps> = ({
+const MallaView: React.FC<CurriculumMapProps> = ({
   curriculum,
   subjects,
   matches,
@@ -407,7 +400,7 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
   return (
     <section aria-label="Malla curricular" className="space-y-3">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-fg-muted" aria-label="Áreas">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-fg-muted" aria-label="Áreas">
           {areas.used.map((area) => (
             <li key={area.key} className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: area.color }} aria-hidden />
@@ -420,7 +413,9 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
         </Button>
       </div>
 
-      <div className="relative flex h-[min(78vh,760px)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-surface-2">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface-2">
+      <MallaNavigator columns={layout.columns} />
+      <div className="relative flex h-[min(78vh,760px)] min-h-[480px]">
         <div ref={boxRef} className="relative min-w-0 flex-1">
           <ReactFlow
             nodes={nodes}
@@ -428,9 +423,12 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             forceColorMode={resolvedTheme}
-            ariaLabelConfig={ARIA}
             onInit={(instance) => {
               flowRef.current = instance;
+              // Se ajusta al alto para que ninguna materia quede cortada por abajo, sin bajar de lo legible
+              const height = boxRef.current?.clientHeight ?? 0;
+              const zoom = Math.max(COMPACT_ZOOM, Math.min(0.85, (height - 40) / layout.height));
+              void instance.setViewport({ x: 20, y: 20, zoom });
             }}
             onPaneClick={unpin}
             defaultViewport={{ x: 20, y: 20, zoom: 0.85 }}
@@ -446,9 +444,7 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
             preventScrolling={false}
             proOptions={{ hideAttribution: true }}
             style={{ background: 'transparent' }}
-          >
-            <Controls showInteractive={false} position="bottom-left" />
-          </ReactFlow>
+          />
         </div>
 
         {/* Detalle al lado de la malla, sin taparla: la cadena resaltada sigue a la vista */}
@@ -460,7 +456,7 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">
               <div className="min-w-0">
                 <h2 className="text-base font-bold tracking-tight text-fg">{panelSubject.name}</h2>
-                <p className="mt-0.5 text-xs text-fg-muted">
+                <p className="mt-0.5 text-[13px] text-fg-muted">
                   Código {panelSubject.code} · Semestre {panelSubject.semester}
                 </p>
               </div>
@@ -482,13 +478,21 @@ export const CurriculumMap: React.FC<CurriculumMapProps> = ({
           </aside>
         )}
       </div>
-      <p className="text-xs text-fg-muted">
-        Arrastra para recorrer la malla. Pasa el cursor o el foco por una materia para ver su cadena: borde rojo con la etiqueta «Prerrequisito» para lo que
+      </div>
+      <p className="text-[13px] text-fg-muted">
+        Arrastra o usa los números de semestre para recorrer la malla. Pasa el cursor o el foco por una materia para ver su cadena: borde rojo con la etiqueta «Prerrequisito» para lo que
         exige directamente y borde azul punteado con «Habilita» para lo que abre.
         {simulatorMode ? ' Toca una materia para marcarla como aprobada.' : ' Tócala para fijar el resaltado y ver el detalle; Escape o un clic en el fondo lo quitan.'}
       </p>
     </section>
   );
 };
+
+/** Malla curricular horizontal: un semestre por columna y una flecha por prerrequisito. */
+export const CurriculumMap: React.FC<CurriculumMapProps> = (props) => (
+  <ReactFlowProvider>
+    <MallaView {...props} />
+  </ReactFlowProvider>
+);
 
 export default CurriculumMap;
