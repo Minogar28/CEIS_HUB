@@ -1,3 +1,4 @@
+import { detailPath } from '@/helpers/contentDetail';
 import { useMemo } from 'react';
 import type { HeroSlide } from '@/components/ui/HeroCarousel';
 import { newsToHeroSlide } from '@/helpers/heroSlides';
@@ -23,7 +24,7 @@ const loadHome = () =>
  * formularios abiertos y recuerdos. Solo datos: qué ícono o imagen pintar lo decide el carrusel.
  */
 export function useHome() {
-  const { data } = useAsyncResource(loadHome, []);
+  const { data, error, isLoading, reload } = useAsyncResource(loadHome, []);
   const news = useMemo(() => data?.[0] ?? [], [data]);
   const hero = useSiteSection('home', 'hero');
   const newsEyebrow = useSiteSection('home', 'news')?.eyebrow ?? '';
@@ -46,7 +47,7 @@ export function useHome() {
         : null;
 
     const newsSlides = news.map((article) =>
-      newsToHeroSlide(article, { label: 'Leer noticia completa', to: ROUTES.news, variant: 'solid', icon: 'arrow' }, newsEyebrow)
+      newsToHeroSlide(article, { label: 'Leer noticia completa', to: detailPath(ROUTES.news, article), variant: 'solid', icon: 'arrow' }, newsEyebrow)
     );
 
     return welcomeSlide ? [welcomeSlide, ...newsSlides] : newsSlides;
@@ -58,6 +59,8 @@ export function useHome() {
     upcomingEvents: data?.[1] ?? [],
     openForms: data?.[2] ?? [],
     memories: data?.[3] ?? [],
-    isLoading: !data,
+    isLoading,
+    hasError: Boolean(error),
+    reload,
   };
 }

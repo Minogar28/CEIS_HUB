@@ -4,11 +4,14 @@ import { useSiteSections } from '@/hooks/useSiteModules';
 import type { SiteSection } from '@/types/site.types';
 import { useHome } from './hooks/useHome';
 import { pairNeighbours } from './helpers/home';
-import { ContactBanner, EventsSection, FormsSection, MemoriesSection, NewsSection } from './components/HomeSections';
+import { ContactBanner } from './components/ContactBanner';
+import { EventsAgenda } from './components/EventsAgenda';
+import { FormsSection, MemoriesSection } from './components/HomeSections';
+import { NewsDigest } from './components/NewsDigest';
 
 /** Portada: el orden, la visibilidad y los textos de cada sección se editan en Configuración. */
 export const Home: React.FC = () => {
-  const { heroSlides, recentNews, upcomingEvents, openForms, memories, isLoading } = useHome();
+  const { heroSlides, recentNews, upcomingEvents, openForms, memories, isLoading, hasError, reload } = useHome();
   const sections = (useSiteSections('home') ?? []).filter((s) => s.visible);
 
   const render = (section: SiteSection) => {
@@ -16,9 +19,9 @@ export const Home: React.FC = () => {
       case 'hero':
         return <HeroCarousel slides={heroSlides} label="Bienvenida y noticias destacadas" />;
       case 'events':
-        return <EventsSection section={section} events={upcomingEvents} isLoading={isLoading} />;
+        return <EventsAgenda section={section} events={upcomingEvents} isLoading={isLoading} hasError={hasError} onRetry={reload} />;
       case 'news':
-        return <NewsSection section={section} news={recentNews} isLoading={isLoading} />;
+        return <NewsDigest section={section} news={recentNews} isLoading={isLoading} hasError={hasError} onRetry={reload} />;
       case 'contact':
         return <ContactBanner section={section} />;
       default:
