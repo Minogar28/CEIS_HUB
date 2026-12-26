@@ -409,7 +409,8 @@ export default function Stepper({
               type="button"
               className="stepper__segment"
               data-status={status}
-              aria-label={typeof title === 'string' ? `Paso ${number}: ${title}` : `Paso ${number}`}
+              // Con el título a la vista el nombre sale del propio texto («1 Datos»), que así contiene lo visible
+              aria-label={text && typeof title === 'string' ? undefined : typeof title === 'string' ? `Paso ${number}: ${title}` : `Paso ${number}`}
               aria-current={number === current ? 'step' : undefined}
               disabled={!reachable(number)}
               onClick={() => go(number)}

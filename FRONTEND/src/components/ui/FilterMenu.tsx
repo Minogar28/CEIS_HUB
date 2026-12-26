@@ -61,7 +61,7 @@ const SearchList: React.FC<{ filter: SearchListFilter }> = ({ filter }) => {
         />
       </label>
       {results.length === 0 ? (
-        <p className="px-1 py-2 text-xs text-fg-muted">{filter.emptyText}</p>
+        <p className="px-1 py-2 text-sm text-fg-muted">{filter.emptyText}</p>
       ) : (
         <div role="radiogroup" aria-label={filter.label} className="max-h-52 space-y-1 overflow-y-auto pr-0.5">
           {results.map((option) => {
@@ -130,7 +130,6 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ filters, className }) =>
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={active.length ? `Filtros (${active.length} aplicados)` : 'Filtros'}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         title="Filtros"
@@ -141,9 +140,10 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ filters, className }) =>
             : 'border-border bg-surface text-fg-muted hover:bg-surface-3 hover:text-fg'
         )}
       >
-        <SlidersHorizontal className="h-4 w-4" />
+        <SlidersHorizontal className="h-4 w-4" aria-hidden />
+        <span className="sr-only">{active.length ? `Filtros (${active.length} aplicados)` : 'Filtros'}</span>
         {active.length > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ceis-dark px-1 text-[11px] font-bold tabular-nums text-white">
+          <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ceis-dark px-1 text-xs font-bold tabular-nums text-white">
             {active.length}
           </span>
         )}
@@ -155,7 +155,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ filters, className }) =>
           id={panelId}
           role="group"
           aria-label="Filtros"
-          className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-xl animate-fade-in"
+          className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-xl animate-menu-in"
         >
           {filters.map((filter) =>
             filter.type === 'search-list' ? (

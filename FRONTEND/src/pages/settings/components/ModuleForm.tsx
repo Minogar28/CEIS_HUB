@@ -85,7 +85,7 @@ const ModuleFormFields: React.FC<ModuleFormProps & { sections: SiteSection[] }> 
         if (!spec) return null;
         const sectionErrors = errors.sections?.[i];
         return (
-          <fieldset key={field.fieldId} aria-label={spec.label} className="space-y-4 rounded-xl border border-border p-4">
+          <fieldset key={field.fieldId} aria-label={spec.label} className="min-w-0 space-y-4 rounded-xl border border-border p-4">
             <div className="flex items-center gap-2">
               <h4 className="mr-auto text-sm font-semibold text-fg">{spec.label}</h4>
               {!spec.fixed && (
@@ -113,7 +113,7 @@ const ModuleFormFields: React.FC<ModuleFormProps & { sections: SiteSection[] }> 
                 </>
               )}
             </div>
-            {spec.hint && <p className="text-xs text-fg-muted">{spec.hint}</p>}
+            {spec.hint && <p className="text-sm text-fg-muted">{spec.hint}</p>}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {spec.fields.map((name) => {

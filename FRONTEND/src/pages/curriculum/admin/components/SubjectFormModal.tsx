@@ -106,7 +106,7 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, sub
           render={({ field }) => (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium text-fg">Prerrequisitos</legend>
-              <p className="text-xs text-fg-muted">Solo asignaturas de semestres anteriores al {semester}.</p>
+              <p className="text-sm text-fg-muted">Solo asignaturas de semestres anteriores al {semester}.</p>
               {eligible.length === 0 ? (
                 <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-fg-muted">No hay asignaturas en semestres anteriores.</p>
               ) : (
@@ -133,7 +133,7 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({ subject, sub
                   })}
                 </div>
               )}
-              {errors.prerequisites?.message && <p className="text-xs font-medium text-rose-600">{errors.prerequisites.message}</p>}
+              {errors.prerequisites?.message && <p role="alert" className="text-xs font-medium text-danger">{errors.prerequisites.message}</p>}
             </fieldset>
           )}
         />
