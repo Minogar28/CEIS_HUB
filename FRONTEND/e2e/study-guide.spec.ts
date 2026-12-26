@@ -20,28 +20,6 @@ test.describe('Guía de estudio', () => {
     await expect(page).toHaveURL(/semestre=2/);
     await expect(page.getByText(/Semestre 2 · \d+ asignaturas/)).toBeVisible();
   });
-
-  test('el simulador calcula lo que falta y la definitiva con el tercer corte', async ({ page }) => {
-    await page.goto('/guia-estudio');
-    const simulator = page.getByRole('region', { name: 'Simulador de notas' });
-    const row = simulator.getByRole('row').nth(1);
-    const name = (await row.getByRole('rowheader').locator('span').first().textContent())!.trim();
-
-    await simulator.getByLabel(`Corte 1 de ${name}`).fill('3');
-    await simulator.getByLabel(`Corte 2 de ${name}`).fill('3,5');
-    await expect(row.getByText('necesitas en el corte 3')).toBeVisible();
-    await expect(row.getByText('3,88', { exact: true })).toBeVisible();
-    await expect(simulator.getByLabel(`Corte 3 de ${name}`)).toHaveAttribute('placeholder', '3,88');
-
-    await simulator.getByLabel(`Corte 3 de ${name}`).fill('4');
-    await expect(row.getByText('3,55', { exact: true })).toBeVisible();
-    await expect(row.getByText('Meta cumplida')).toBeVisible();
-    await expect(simulator.getByText('1 con definitiva', { exact: false })).toBeVisible();
-
-    // La búsqueda filtra las filas
-    await page.getByPlaceholder('Buscar asignatura o recurso').fill('zzzz-no-existe');
-    await expect(simulator.getByText('Ninguna asignatura coincide con la búsqueda.')).toBeVisible();
-  });
 });
 
 test('el pensum cambia entre malla y lista por semestre con iconos y muestra su jornada', async ({ page }) => {

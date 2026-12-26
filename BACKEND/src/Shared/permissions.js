@@ -51,6 +51,7 @@ const PERMISSIONS = Object.freeze({
   CURRICULA_UPDATE: 'curricula.update',
   CURRICULA_DELETE: 'curricula.delete',
   STUDY_GUIDES_UPDATE: 'study_guides.update',
+  GRADE_SIMULATOR_USE: 'grade_simulator.use',
 
   FORMS_READ: 'forms.read',
   FORMS_CREATE: 'forms.create',
@@ -92,6 +93,8 @@ const PERMISSION_CATALOG = [
     'curricula.delete': 'Eliminar pensum' } },
   { module: 'study_guides', label: 'Guía de estudio', keys: {
     'study_guides.update': 'Editar la guía de estudio: tips por semestre y recursos por asignatura' } },
+  { module: 'grade_simulator', label: 'Simulador de notas', keys: {
+    'grade_simulator.use': 'Usar el simulador de notas por cortes' } },
   { module: 'forms', label: 'Formularios', keys: {
     'forms.read': 'Ver formularios y respuestas', 'forms.create': 'Crear formularios', 'forms.update': 'Editar formularios',
     'forms.delete': 'Eliminar formularios', 'forms.publish': 'Publicar y cerrar formularios en Google Forms' } },

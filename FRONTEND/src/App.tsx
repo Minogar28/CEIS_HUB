@@ -2,7 +2,7 @@ import { AuthProvider } from '@/states/AuthContext';
 import { ThemeProvider } from '@/states/ThemeContext';
 import AppRoutes from '@/routes/Router';
 import { Toaster } from 'sonner';
-import { UserCursor } from '@/components/effects/UserCursor';
+import { CustomCursor } from '@/components/dusk/CustomCursor';
 import { RequiredPasswordChange } from '@/components/account/RequiredPasswordChange';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 
@@ -29,7 +29,8 @@ export function App() {
           toastOptions={{ unstyled: true, classNames: { toast: 'ceis-toast' } }}
           icons={TOAST_ICONS}
         />
-        <UserCursor />
+        {/* Punto y anillo con resorte en toda la página; en táctil o con movimiento reducido no se dibuja */}
+        <CustomCursor scope="page" />
         <RequiredPasswordChange />
       </AuthProvider>
     </ThemeProvider>

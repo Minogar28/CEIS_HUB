@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useScrollInfo } from '@/states/ScrollContext';
 
 // La lista vive en routes/publicNav: la comparte con la paleta de comandos
-export { NAV_GROUPS, type NavGroup } from '@/routes/publicNav';
+import { buildNavGroups, canSeePage } from '@/routes/publicNav';
+export type { NavGroup } from '@/routes/publicNav';
 
 /**
  * Lógica del header público: menú de tarjetas, paleta de comandos (Ctrl+K),
  * y auto-ocultado al hacer scroll. El acceso al panel está en el menú de la cuenta.
  */
 export function usePublicHeader() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, hasPermission } = useAuth();
+  // Las páginas atadas a un permiso (simulador de notas) se ocultan a quien no lo tiene
+  const navGroups = useMemo(() => buildNavGroups((page) => canSeePage(page, isAuthenticated, hasPermission)), [isAuthenticated, hasPermission]);
   /** Grupo desplegado; 'all' es el botón de menú, sin destacar ninguno. */
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [locksScroll, setLocksScroll] = useState(false);
@@ -60,6 +63,7 @@ export function usePublicHeader() {
   return {
     user,
     isAuthenticated,
+    navGroups,
     openGroup,
     menuOpen,
     toggleMenu,

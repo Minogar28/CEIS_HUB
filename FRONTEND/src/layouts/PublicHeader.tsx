@@ -7,7 +7,7 @@ import { cn } from '@/helpers/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ROUTES } from '@/routes/routes';
-import { NAV_GROUPS, usePublicHeader } from '@/layouts/hooks/usePublicHeader';
+import { usePublicHeader } from '@/layouts/hooks/usePublicHeader';
 
 /** Píldora: al pasar el cursor el color sube desde abajo en círculo (PillNav). */
 const pill = (filled: boolean) =>
@@ -28,6 +28,7 @@ export const PublicHeader: React.FC = () => {
   const {
     user,
     isAuthenticated,
+    navGroups,
     openGroup,
     menuOpen,
     toggleMenu,
@@ -61,7 +62,7 @@ export const PublicHeader: React.FC = () => {
               <Link to={ROUTES.home} onClick={closeMenu} aria-current={pathname === ROUTES.home ? 'page' : undefined} className={pill(pathname === ROUTES.home)}>
                 Inicio
               </Link>
-              {NAV_GROUPS.map((group) => {
+              {navGroups.map((group) => {
                 const isOpen = openGroup === group.id;
                 const isCurrent = group.links.some((link) => pathname === link.path || pathname.startsWith(`${link.path}/`));
                 return (
@@ -135,7 +136,7 @@ export const PublicHeader: React.FC = () => {
             <div className="overflow-hidden">
               <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto px-4 pb-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col gap-2 lg:flex-row">
-                  {NAV_GROUPS.map((group, index) => (
+                  {navGroups.map((group, index) => (
                     <section
                       key={group.id}
                       aria-label={group.name}

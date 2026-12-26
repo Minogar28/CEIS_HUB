@@ -78,6 +78,9 @@ export const PERMISSIONS = {
   // Guía de estudio: tips por semestre y recursos por asignatura
   STUDY_GUIDES_UPDATE: 'study_guides.update',
 
+  // Simulador de notas (página pública, solo con sesión)
+  GRADE_SIMULATOR_USE: 'grade_simulator.use',
+
   // Formularios publicados en Google Forms
   FORMS_READ: 'forms.read',
   FORMS_CREATE: 'forms.create',
@@ -228,6 +231,12 @@ export const PERMISSION_CATALOG: PermissionModule[] = [
     ],
   },
   {
+    module: 'grade_simulator',
+    label: 'Simulador de notas',
+    description: 'Calculadora de cortes y promedios para los estudiantes. Quitarlo de un rol oculta la página a sus cuentas',
+    permissions: [{ key: PERMISSIONS.GRADE_SIMULATOR_USE, label: 'Usar', description: 'Abrir el simulador de notas por cortes' }],
+  },
+  {
     module: 'forms',
     label: 'Formularios',
     description: 'Formularios armados en el panel y publicados en Google Forms',
@@ -262,7 +271,7 @@ export const ALL_PERMISSIONS: PermissionKey[] = PERMISSION_CATALOG.flatMap((m) =
  * Lo que tiene cualquier estudiante registrado (rol "estudiante"): con solo esto no hay nada
  * que hacer en el panel. Cualquier otro permiso (tutor, editor, roles nuevos…) sí da acceso.
  */
-export const BASELINE_PERMISSIONS: string[] = [PERMISSIONS.SEEDBEDS_READ, PERMISSIONS.DOCUMENTS_READ];
+export const BASELINE_PERMISSIONS: string[] = [PERMISSIONS.SEEDBEDS_READ, PERMISSIONS.DOCUMENTS_READ, PERMISSIONS.GRADE_SIMULATOR_USE];
 
 /** ¿La cuenta tiene algo que administrar? Decide si se ofrece el botón «Panel». */
 export function canUsePanel(user: { isSuperadmin?: boolean; permissions?: string[] } | null | undefined): boolean {

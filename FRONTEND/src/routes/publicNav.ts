@@ -1,4 +1,5 @@
-import { BookOpen, Calendar, CalendarRange, Compass, FlaskConical, Home, Info, LogIn, Mail, Newspaper, UserPlus, type LucideIcon } from 'lucide-react';
+import { BookOpen, Calculator, Calendar, CalendarRange, Compass, FlaskConical, Home, Info, LogIn, Mail, Newspaper, UserPlus, type LucideIcon } from 'lucide-react';
+import { PERMISSIONS } from '@/helpers/permissions';
 import { ROUTES } from './routes';
 
 export type PublicNavGroupId = 'actualidad' | 'academico' | 'ceis';
@@ -15,6 +16,8 @@ export interface PublicPage {
   group?: PublicNavGroupId;
   /** Palabras extra para que la paleta la encuentre. */
   keywords?: string;
+  /** Página atada a un permiso: se oculta a las cuentas que no lo tienen (sin sesión sí se ve y lleva al login). */
+  permission?: string;
 }
 
 /**
@@ -27,7 +30,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { id: 'events', label: 'Eventos', hint: 'Talleres, congresos e inscripciones', path: ROUTES.events, icon: Calendar, group: 'actualidad', keywords: 'semana de sistemas hackathon actividades' },
   { id: 'calendar', label: 'Calendario', hint: 'Todo por mes o semana', path: ROUTES.calendar, icon: CalendarRange, group: 'actualidad' },
   { id: 'curriculum', label: 'Pensum', hint: 'Malla, prerrequisitos y tu avance', path: ROUTES.curriculum, icon: BookOpen, group: 'academico', keywords: 'malla curricular créditos simulador' },
-  { id: 'studyguide', label: 'Guía de estudio', hint: 'Recursos por semestre y simulador de notas', path: ROUTES.studyGuide, icon: Compass, group: 'academico', keywords: 'videos tips cursos simulador notas cortes promedio' },
+  { id: 'studyguide', label: 'Guía de estudio', hint: 'Recursos y tips por semestre', path: ROUTES.studyGuide, icon: Compass, group: 'academico', keywords: 'videos tips cursos recursos' },
+  { id: 'grade-simulator', label: 'Simulador de notas', hint: 'Cortes, nota necesaria y promedio', path: ROUTES.gradeSimulator, icon: Calculator, group: 'academico', keywords: 'notas cortes promedio definitiva calculadora', permission: PERMISSIONS.GRADE_SIMULATOR_USE },
   { id: 'seedbeds', label: 'Semilleros', hint: 'Grupos de investigación', path: ROUTES.seedbeds, icon: FlaskConical, group: 'academico', keywords: 'investigación líneas' },
   { id: 'about', label: 'Sobre el CEIS', hint: 'Junta Directiva y representantes', path: ROUTES.aboutCeis, icon: Info, group: 'ceis', keywords: 'comités estatutos documentos' },
   { id: 'contact', label: 'Contacto', hint: 'Escríbele al consejo', path: ROUTES.contact, icon: Mail, group: 'ceis', keywords: 'pqrs solicitud correo' },
@@ -47,8 +51,13 @@ export interface NavGroup {
   links: { name: string; hint: string; path: string }[];
 }
 
+/** ¿La cuenta ve esta página? Sin sesión se muestran todas: las protegidas llevan al login. */
+export const canSeePage = (page: PublicPage, isAuthenticated: boolean, hasPermission: (key: string) => boolean) =>
+  !page.permission || !isAuthenticated || hasPermission(page.permission);
+
 /** Cada grupo es una píldora de la barra y una tarjeta del menú desplegado. */
-export const NAV_GROUPS: NavGroup[] = GROUPS.map((g) => ({
-  ...g,
-  links: PUBLIC_PAGES.filter((p) => p.group === g.id).map((p) => ({ name: p.label, hint: p.hint, path: p.path })),
-}));
+export const buildNavGroups = (isVisible: (page: PublicPage) => boolean = () => true): NavGroup[] =>
+  GROUPS.map((g) => ({
+    ...g,
+    links: PUBLIC_PAGES.filter((p) => p.group === g.id && isVisible(p)).map((p) => ({ name: p.label, hint: p.hint, path: p.path })),
+  }));

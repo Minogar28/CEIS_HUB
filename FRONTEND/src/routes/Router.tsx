@@ -34,13 +34,13 @@ export const AppRoutes: React.FC = () => {
         <Routes>
           {/* Zona Pública */}
           <Route element={<DefaultLayout />}>
-            {PUBLIC_ROUTES.map(({ path, page: Page, requiresAuth }) => (
+            {PUBLIC_ROUTES.map(({ path, page: Page, requiresAuth, permission }) => (
               <Route
                 key={path}
                 path={path}
                 element={
                   requiresAuth ? (
-                    <ProtectedRoute>
+                    <ProtectedRoute permission={permission}>
                       <Page />
                     </ProtectedRoute>
                   ) : (

@@ -80,7 +80,8 @@ Detalle completo: [`FRONTEND.md`](FRONTEND.md).
 | Documentos | `/documents`, `/files` — local o Google Drive, magic numbers, vista previa firmada | `/documentos`, panel de gestión |
 | Contenido | `/news`, `/events` (+inscripciones), `/contact`, `/forms` (Google Forms), `/reactions` | Noticias, eventos, calendario, contacto, formularios abiertos |
 | Pensum | `/curricula` — versiones con jornada (`shift`) y año, asignaturas, prerrequisitos, importación/exportación Excel | `/pensum` con malla React Flow y simulador de avance, `/admin/pensum` |
-| Guía de estudio | `/study-guides` — módulo propio, permiso `study_guides.update`: tips por semestre y recursos por asignatura | `/guia-estudio` (buscador, pensum y semestre en URL, simulador de notas 30/30/40) y `/admin/guia-estudio` |
+| Guía de estudio | `/study-guides` — módulo propio, permiso `study_guides.update`: tips por semestre y recursos por asignatura | `/guia-estudio` (buscador, pensum y semestre en URL) y `/admin/guia-estudio` |
+| Simulador de notas | Sin API: las notas viven en el navegador. Permiso `grade_simulator.use`, activable por rol | `/simulador-notas` (con sesión): el estudiante elige sus materias (ninguna por defecto, de cualquier semestre); cortes 30/30/40, nota necesaria, definitiva y promedios |
 | Sitio y configuración | `/site` — secciones de cada página pública, pie de página, recuerdos, canal de WhatsApp | Configuración → contenido de páginas, recuerdos, pie |
 | Catálogos | `/catalogs` — áreas, líneas, categorías, tipos | `/admin/catalogos` |
 | Analítica y auditoría | `/analytics`, `/audit`, `/dashboard` | `/admin/analitica`, `/admin/auditoria`, dashboard |

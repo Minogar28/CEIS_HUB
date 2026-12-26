@@ -42,6 +42,8 @@ export interface RouteDef {
   page: LazyPage;
   /** Si exige sesión (ProtectedRoute). El resto de públicas queda abierto. */
   requiresAuth?: boolean;
+  /** Solo con requiresAuth: permiso que además exige la página pública (si falta, /403). */
+  permission?: string;
 }
 
 export interface MenuItemMeta {
@@ -54,8 +56,6 @@ export interface MenuItemMeta {
 }
 
 export interface GuardedRouteDef extends RouteDef {
-  /** Permiso exigido; sin él ProtectedRoute redirige a /403. */
-  permission?: string;
   /** Alternativa: basta con tener alguno de estos permisos. */
   anyPermission?: string[];
   /** Si existe, la ruta aparece en el menú lateral del panel. */
@@ -70,6 +70,7 @@ const Events = lazy(() => import('@/pages/events'));
 const Calendar = lazy(() => import('@/pages/calendar'));
 const Curriculum = lazy(() => import('@/pages/curriculum'));
 const StudyGuide = lazy(() => import('@/pages/studyguide'));
+const GradeSimulator = lazy(() => import('@/pages/gradesimulator'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
@@ -83,6 +84,8 @@ export const PUBLIC_ROUTES: RouteDef[] = [
   { path: ROUTES.calendar, page: Calendar },
   { path: ROUTES.curriculum, page: Curriculum },
   { path: ROUTES.studyGuide, page: StudyGuide },
+  // Módulo propio: se activa o desactiva por rol con grade_simulator.use
+  { path: ROUTES.gradeSimulator, page: GradeSimulator, requiresAuth: true, permission: PERMISSIONS.GRADE_SIMULATOR_USE },
   { path: ROUTES.seedbeds, page: Seedbeds },
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
   { path: ROUTES.aboutCeis, page: AboutCeis },

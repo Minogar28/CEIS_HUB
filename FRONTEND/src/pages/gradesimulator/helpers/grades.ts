@@ -46,6 +46,18 @@ export interface SubjectSimulation {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** 3,5 · 4,25 (coma decimal, como en las notas de la universidad). */
+export const formatGrade = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+/** Puntos que aporta cada corte a la definitiva (escala 0–5); el corte 3 que falta va aparte como «necesario». */
+export function contributions(entry: GradeEntry | undefined): Record<GradeField, number> {
+  return {
+    c1: entry?.c1 !== undefined ? WEIGHTS.c1 * entry.c1 : 0,
+    c2: entry?.c2 !== undefined ? WEIGHTS.c2 * entry.c2 : 0,
+    c3: entry?.c3 !== undefined ? WEIGHTS.c3 * entry.c3 : 0,
+  };
+}
+
 /** Nota en la escala 1,0–5,0 (acepta coma decimal) o undefined si está vacía o no es un número. */
 export function parseGrade(value: string): number | undefined {
   const text = value.trim().replace(',', '.');
@@ -149,4 +161,21 @@ export function loadTarget(code: string): number {
 
 export function saveTarget(code: string, target: number): void {
   localStorage.setItem(targetKey(code), String(target));
+}
+
+// Materias que el estudiante eligió simular: ninguna por defecto
+const selectionKey = (code: string) => `ceis_grade_subjects:${code}`;
+
+export function loadSelection(code: string): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(selectionKey(code)) ?? '[]');
+    return Array.isArray(saved) ? saved.filter((c): c is string => typeof c === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSelection(code: string, codes: string[]): void {
+  if (codes.length === 0) localStorage.removeItem(selectionKey(code));
+  else localStorage.setItem(selectionKey(code), JSON.stringify(codes));
 }

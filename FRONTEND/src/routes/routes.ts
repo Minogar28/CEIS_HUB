@@ -8,6 +8,7 @@ export const ROUTES = {
   calendar: '/calendario',
   curriculum: '/pensum',
   studyGuide: '/guia-estudio',
+  gradeSimulator: '/simulador-notas',
   seedbeds: '/semilleros',
   seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',

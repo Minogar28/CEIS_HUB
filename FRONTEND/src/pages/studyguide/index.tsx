@@ -6,12 +6,11 @@ import { PublicPageHeader } from '@/components/ui/PublicPageHeader';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { TableToolbar } from '@/components/ui/TableToolbar';
 import { CURRICULUM_SHIFT_LABELS } from '@/types/curriculum.types';
-import { GradeSimulator } from './components/GradeSimulator';
 import { SemesterTips, SubjectResources } from './components/GuideSections';
 import { useStudyGuide } from './hooks/useStudyGuide';
 import { useSiteSection } from '@/hooks/useSiteModules';
 
-/** Guía de estudio: recursos por asignatura, tips del semestre y simulador de notas. */
+/** Guía de estudio: recursos por asignatura y tips del semestre. El simulador de notas es un módulo aparte. */
 export const StudyGuide: React.FC = () => {
   const g = useStudyGuide();
   const header = useSiteSection('studyguide', 'header');
@@ -90,7 +89,6 @@ export const StudyGuide: React.FC = () => {
             <div className="space-y-12">
               <SemesterTips tips={g.tips} semester={g.semester} />
               <SubjectResources subjects={g.subjects} semester={g.semester} visibleCodes={g.visibleCodes} />
-              <GradeSimulator key={g.curriculum.code} subjects={g.subjects} visibleCodes={g.visibleCodes} storageCode={g.curriculum.code} />
             </div>
           )}
         </CardGridState>

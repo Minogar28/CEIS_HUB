@@ -24,6 +24,7 @@ const SYSTEM_ROLES = [
       ...prefix('contact'),
       ...prefix('curricula'),
       ...prefix('study_guides'),
+      ...prefix('grade_simulator'),
       ...prefix('roles'),
       'users.read',
       'settings.read',
@@ -33,19 +34,19 @@ const SYSTEM_ROLES = [
     slug: 'estudiante',
     name: 'Estudiante',
     description: 'Rol por defecto de las cuentas registradas',
-    permissions: ['seedbeds.read', 'documents.read'],
+    permissions: ['seedbeds.read', 'documents.read', 'grade_simulator.use'],
   },
   {
     slug: 'tutor',
     name: 'Docente Tutor',
     description: 'Gestiona únicamente el semillero que tutora',
-    permissions: ['seedbeds.read', 'seedbeds.manage_own', 'documents.read'],
+    permissions: ['seedbeds.read', 'seedbeds.manage_own', 'documents.read', 'grade_simulator.use'],
   },
   {
     slug: 'miembro-ceis',
     name: 'Miembro CEIS',
     description: 'Integrantes de la junta directiva y representantes de semestre; la cuenta se crea al registrarlos',
-    permissions: ['seedbeds.read', 'documents.read'],
+    permissions: ['seedbeds.read', 'documents.read', 'grade_simulator.use'],
   },
 ];
 

@@ -6,7 +6,8 @@ import { formatDate, formatDateRange } from '@/helpers/utils';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { ROUTES, buildPath } from '@/routes/routes';
-import { PUBLIC_PAGES } from '@/routes/publicNav';
+import { PUBLIC_PAGES, canSeePage } from '@/routes/publicNav';
+import { useAuth } from '@/hooks/useAuth';
 import { listEvents } from '@/services/event.service';
 import { listNews } from '@/services/news.service';
 import { listSeedbeds } from '@/services/seedbed.service';
@@ -29,6 +30,7 @@ export interface SearchResultItem {
 
 // Páginas públicas: la misma lista que la barra superior (routes/publicNav)
 const NAV_ITEMS = PUBLIC_PAGES.map((page) => ({
+  page,
   item: {
     id: `nav-${page.id}`,
     category: 'navigation',
@@ -93,6 +95,8 @@ const eventResult = (e: AcademicEvent): SearchResultItem => ({
  */
 export function usePaletteSearch(open: boolean, query: string): SearchResultItem[] {
   const [local, setLocal] = useState<Awaited<ReturnType<typeof loadLocal>> | null>(null);
+  const { isAuthenticated, hasPermission } = useAuth();
+  const navItems = useMemo(() => NAV_ITEMS.filter((n) => canSeePage(n.page, isAuthenticated, hasPermission)), [isAuthenticated, hasPermission]);
   useEffect(() => {
     if (!open || local) return;
     let mounted = true;
@@ -118,11 +122,11 @@ export function usePaletteSearch(open: boolean, query: string): SearchResultItem
   );
 
   return useMemo(() => {
-    if (!trimmed) return NAV_ITEMS.map((n) => n.item);
+    if (!trimmed) return navItems.map((n) => n.item);
     const [seedbeds, subjects] = local ?? [[], []];
     const [news, events] = remote.data ?? [[], []];
     return [
-      ...NAV_ITEMS.filter((n) => includesText(trimmed, n.item.title, n.item.subtitle, n.keywords)).map((n) => n.item),
+      ...navItems.filter((n) => includesText(trimmed, n.item.title, n.item.subtitle, n.keywords)).map((n) => n.item),
       ...seedbeds
         .filter((s) => includesText(trimmed, s.name, s.acronym, s.researchLine, s.description, ...s.tags))
         .slice(0, 5)
@@ -134,5 +138,5 @@ export function usePaletteSearch(open: boolean, query: string): SearchResultItem
       ...news.map(newsResult),
       ...events.map(eventResult),
     ];
-  }, [trimmed, local, remote.data]);
+  }, [trimmed, local, remote.data, navItems]);
 }
