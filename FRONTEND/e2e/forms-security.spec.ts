@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openContactForm } from './helpers';
 
 /**
  * El campo honeypot está fuera de pantalla a propósito (ver HoneypotField.tsx),
@@ -63,6 +64,7 @@ test.describe('Honeypot — presencia y aislamiento de accesibilidad', () => {
 
   test('Contacto (Sobre el CEIS): honeypot presente', async ({ page }) => {
     await page.goto('/ceis');
+    await openContactForm(page);
     await expect(page.locator('#website')).toHaveCount(1);
   });
 
@@ -95,6 +97,7 @@ test.describe('Validación de formularios (Zod + correo institucional)', () => {
 
   test('Contacto exige correo institucional y muestra error por campo', async ({ page }) => {
     await page.goto('/ceis');
+    await openContactForm(page);
     const emailField = page.locator('input[placeholder*="Correo Institucional"]');
     await emailField.fill('alguien@gmail.com');
     await page.locator('input[placeholder="Tu Nombre Completo"]').fill('Ana');
@@ -132,6 +135,7 @@ test.describe('Envíos reales contra el backend', () => {
 
   test('contacto: el mensaje llega al backend', async ({ page }) => {
     await page.goto('/ceis');
+    await openContactForm(page);
     await page.locator('input[placeholder="Tu Nombre Completo"]').fill('Ana Prueba');
     await page.locator('input[placeholder*="Correo Institucional"]').fill('ana.e2e@unicartagena.edu.co');
     await page.locator('input[placeholder*="Asunto"]').fill('Consulta E2E');

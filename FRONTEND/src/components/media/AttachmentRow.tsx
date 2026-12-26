@@ -23,7 +23,7 @@ export const AttachmentRow: React.FC<AttachmentRowProps> = ({ name, mimeType, si
         <span className="block truncate text-sm font-medium text-fg" title={name}>
           {name}
         </span>
-        <span className="block text-xs text-fg-muted tabular-nums">
+        <span className="block text-sm text-fg-muted tabular-nums">
           {attachmentLabel(mimeType)} · {formatBytes(size)}
           {note ? ` · ${note}` : ''}
         </span>

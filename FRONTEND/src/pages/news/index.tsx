@@ -1,3 +1,7 @@
+import { getNews } from '@/services/news.service';
+import { ROUTES } from '@/routes/routes';
+import { useContentDetail } from '@/hooks/useContentDetail';
+import { DetailNotice } from '@/components/ui/DetailNotice';
 import React from 'react';
 import { Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +29,7 @@ const VIEWS = ['grid', 'list', 'calendar'] as const;
 
 export const News: React.FC = () => {
   const n = useNews();
+  const detail = useContentDetail(ROUTES.news, n.news, getNews);
   const categories = useCatalogNames('news_categories');
   const header = useSiteSection('news', 'header');
   const [view, setView] = useStoredChoice('ceis_view_news', VIEWS, 'grid');
@@ -33,7 +38,9 @@ export const News: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       <PublicPageHeader title={header?.title} description={header?.subtitle} />
 
-      {n.heroSlides.length > 0 && <HeroCarousel slides={n.heroSlides} label="Noticias destacadas" />}
+      <DetailNotice status={detail.status} subject="ese comunicado" onRetry={detail.retry} onDismiss={detail.close} />
+
+      {n.heroSlides.length > 0 && <HeroCarousel slides={n.heroSlides} label="Noticias destacadas" compact />}
 
       <TableToolbar
         search={{
@@ -64,11 +71,11 @@ export const News: React.FC = () => {
               {view === 'list' ? (
                 <ContentList>
                   {n.news.map((news) => (
-                    <NewsRow key={news.id} news={news} onOpen={n.setActiveArticle} />
+                    <NewsRow key={news.id} news={news} />
                   ))}
                 </ContentList>
               ) : (
-                <NewsGrid articles={n.news} onOpen={n.setActiveArticle} />
+                <NewsGrid articles={n.news} />
               )}
               <Pagination
                 page={n.page}
@@ -95,9 +102,7 @@ export const News: React.FC = () => {
         </CardGridState>
       )}
 
-      {n.activeArticle && (
-        <NewsArticleModal article={n.activeArticle} onClose={() => n.setActiveArticle(null)} onShare={shareArticle} />
-      )}
+      {detail.item && <NewsArticleModal article={detail.item} onClose={detail.close} onShare={shareArticle} />}
     </div>
   );
 };

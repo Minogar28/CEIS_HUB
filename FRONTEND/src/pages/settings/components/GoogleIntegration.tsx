@@ -150,14 +150,14 @@ const GoogleIntegrationForm: React.FC<{ initial: GoogleIntegrationStatus; onRelo
             {current.connected ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden /> : null}
             {current.connected ? current.accountEmail ?? 'Cuenta conectada' : 'Ninguna cuenta conectada'}
           </p>
-          <p className="mt-0.5 text-xs text-fg-muted">
+          <p className="mt-0.5 text-sm text-fg-muted">
             {current.connected
               ? `Conectada el ${formatDate(current.connectedAt ?? '')}${current.syncedAt ? ` · carpetas leídas el ${formatDate(current.syncedAt)}` : ' · falta sincronizar las carpetas'}`
               : current.configured
                 ? 'Conecta la cuenta de Google donde quieres guardar documentos y formularios.'
-                : 'Primero guarda el cliente OAuth (paso 1 de la guía docs/INTEGRACION_GOOGLE.md).'}
+                : 'Primero guarda abajo el Id y el secreto del cliente (paso 1). Los obtienes en Google Cloud, en «Credenciales».'}
           </p>
-          {current.syncError && <p className="mt-1 text-xs font-medium text-rose-600">{current.syncError}</p>}
+          {current.syncError && <p role="alert" className="mt-1 text-xs font-medium text-danger">{current.syncError}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {current.connected ? (
@@ -191,8 +191,9 @@ const GoogleIntegrationForm: React.FC<{ initial: GoogleIntegrationStatus; onRelo
       </div>
 
       {!current.encryptionReady && (
-        <p className="rounded-xl bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-          Falta <code className="font-mono">INTEGRATIONS_ENCRYPTION_KEY</code> en el .env del backend: sin ella no se guarda el token de Google.
+        <p className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
+          Aún no se puede conectar: pide a quien administra el servidor que defina la clave de cifrado{' '}
+          <code className="font-mono">INTEGRATIONS_ENCRYPTION_KEY</code>. Sin ella no se guarda el permiso de Google.
         </p>
       )}
 
@@ -200,8 +201,8 @@ const GoogleIntegrationForm: React.FC<{ initial: GoogleIntegrationStatus; onRelo
       <fieldset className="space-y-3">
         <legend className="mb-2 text-sm font-semibold text-fg">1. Cliente OAuth de Google Cloud</legend>
         {fromEnv ? (
-          <p className="text-xs text-fg-muted">
-            El cliente <span className="font-mono text-fg">{current.clientId}</span> viene del .env del servidor y tiene prioridad sobre el panel.
+          <p className="text-sm text-fg-muted">
+            El cliente <span className="font-mono text-fg">{current.clientId}</span> se definió al instalar el servidor y no se cambia desde aquí.
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -223,7 +224,7 @@ const GoogleIntegrationForm: React.FC<{ initial: GoogleIntegrationStatus; onRelo
             />
           </div>
         )}
-        <p className="text-xs text-fg-muted">
+        <p className="text-sm text-fg-muted">
           URI de redirección autorizada (cópiala tal cual en Google Cloud):{' '}
           <code className="select-all break-all rounded bg-surface-3 px-1.5 py-0.5 font-mono text-fg">{current.redirectUri}</code>
         </p>
@@ -256,7 +257,7 @@ const GoogleIntegrationForm: React.FC<{ initial: GoogleIntegrationStatus; onRelo
           />
         </div>
         {current.folders.length > 0 && (
-          <p className="text-xs text-fg-muted">
+          <p className="text-sm text-fg-muted">
             <Badge variant="secondary">{current.folders.length}</Badge> carpetas disponibles.
             {current.rootFolderId && (
               <a

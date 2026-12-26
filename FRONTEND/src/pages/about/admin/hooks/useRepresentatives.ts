@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { ACCOUNT_CREATED } from '../helpers/ceis';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
@@ -30,10 +30,6 @@ export function useRepresentatives(periodId: string) {
   const representatives = data ?? [];
   const semesters = bySemester(representatives, shift);
 
-  useEffect(() => {
-    if (error) toast.error(error.message);
-  }, [error]);
-
   const { pendingDelete, setPendingDelete, isDeleting, remove } = useCrudResource<SemesterRepresentative>({
     destroy: (representative) => deleteRepresentative(representative.id),
     onDeleted: reload,
@@ -55,6 +51,8 @@ export function useRepresentatives(periodId: string) {
     /** Semestres sin cupo: no se ofrecen en el formulario. */
     full: semesters.filter((s) => s.free === 0).map((s) => s.semester),
     isLoading,
+    error,
+    reload,
     shift,
     setShift,
     draft,

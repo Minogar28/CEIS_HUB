@@ -183,7 +183,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
         <div>
           <p className="text-xs font-semibold text-fg mb-2">Roles asignados</p>
           {errors.roleIds && (
-            <p className="text-xs text-rose-500 font-medium mb-2">{errors.roleIds}</p>
+            <p role="alert" className="text-xs text-danger font-medium mb-2">{errors.roleIds}</p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {roles.map((role) => {
@@ -206,7 +206,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
                   />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-fg">{role.name}</span>
-                    <span className="block text-xs text-fg-muted line-clamp-2">
+                    <span className="block text-sm text-fg-muted line-clamp-2">
                       {role.description}
                     </span>
                   </span>
@@ -217,7 +217,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
         </div>
 
         {user?.isSuperadmin && (
-          <p className="text-xs text-fg-muted bg-surface-3 rounded-xl p-3">
+          <p className="text-sm text-fg-muted bg-surface-3 rounded-xl p-3">
             Esta es la cuenta de superadministrador: conserva acceso total a todos los módulos y no
             puede desactivarse ni eliminarse desde el panel.
           </p>

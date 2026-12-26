@@ -1,3 +1,4 @@
+import { detailPath } from '@/helpers/contentDetail';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, FlaskConical, GraduationCap, Newspaper, type LucideIcon } from 'lucide-react';
 import { loadCurrentSubjects, type CatalogSubject } from '@/helpers/publicContent';
@@ -73,7 +74,7 @@ const newsResult = (n: NewsArticle): SearchResultItem => ({
   categoryLabel: 'Noticias',
   title: n.title,
   subtitle: `${n.category} · ${formatDate(n.publishedAt)}`,
-  path: ROUTES.news,
+  path: detailPath(ROUTES.news, n),
   icon: Newspaper,
 });
 
@@ -83,7 +84,7 @@ const eventResult = (e: AcademicEvent): SearchResultItem => ({
   categoryLabel: 'Eventos',
   title: e.title,
   subtitle: `${e.type} · ${formatDateRange(e.startDate, e.endDate)} (${e.isVirtual ? 'Virtual' : 'Presencial'})`,
-  path: ROUTES.events,
+  path: detailPath(ROUTES.events, e),
   icon: Calendar,
 });
 

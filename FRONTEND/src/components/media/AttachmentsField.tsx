@@ -140,7 +140,7 @@ export const AttachmentsField: React.FC<AttachmentsFieldProps> = ({
       </div>
 
       {uploading && (
-        <p className="flex items-center gap-2 text-xs text-fg-muted" role="status">
+        <p className="flex items-center gap-2 text-sm text-fg-muted" role="status">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Subiendo {uploading.name}… {uploading.progress}%
         </p>
       )}

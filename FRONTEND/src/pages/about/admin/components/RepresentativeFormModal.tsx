@@ -123,7 +123,7 @@ export const RepresentativeFormModal: React.FC<RepresentativeFormModalProps> = (
             {...register('studentCode')}
           />
         </div>
-        <p className="text-xs text-fg-muted">
+        <p className="text-sm text-fg-muted">
           Se le crea una cuenta con el rol Miembro CEIS. Si ya tenía una con ese correo, solo se le suma el rol.
         </p>
         <Controller

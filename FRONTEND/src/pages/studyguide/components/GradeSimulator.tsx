@@ -198,14 +198,14 @@ export const GradeSimulator: React.FC<GradeSimulatorProps> = ({ subjects, visibl
                         <span className={cn('text-base font-bold tabular-nums', sim.status === 'reprobada' ? 'text-rose-200' : 'text-white')}>
                           {formatGrade(sim.final)}
                         </span>
-                        <span className="text-[11px] text-white/70">definitiva</span>
+                        <span className="text-xs text-white/70">definitiva</span>
                       </span>
                     ) : sim.needed !== null ? (
                       <span className="inline-flex flex-col items-center leading-tight">
                         <span className={cn('text-base font-bold tabular-nums', sim.status === 'imposible' ? 'text-rose-200' : 'text-ceis-secondary')}>
                           {formatGrade(sim.needed)}
                         </span>
-                        <span className="text-[11px] text-white/70">necesitas en el corte 3</span>
+                        <span className="text-xs text-white/70">necesitas en el corte 3</span>
                       </span>
                     ) : (
                       <span className="text-white/50">—</span>

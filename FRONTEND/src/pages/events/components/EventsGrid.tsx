@@ -1,3 +1,8 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
+import { ROUTES } from '@/routes/routes';
+import { FROM_LIST } from '@/hooks/useContentDetail';
+import { detailPath } from '@/helpers/contentDetail';
+import { Link } from 'react-router-dom';
 import { Calendar as CalendarIcon, CalendarDays, Clock, MapPin, Ticket, Video } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { mediaUrl } from '@/helpers/media';
@@ -12,7 +17,6 @@ import type { AcademicEvent, EventType } from '@/types/events.types';
 import { canRegister, capacityPercent, eventTypeVariant, registrationClosedLabel } from '../helpers/events';
 
 interface EventActions {
-  onViewDetails: (event: AcademicEvent) => void;
   onRegister: (event: AcademicEvent) => void;
 }
 
@@ -31,7 +35,7 @@ const EventOverlay: React.FC<{ event: AcademicEvent }> = ({ event: evt }) => {
     <>
       <span className="absolute left-2.5 top-2.5 flex w-12 flex-col items-center rounded-lg bg-surface py-1.5 leading-none text-fg">
         <span className="text-lg font-bold tabular-nums">{start.getDate()}</span>
-        <span className="mt-0.5 text-[11px] font-medium capitalize">{MONTH.format(start).replace('.', '')}</span>
+        <span className="mt-0.5 text-xs font-medium capitalize">{MONTH.format(start).replace('.', '')}</span>
       </span>
       <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg bg-surface px-2 py-1 text-xs font-medium text-fg">
         {evt.isVirtual ? <Video className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
@@ -42,7 +46,7 @@ const EventOverlay: React.FC<{ event: AcademicEvent }> = ({ event: evt }) => {
 };
 
 /** Datos, aforo y acciones de un evento. */
-const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: evt, onViewDetails, onRegister }) => {
+const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: evt, onRegister }) => {
   const percentFilled = capacityPercent(evt);
   const isClosed = !canRegister(evt);
 
@@ -51,10 +55,14 @@ const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: e
       <Badge variant={eventTypeVariant(evt.type)} className="self-start">
         {evt.type}
       </Badge>
-      <h3 className="mt-2.5 text-base font-semibold leading-snug text-fg">{evt.title}</h3>
+      <h3 className="mt-2.5 text-base font-semibold leading-snug text-fg">
+        <Link to={detailPath(ROUTES.events, evt)} state={FROM_LIST} className="rounded hover:underline underline-offset-4">
+          {evt.title}
+        </Link>
+      </h3>
       <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-fg-muted">{evt.description}</p>
 
-      <dl className="mt-4 space-y-1.5 text-xs text-fg-muted">
+      <dl className="mt-4 space-y-1.5 text-sm text-fg-muted">
         <div className="flex items-center gap-2">
           <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
           <dt className="sr-only">Fecha</dt>
@@ -104,9 +112,9 @@ const EventBody: React.FC<{ event: AcademicEvent } & EventActions> = ({ event: e
       </div>
 
       <div className="mt-3 flex items-center gap-2">
-        <Button variant="outline" size="sm" className="flex-1" onClick={() => onViewDetails(evt)}>
+        <Link to={detailPath(ROUTES.events, evt)} state={FROM_LIST} className={buttonClasses({ variant: 'outline', size: 'sm', className: 'flex-1' })}>
           Ver detalles
-        </Button>
+        </Link>
         {!isClosed ? (
           <Button
             variant="primary"

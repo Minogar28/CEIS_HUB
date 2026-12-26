@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn, slugify } from '@/helpers/utils';
 
@@ -17,8 +17,11 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, label, error, helperText, options, placeholder, id, ...props }, ref) => {
+  ({ className, label, error, helperText, options, placeholder, id, 'aria-describedby': ariaDescribedBy, ...props }, ref) => {
     const selectId = id || (label ? slugify(label) : undefined);
+    const generatedId = useId();
+    const noteId = `${selectId ?? generatedId}-note`;
+    const describedBy = [ariaDescribedBy, error || helperText ? noteId : null].filter(Boolean).join(' ') || undefined;
 
     return (
       <div className="w-full space-y-1.5 text-left">
@@ -31,9 +34,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <select
             ref={ref}
             id={selectId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             className={cn(
               'w-full appearance-none rounded-xl bg-surface-3 border border-transparent px-3.5 py-2.5 pr-10 text-sm text-fg transition-all duration-200 focus:bg-surface focus:border-ceis-primary/40 focus:ring-4 focus:ring-ceis-primary/15 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer',
-              error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/15',
+              error && 'border-danger focus:border-danger focus:ring-danger/15',
               className
             )}
             {...props}
@@ -51,8 +56,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           </select>
           <ChevronDown className="absolute right-3.5 w-4 h-4 text-fg-subtle pointer-events-none" />
         </div>
-        {error && <p className="text-xs text-rose-500 font-medium">{error}</p>}
-        {!error && helperText && <p className="text-xs text-fg-muted">{helperText}</p>}
+        {error && <p id={noteId} className="text-xs text-danger font-medium">{error}</p>}
+        {!error && helperText && <p id={noteId} className="text-xs text-fg-muted">{helperText}</p>}
       </div>
     );
   }

@@ -38,10 +38,10 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
     >
       {/* Top Badges */}
       <div className="flex items-center justify-between gap-1 mb-2">
-        <span className="min-w-0 truncate text-[10px] font-bold px-2 py-0.5 rounded-md border" style={areaBadgeStyle(areaColor)} title={subj.areaLabel}>
+        <span className="min-w-0 truncate text-xs font-bold px-2 py-0.5 rounded-md border" style={areaBadgeStyle(areaColor)} title={subj.areaLabel}>
           {subj.areaLabel}
         </span>
-        <span className="text-[11px] font-bold text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md">
+        <span className="text-xs font-bold text-fg-muted bg-surface-3 px-2 py-0.5 rounded-md">
           {subj.credits} CR
         </span>
       </div>
@@ -55,11 +55,11 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
         >
           {subj.name}
         </h3>
-        <span className="text-[10px] text-fg-subtle font-mono block">Cód: {subj.code}</span>
+        <span className="text-xs text-fg-subtle font-mono block">Cód: {subj.code}</span>
       </div>
 
       {/* Prerrequisitos por nombre: «2 Prerr.» no decía cuáles */}
-      <div className="mt-3 pt-2 border-t border-border text-[11px] leading-snug">
+      <div className="mt-3 pt-2 border-t border-border text-xs leading-snug">
         {prerequisiteNames.length > 0 ? (
           <p className="flex items-start gap-1 text-amber-700 dark:text-amber-300">
             <Lock className="mt-px w-3 h-3 shrink-0" aria-hidden />
@@ -75,7 +75,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-end text-[10px] text-fg-subtle">
+      <div className="mt-2 flex items-center justify-end text-xs text-fg-subtle">
         {simulatorMode ? (
           <span
             className={`font-bold flex items-center gap-1 ${

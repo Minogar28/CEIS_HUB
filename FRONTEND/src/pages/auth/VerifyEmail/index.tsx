@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Lock, MailCheck, ShieldX } from 'lucide-react';
@@ -22,14 +23,12 @@ export const VerifyEmail: React.FC = () => {
           <ShieldX className="w-6 h-6" />
         </div>
         <h2 className="text-xl font-bold text-fg tracking-tight">Enlace no válido</h2>
-        <p className="text-xs text-fg-muted mt-2 mb-6">
+        <p className="text-sm text-fg-muted mt-2 mb-6">
           El enlace de confirmación está incompleto o expiró. Inicia sesión con tu correo y contraseña y te enviaremos uno
           nuevo.
         </p>
-        <Link to={ROUTES.login}>
-          <Button variant="primary" size="md" className="w-full">
-            Ir al inicio de sesión
-          </Button>
+        <Link to={ROUTES.login} className={buttonClasses({ className: 'w-full' })}>
+          Ir al inicio de sesión
         </Link>
       </div>
     );
@@ -42,7 +41,7 @@ export const VerifyEmail: React.FC = () => {
           <MailCheck className="w-6 h-6" />
         </div>
         <h2 className="text-xl font-bold text-fg tracking-tight">Confirma tu correo</h2>
-        <p className="text-xs text-fg-muted mt-1">
+        <p className="text-sm text-fg-muted mt-1">
           Escribe la contraseña que elegiste al registrarte para activar tu cuenta
         </p>
       </div>
@@ -74,7 +73,7 @@ export const VerifyEmail: React.FC = () => {
       </form>
 
       <div className="text-center pt-4 mt-4 border-t border-border space-y-2">
-        <p className="text-xs text-fg-muted">
+        <p className="text-sm text-fg-muted">
           ¿No recuerdas la contraseña?{' '}
           <Link to={ROUTES.forgotPassword} className="font-semibold text-ceis-primary hover:text-ceis-dark transition-colors">
             Restablécela

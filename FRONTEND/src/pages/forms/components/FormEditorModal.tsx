@@ -255,7 +255,7 @@ export const FormEditorModal: React.FC<FormEditorModalProps> = ({ form, canPubli
               Preguntas <span className="font-normal text-fg-muted">({questions.length})</span>
             </h3>
           </div>
-          {errors.questions && <p className="text-xs font-medium text-rose-600">{errors.questions}</p>}
+          {errors.questions && <p role="alert" className="text-xs font-medium text-danger">{errors.questions}</p>}
           <ol className="space-y-3">
             {questions.map((q, i) => (
               <QuestionEditor
@@ -283,7 +283,7 @@ export const FormEditorModal: React.FC<FormEditorModalProps> = ({ form, canPubli
         </section>
 
         {form?.googleFormId && (
-          <p className="rounded-xl bg-surface-2 p-3 text-xs text-fg-muted">
+          <p className="rounded-xl bg-surface-2 p-3 text-sm text-fg-muted">
             Al publicar los cambios se reemplazan las preguntas del formulario de Google. Las respuestas ya recibidas se conservan en Google.
           </p>
         )}

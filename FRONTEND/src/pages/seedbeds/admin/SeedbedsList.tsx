@@ -1,9 +1,10 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, FlaskConical, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, type Column } from '@/components/ui/DataTable';
@@ -45,7 +46,7 @@ export const SeedbedsList: React.FC = () => {
                 {SEEDBED_STATUS_LABEL[seedbed.status]}
               </Badge>
             </div>
-            <p className="text-xs text-fg-muted mt-0.5 line-clamp-1 max-w-sm">{seedbed.name}</p>
+            <p className="text-sm text-fg-muted mt-0.5 line-clamp-1 max-w-sm">{seedbed.name}</p>
           </div>
         </div>
       ),
@@ -71,13 +72,14 @@ export const SeedbedsList: React.FC = () => {
     },
     {
       key: 'members',
+      numeric: true,
       header: 'Integrantes',
       hideOnMobile: true,
       render: (seedbed) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-fg-muted tabular-nums">
           <Users className="w-3.5 h-3.5" />
           {seedbed.members.length}
-          {seedbed.capacity !== null && <span className="text-fg-subtle">/ {seedbed.capacity}</span>}
+          {seedbed.capacity !== null && <span>/ {seedbed.capacity}</span>}
         </span>
       ),
     },
@@ -87,10 +89,14 @@ export const SeedbedsList: React.FC = () => {
       className: 'text-right w-px',
       render: (seedbed) => (
         <div className="flex items-center justify-end gap-1">
-          <Link to={buildPath(ROUTES.seedbedDetail, { slug: seedbed.slug })} target="_blank">
-            <IconButton label="Ver ficha pública">
-              <ExternalLink className="w-4 h-4" />
-            </IconButton>
+          <Link
+            to={buildPath(ROUTES.seedbedDetail, { slug: seedbed.slug })}
+            target="_blank"
+            aria-label="Ver ficha pública"
+            title="Ver ficha pública"
+            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'p-2' })}
+          >
+            <ExternalLink className="w-4 h-4" />
           </Link>
           <CanManageSeedbed seedbed={seedbed}>
             <IconButton label="Editar semillero" onClick={() => goToEdit(seedbed)}>
@@ -114,10 +120,9 @@ export const SeedbedsList: React.FC = () => {
         description="Administra los semilleros del programa, sus tutores y sus integrantes."
         actions={
           <Can do={PERMISSIONS.SEEDBEDS_CREATE}>
-            <Link to={ROUTES.adminSeedbedNew}>
-              <Button variant="primary" size="sm" leftIcon={<Plus className="w-4 h-4" />}>
-                Nuevo semillero
-              </Button>
+            <Link to={ROUTES.adminSeedbedNew} className={buttonClasses({ size: 'sm' })}>
+              <Plus className="w-4 h-4" aria-hidden />
+              Nuevo semillero
             </Link>
           </Can>
         }
@@ -125,13 +130,11 @@ export const SeedbedsList: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(seedbed) => seedbed.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin semilleros registrados"
-        emptyDescription="Crea el primer semillero para que aparezca en el sitio público."
+        label="Semilleros"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay semilleros"
+        emptyDescription="Crea el primero para que aparezca en el sitio público."
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, sigla o descripción…' }}

@@ -116,7 +116,6 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
         type="button"
         onClick={openPicker}
         disabled={disabled || isUploading}
-        aria-label={value ? `Cambiar ${label.toLowerCase()}` : `Subir ${label.toLowerCase()}`}
         className={cn(
           'relative shrink-0 rounded-full cursor-pointer transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ceis-primary/40',
           variant === 'logo' && 'rounded-2xl',
@@ -124,7 +123,11 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
         )}
         {...dropHandlers}
       >
-        <Avatar name={name} src={value} size="xl" shape={variant === 'logo' ? 'rounded' : 'circle'} />
+        {/* Las iniciales no son parte del nombre del botón */}
+        <span className="sr-only">{value ? `Cambiar ${label.toLowerCase()}` : `Subir ${label.toLowerCase()}`}</span>
+        <span aria-hidden className="contents">
+          <Avatar name={name} src={value} size="xl" shape={variant === 'logo' ? 'rounded' : 'circle'} />
+        </span>
         {isUploading && (
           <span
             className={cn(
@@ -171,10 +174,10 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
               </Button>
             )}
           </div>
-          <p className="text-xs text-fg-muted">{hint ?? `PNG, JPG o WebP. Máximo ${formatBytes(MAX_IMAGE_BYTES)}.`}</p>
+          <p className="text-sm text-fg-muted">{hint ?? `PNG, JPG o WebP. Máximo ${formatBytes(MAX_IMAGE_BYTES)}.`}</p>
         </div>
       </div>
-      {error && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p role="alert" className="text-xs font-medium text-danger">{error}</p>}
       <input
         ref={inputRef}
         id={inputId}

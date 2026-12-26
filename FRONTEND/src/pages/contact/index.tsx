@@ -1,5 +1,6 @@
 import React from 'react';
 import { Archive } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { IconButton } from '@/components/ui/IconButton';
@@ -25,7 +26,7 @@ export const ContactInbox: React.FC = () => {
           <p className={cn('text-fg truncate', m.status === 'nuevo' ? 'font-bold' : 'font-medium')}>
             {m.name}
           </p>
-          <p className="text-xs text-fg-muted truncate">{m.email}</p>
+          <p className="text-sm text-fg-muted truncate">{m.email}</p>
         </button>
       ),
     },
@@ -35,7 +36,7 @@ export const ContactInbox: React.FC = () => {
       render: (m) => (
         <button type="button" className="text-left min-w-0" onClick={() => open(m)}>
           <p className={cn('text-fg line-clamp-1', m.status === 'nuevo' && 'font-semibold')}>{m.subject}</p>
-          <p className="text-xs text-fg-muted line-clamp-1">{m.message}</p>
+          <p className="text-sm text-fg-muted line-clamp-1">{m.message}</p>
         </button>
       ),
     },
@@ -53,7 +54,7 @@ export const ContactInbox: React.FC = () => {
       header: 'Recibido',
       sortable: true,
       hideOnMobile: true,
-      render: (m) => <span className="text-xs text-fg-muted">{formatDate(m.createdAt)}</span>,
+      render: (m) => <span className="text-sm text-fg-muted whitespace-nowrap">{formatDate(m.createdAt)}</span>,
     },
     {
       key: 'actions',
@@ -77,13 +78,13 @@ export const ContactInbox: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(m) => m.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Bandeja vacía"
-        emptyDescription="No hay mensajes con estos filtros."
+        label="Mensajes de contacto"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay mensajes"
+        emptyDescription="Lo que envíen desde la página «Sobre el CEIS» aparecerá aquí."
+        filteredTitle={list.params.status === 'nuevo' && !list.params.search ? 'No hay mensajes nuevos' : undefined}
+        clearLabel={list.params.status === 'nuevo' && !list.params.search ? 'Ver todos' : undefined}
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o asunto…' }}

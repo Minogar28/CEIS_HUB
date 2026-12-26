@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -45,7 +46,7 @@ export const NewsAdmin: React.FC = () => {
               <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 fill-amber-500" aria-label="Destacada" />
             )}
           </div>
-          <p className="text-xs text-fg-muted line-clamp-1">{n.excerpt}</p>
+          <p className="text-sm text-fg-muted line-clamp-1">{n.excerpt}</p>
         </div>
       ),
     },
@@ -61,7 +62,7 @@ export const NewsAdmin: React.FC = () => {
       header: 'Publicada',
       sortable: true,
       hideOnMobile: true,
-      render: (n) => <span className="text-xs text-fg-muted">{formatDate(n.publishedAt)}</span>,
+      render: (n) => <span className="text-sm text-fg-muted whitespace-nowrap">{formatDate(n.publishedAt)}</span>,
     },
     {
       key: 'actions',
@@ -105,13 +106,11 @@ export const NewsAdmin: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(n) => n.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin noticias"
-        emptyDescription="Publica la primera o ajusta los filtros."
+        label="Noticias"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay noticias"
+        emptyDescription="Publica la primera con «Nueva noticia»."
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por título, resumen o etiqueta…' }}

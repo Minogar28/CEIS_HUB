@@ -48,7 +48,7 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
     <Card className="p-5 sm:p-6">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-fg">Integrantes</h3>
-        <p className="text-xs text-fg-muted mt-0.5">
+        <p className="text-sm text-fg-muted mt-0.5">
           Estudiantes que forman parte del semillero. También se suman automáticamente al
           aprobar una postulación.
         </p>
@@ -70,7 +70,7 @@ export const SeedbedMembersSection: React.FC<SeedbedMembersSectionProps> = ({
               <Avatar name={member.name} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-fg truncate">{member.name}</p>
-                <p className="text-xs text-fg-muted truncate">
+                <p className="text-sm text-fg-muted truncate">
                   {[member.role, `Semestre ${member.semester}`, member.shift && shiftLabel(member.shift), member.studentCode].filter(Boolean).join(' · ')}
                 </p>
               </div>

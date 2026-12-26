@@ -26,13 +26,13 @@ const SeedbedBody: React.FC<{ seedbed: Seedbed }> = ({ seedbed }) => (
         {seedbed.name}
       </Link>
     </h2>
-    <p className="mt-1 text-xs text-fg-muted">
+    <p className="mt-1 text-sm text-fg-muted">
       <span className="font-semibold text-ceis-dark dark:text-ceis-secondary">{seedbed.acronym}</span> ·{' '}
       {seedbed.researchLine}
     </p>
     <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-fg-muted">{seedbed.description}</p>
     <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-      <ul className="min-w-0 space-y-1.5 text-xs text-fg-muted">
+      <ul className="min-w-0 space-y-1.5 text-sm text-fg-muted">
         <li className="flex items-center gap-1.5">
           <Users className="h-3.5 w-3.5 shrink-0" />
           {seedbed.members.length === 1 ? '1 integrante' : `${seedbed.members.length} integrantes`}

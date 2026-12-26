@@ -108,7 +108,7 @@ export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculum
               }}
             />
           </div>
-          <p className="pb-2.5 text-xs text-fg-muted">{tips.length} {tips.length === 1 ? 'tip' : 'tips'} en este semestre</p>
+          <p className="pb-2.5 text-sm text-fg-muted">{tips.length} {tips.length === 1 ? 'tip' : 'tips'} en este semestre</p>
         </div>
 
         {guide.isLoading ? (
@@ -134,7 +134,7 @@ export const SemesterTipsModal: React.FC<SemesterTipsModalProps> = ({ curriculum
                       {tip.order > 0 && <span className="text-xs text-fg-muted tabular-nums">Orden {tip.order}</span>}
                     </div>
                     <p className="mt-1 font-semibold text-fg">{tip.title}</p>
-                    {tip.description && <p className="mt-0.5 text-xs text-fg-muted">{tip.description}</p>}
+                    {tip.description && <p className="mt-0.5 text-sm text-fg-muted">{tip.description}</p>}
                     {tip.url && (
                       <a href={tip.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-ceis-primary hover:underline">
                         {tip.url}

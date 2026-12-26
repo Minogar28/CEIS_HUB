@@ -78,8 +78,9 @@ const Profile = lazy(() => import('@/pages/profile'));
 export const PUBLIC_ROUTES: RouteDef[] = [
   // El inicio es público: cualquiera ve la portada; tras el login se vuelve aquí.
   { path: ROUTES.home, page: Home },
-  { path: ROUTES.news, page: News },
-  { path: ROUTES.events, page: Events },
+  // Parámetro opcional: el detalle se abre sobre el listado sin desmontarlo
+  { path: `${ROUTES.newsDetail}?`, page: News },
+  { path: `${ROUTES.eventDetail}?`, page: Events },
   { path: ROUTES.calendar, page: Calendar },
   { path: ROUTES.curriculum, page: Curriculum },
   { path: ROUTES.studyGuide, page: StudyGuide },

@@ -1,3 +1,7 @@
+import { getEvent } from '@/services/event.service';
+import { ROUTES } from '@/routes/routes';
+import { useContentDetail } from '@/hooks/useContentDetail';
+import { DetailNotice } from '@/components/ui/DetailNotice';
 import React from 'react';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { CardGridState } from '@/components/ui/CardGridState';
@@ -23,6 +27,7 @@ const VIEWS = ['grid', 'list', 'calendar'] as const;
 
 export const Events: React.FC = () => {
   const e = useEvents();
+  const detail = useContentDetail(ROUTES.events, e.events, getEvent);
   const types = useCatalogNames('event_types');
   const header = useSiteSection('events', 'header');
   const [view, setView] = useStoredChoice('ceis_view_events', VIEWS, 'grid');
@@ -35,6 +40,8 @@ export const Events: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       <PublicPageHeader title={header?.title} description={header?.subtitle} />
+
+      <DetailNotice status={detail.status} subject="ese evento" onRetry={detail.retry} onDismiss={detail.close} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         {/* El calendario ya sitúa cada evento en el tiempo: las pestañas sobran */}
@@ -65,11 +72,11 @@ export const Events: React.FC = () => {
               {view === 'list' ? (
                 <ContentList>
                   {e.events.map((evt) => (
-                    <EventRow key={evt.id} event={evt} onViewDetails={e.setViewingEvent} onRegister={e.registration.setRegisteringEvent} />
+                    <EventRow key={evt.id} event={evt} onRegister={e.registration.setRegisteringEvent} />
                   ))}
                 </ContentList>
               ) : (
-                <EventsGrid events={e.events} onViewDetails={e.setViewingEvent} onRegister={e.registration.setRegisteringEvent} />
+                <EventsGrid events={e.events} onRegister={e.registration.setRegisteringEvent} />
               )}
               <Pagination
                 page={e.page}
@@ -91,7 +98,7 @@ export const Events: React.FC = () => {
         </CardGridState>
       )}
 
-      <EventDialogs viewing={e.viewingEvent} onCloseDetail={() => e.setViewingEvent(null)} registration={e.registration} />
+      <EventDialogs viewing={detail.item} onCloseDetail={detail.close} registration={e.registration} />
     </div>
   );
 };

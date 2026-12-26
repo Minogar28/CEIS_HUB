@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers';
+import { createStudent, loginAs } from './helpers';
 
 test.describe('Perfil', () => {
   test('la foto de la barra lleva al perfil y un administrador descarga su credencial', async ({ page }) => {
@@ -17,18 +17,13 @@ test.describe('Perfil', () => {
 
   test('una cuenta sin cargo ve su tarjeta, sin credencial, y corrige su teléfono', async ({ page }) => {
     const code = `0222${Date.now().toString().slice(-6)}`;
-    const response = await page.request.post('/api/auth/register', {
-      headers: { Origin: 'http://localhost:5183' },
-      data: {
-        firstName: 'Estudiante',
-        lastName: 'Perfil',
-        email: `perfil.${code}@unicartagena.edu.co`,
-        studentCode: code,
-        semester: 3,
-        password: 'Secreta123',
-      },
+    await createStudent(page, {
+      firstName: 'Estudiante',
+      lastName: 'Perfil',
+      email: `perfil.${code}@unicartagena.edu.co`,
+      studentCode: code,
+      semester: 3,
     });
-    expect(response.ok(), await response.text()).toBeTruthy();
     await loginAs(page, `perfil.${code}@unicartagena.edu.co`);
     await page.goto('/perfil');
     await expect(page.getByRole('heading', { name: 'Estudiante Perfil' })).toBeVisible();
@@ -44,11 +39,7 @@ test.describe('Perfil', () => {
   test('el menú de la cuenta cambia la contraseña y cierra la sesión', async ({ page }) => {
     const code = `0333${Date.now().toString().slice(-6)}`;
     const email = `clave.${code}@unicartagena.edu.co`;
-    const response = await page.request.post('/api/auth/register', {
-      headers: { Origin: 'http://localhost:5183' },
-      data: { firstName: 'Cambio', lastName: 'Clave', email, studentCode: code, semester: 2, password: 'Secreta123' },
-    });
-    expect(response.ok(), await response.text()).toBeTruthy();
+    await createStudent(page, { firstName: 'Cambio', lastName: 'Clave', email, studentCode: code, semester: 2 });
     await loginAs(page, email);
     await page.goto('/noticias');
     const account = page.getByRole('button', { name: /^Cuenta de/ });

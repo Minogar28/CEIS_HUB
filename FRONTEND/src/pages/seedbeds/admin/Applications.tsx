@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { IconButton } from '@/components/ui/IconButton';
@@ -8,7 +9,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
 import { SHIFT_FILTER_OPTIONS, shiftLabel } from '@/helpers/shift';
-import { formatDate } from '@/helpers/utils';
+import { formatShortDate } from '@/helpers/utils';
 import type { Shift } from '@/types/ceis.types';
 import type { ApplicationStatus, SeedbedApplication } from '@/types/seedbeds.types';
 import { useApplications } from '../hooks/useApplications';
@@ -25,10 +26,10 @@ export const Applications: React.FC = () => {
       render: (application) => (
         <div className="min-w-0">
           <p className="font-semibold text-fg truncate">{application.applicantName}</p>
-          <p className="text-xs text-fg-muted truncate">
+          <p className="text-sm text-fg-muted whitespace-nowrap">
             {application.studentCode} · Semestre {application.semester}
           </p>
-          <p className="text-xs text-fg-muted truncate">{application.applicantEmail}</p>
+          <p className="text-sm text-fg-muted truncate">{application.applicantEmail}</p>
         </div>
       ),
     },
@@ -37,28 +38,22 @@ export const Applications: React.FC = () => {
       header: 'Jornada',
       sortable: true,
       render: (application) => (
-        <span className={application.shift ? 'text-sm text-fg' : 'text-xs text-fg-subtle'}>{shiftLabel(application.shift)}</span>
+        <span className={application.shift ? 'text-sm text-fg' : 'text-sm text-fg-subtle'}>{shiftLabel(application.shift)}</span>
       ),
     },
     {
+      // La motivación va con el semillero: caben juntas sin recortar ni empujar las acciones
       key: 'seedbedName',
-      header: 'Semillero',
+      header: 'Semillero y motivación',
       sortable: true,
       hideOnMobile: true,
       render: (application) => (
-        <span className="text-sm text-fg-muted line-clamp-2 max-w-xs">
-          {application.seedbedName}
-        </span>
-      ),
-    },
-    {
-      key: 'motivation',
-      header: 'Motivación',
-      hideOnMobile: true,
-      render: (application) => (
-        <p className="text-xs text-fg-muted line-clamp-2 max-w-sm" title={application.motivation}>
-          {application.motivation}
-        </p>
+        <div className="min-w-48 max-w-md">
+          <p className="text-sm font-medium text-fg">{application.seedbedName}</p>
+          <p className="text-sm text-fg-muted line-clamp-3" title={application.motivation}>
+            {application.motivation}
+          </p>
+        </div>
       ),
     },
     {
@@ -67,7 +62,7 @@ export const Applications: React.FC = () => {
       sortable: true,
       hideOnMobile: true,
       render: (application) => (
-        <span className="text-xs text-fg-muted">{formatDate(application.createdAt)}</span>
+        <span className="text-sm text-fg-muted whitespace-nowrap">{formatShortDate(application.createdAt)}</span>
       ),
     },
     {
@@ -95,8 +90,8 @@ export const Applications: React.FC = () => {
             </IconButton>
           </div>
         ) : (
-          <span className="text-xs text-fg-subtle">
-            {application.reviewedAt ? formatDate(application.reviewedAt) : 'Revisada'}
+          <span className="text-sm text-fg-subtle">
+            {application.reviewedAt ? formatShortDate(application.reviewedAt) : 'Revisada'}
           </span>
         ),
     },
@@ -115,13 +110,13 @@ export const Applications: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(application) => application.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin postulaciones"
+        label="Postulaciones"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay postulaciones"
         emptyDescription="Cuando un estudiante se postule desde el sitio público, aparecerá aquí."
+        filteredTitle={list.params.status === 'pendiente' && !list.params.search ? 'No hay postulaciones pendientes' : undefined}
+        clearLabel={list.params.status === 'pendiente' && !list.params.search ? 'Ver todas' : undefined}
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}

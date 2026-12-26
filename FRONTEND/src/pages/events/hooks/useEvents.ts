@@ -18,7 +18,6 @@ const countTab = (tab: EventTab, type?: string) => listEvents({ tab, type, limit
 export function useEvents() {
   const [activeTab, setActiveTab] = useState<EventTab>('upcoming');
   const [selectedType, setSelectedType] = useState<EventType>(ALL_EVENT_TYPES);
-  const [viewingEvent, setViewingEvent] = useState<AcademicEvent | null>(null);
   const type = selectedType === ALL_EVENT_TYPES ? undefined : selectedType;
 
   const list = usePaginatedList<AcademicEvent, ListEventsParams>(listEvents, { tab: 'upcoming', limit: EVENTS_PAGE_SIZE });
@@ -39,8 +38,6 @@ export function useEvents() {
     setActiveTab,
     selectedType,
     setSelectedType,
-    viewingEvent,
-    setViewingEvent,
     registration,
     events: list.items,
     page: list.page,
