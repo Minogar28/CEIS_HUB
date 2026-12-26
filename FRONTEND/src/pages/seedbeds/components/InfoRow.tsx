@@ -9,7 +9,7 @@ export const InfoRow: React.FC<{
       {icon}
     </div>
     <div className="min-w-0">
-      <p className="text-[11px] uppercase tracking-wider font-semibold text-fg-subtle">{label}</p>
+      <p className="text-xs uppercase tracking-wider font-semibold text-fg-subtle">{label}</p>
       <div className="text-sm text-fg break-words">{value}</div>
     </div>
   </div>

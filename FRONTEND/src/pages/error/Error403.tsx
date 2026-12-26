@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, ShieldAlert } from 'lucide-react';
@@ -12,7 +13,7 @@ export const Forbidden: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-ceis-primary via-ceis-dark to-udec-blue"
+      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-ceis-dark"
     >
       <div className="w-full max-w-lg relative z-10 text-center">
         <Card glass className="border-white/50 shadow-2xl rounded-3xl p-8 sm:p-10">
@@ -28,7 +29,7 @@ export const Forbidden: React.FC = () => {
             Tu cuenta no tiene los permisos necesarios para consultar esta sección del panel.
           </p>
           {user && (
-            <p className="text-xs text-fg-muted mb-8">
+            <p className="text-sm text-fg-muted mb-8">
               Sesión activa como <strong>{user.name}</strong>
               {user.roles.length > 0 && <> · {user.roles.map((r) => r.name).join(', ')}</>}
             </p>
@@ -44,19 +45,13 @@ export const Forbidden: React.FC = () => {
             >
               Volver Atrás
             </Button>
-            <Link to={ROUTES.home} className="w-full sm:w-auto">
-              <Button
-                variant="primary"
-                size="md"
-                leftIcon={<Home className="w-4 h-4" />}
-                className="w-full"
-              >
-                Ir al Inicio
-              </Button>
+            <Link to={ROUTES.home} className={buttonClasses({ className: 'w-full sm:w-auto' })}>
+              <Home className="w-4 h-4" aria-hidden />
+              Ir al Inicio
             </Link>
           </div>
 
-          <p className="text-xs text-fg-muted mt-6">
+          <p className="text-sm text-fg-muted mt-6">
             Si crees que deberías tener acceso, solicita el permiso a un administrador del CEIS.
           </p>
         </Card>

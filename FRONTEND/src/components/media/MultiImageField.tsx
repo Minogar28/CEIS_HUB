@@ -170,7 +170,7 @@ export const MultiImageField: React.FC<MultiImageFieldProps> = ({ label, value, 
         tabIndex={-1}
         onChange={(e) => void addFiles(e.target.files)}
       />
-      {hint && !error && <p className="text-xs text-fg-muted">{hint}</p>}
+      {hint && !error && <p className="text-sm text-fg-muted">{hint}</p>}
       {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );

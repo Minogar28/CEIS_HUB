@@ -23,7 +23,7 @@ export const Register: React.FC = () => {
     <div>
       <div className="text-center mb-6">
         <h1 className="text-xl font-bold text-fg tracking-tight">Registro de Estudiante</h1>
-        <p className="text-xs text-fg-muted mt-1">Únete a la plataforma del Consejo Estudiantil de Ingeniería de Sistemas</p>
+        <p className="text-sm text-fg-muted mt-1">Únete a la plataforma del Consejo Estudiantil de Ingeniería de Sistemas</p>
       </div>
 
       <form onSubmit={advance} noValidate>
@@ -134,7 +134,7 @@ export const Register: React.FC = () => {
         </Stepper>
       </form>
 
-      <p className="mt-5 border-t border-border pt-4 text-center text-xs text-fg-muted">
+      <p className="mt-5 border-t border-border pt-4 text-center text-sm text-fg-muted">
         ¿Ya tienes cuenta?{' '}
         <Link to={ROUTES.login} className="font-semibold text-ceis-primary hover:text-ceis-dark underline underline-offset-2 transition-colors">
           Inicia sesión

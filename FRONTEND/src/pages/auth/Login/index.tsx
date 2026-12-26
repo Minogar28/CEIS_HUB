@@ -18,7 +18,7 @@ export const Login: React.FC = () => {
     <div>
       <div className="text-center mb-6">
         <h2 className="text-xl font-bold text-fg tracking-tight">Iniciar Sesión</h2>
-        <p className="text-xs text-fg-muted mt-1">
+        <p className="text-sm text-fg-muted mt-1">
           Ingresa tus credenciales institucionales para acceder
         </p>
       </div>
@@ -77,7 +77,7 @@ export const Login: React.FC = () => {
 
 
         <div className="text-center pt-3 border-t border-border">
-          <p className="text-xs text-fg-muted">
+          <p className="text-sm text-fg-muted">
             ¿Aún no tienes cuenta?{' '}
             <Link
               to={ROUTES.register}

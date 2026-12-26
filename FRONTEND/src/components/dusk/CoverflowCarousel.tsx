@@ -1,8 +1,8 @@
 /**
  * Carrusel coverflow 3D de DuskUI (https://duskui.com, bloque "coverflow-carousel"),
  * adaptado al proyecto: mismas piezas que Carousel.tsx y `cn` de `@/helpers/utils`.
- * La diapositiva elegida mira de frente y las vecinas se inclinan, retroceden y se
- * atenúan; cada fotograma sale del motion value de la pista, así sigue el dedo al
+ * La diapositiva elegida mira de frente y las vecinas se inclinan y retroceden (la atenuación
+ * viene apagada: con texto o fotos de grupo dejaba de leerse); cada fotograma sale del motion value de la pista, así sigue el dedo al
  * arrastrar sin volver a renderizar. Con movimiento reducido la inclinación se reduce a la mitad.
  */
 import * as React from 'react';
@@ -17,7 +17,7 @@ import {
 } from './Carousel';
 import { cn } from '@/helpers/utils';
 
-const CoverflowContext = React.createContext({ rotate: 42, depth: 140, overlap: 0.18, fade: 0.28, dim: 0.45 });
+const CoverflowContext = React.createContext({ rotate: 42, depth: 140, overlap: 0.18, fade: 0, dim: 0 });
 
 export interface CoverflowCarouselProps extends Omit<CarouselProps, 'align'> {
   /** Inclinación máxima de las diapositivas laterales, en grados. */
@@ -26,7 +26,7 @@ export interface CoverflowCarouselProps extends Omit<CarouselProps, 'align'> {
   depth?: number;
   /** Cuánto se meten detrás de la elegida (0–0.5 del ancho de una slide). */
   overlap?: number;
-  /** Opacidad que pierde cada slide de distancia (0–0.5). Bájalo si las laterales llevan texto. */
+  /** Opacidad que pierde cada slide de distancia (0–0.5). Déjala en 0 si las laterales llevan texto. */
   fade?: number;
   /** Oscurecimiento (brightness) de las laterales (0–1). 0 = sin oscurecer, para tarjetas con texto. */
   dim?: number;
@@ -40,8 +40,8 @@ export function CoverflowCarousel({
   rotate = 42,
   depth = 140,
   overlap = 0.18,
-  fade = 0.28,
-  dim = 0.45,
+  fade = 0,
+  dim = 0,
   loop = true,
   className,
   ...props

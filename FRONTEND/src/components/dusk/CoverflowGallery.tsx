@@ -1,6 +1,6 @@
 /**
  * Galería de fotos en coverflow 3D (DuskUI): la foto activa de frente y las
- * vecinas inclinadas, retrocedidas y atenuadas. Sigue el arrastre en cada
+ * vecinas inclinadas y retrocedidas. Las fotos se ven completas, sin recortar. Sigue el arrastre en cada
  * fotograma y el autoplay se pausa con hover, foco, arrastre y pestaña oculta.
  * Con una sola foto se muestra fija; sin fotos no pinta nada.
  */
@@ -22,7 +22,7 @@ const figure = (photo: CoverflowPhoto, eager = false) => (
       alt={photo.alt}
       loading={eager ? 'eager' : 'lazy'}
       draggable={false}
-      className="aspect-[4/3] w-full object-cover"
+      className="min-h-0 w-full flex-1 bg-surface-3 object-contain"
     />
     {photo.caption && <figcaption className="px-4 py-3 text-sm text-fg-muted">{photo.caption}</figcaption>}
   </figure>

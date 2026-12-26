@@ -45,7 +45,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
     <Card className="p-5 sm:p-6">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-fg">Tutores</h3>
-        <p className="text-xs text-fg-muted mt-0.5">
+        <p className="text-sm text-fg-muted mt-0.5">
           {readOnly
             ? 'Docentes asignados a este semillero. Solo un administrador puede cambiar esta lista.'
             : 'Busca una cuenta ya existente para asignarla como tutora. Un profesor tutora a lo sumo un semillero.'}
@@ -54,7 +54,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
 
       <div className="space-y-3">
         {tutors.length === 0 && (
-          <p className="text-xs text-fg-subtle italic">Este semillero aún no tiene tutor asignado.</p>
+          <p className="text-sm text-fg-subtle italic">Este semillero aún no tiene tutor asignado.</p>
         )}
 
         {tutors.map((tutor) => (
@@ -68,7 +68,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
             <div className="min-w-0 flex-1 space-y-1.5">
               <div>
                 <p className="text-sm font-semibold text-fg truncate">{tutor.name}</p>
-                <p className="text-xs text-fg-muted truncate">{tutor.email}</p>
+                <p className="text-sm text-fg-muted truncate">{tutor.email}</p>
               </div>
               {!readOnly && (
                 <Input
@@ -79,7 +79,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
                 />
               )}
               {readOnly && tutor.department && (
-                <p className="text-xs text-fg-subtle">{tutor.department}</p>
+                <p className="text-sm text-fg-subtle">{tutor.department}</p>
               )}
             </div>
             {!readOnly && (
@@ -103,7 +103,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
           {(visibleCandidates.length > 0 || isLoading) && (
             <div className="absolute z-10 mt-1.5 w-full bg-surface border border-border rounded-2xl shadow-xl overflow-hidden">
               {isLoading ? (
-                <p className="px-4 py-3 text-xs text-fg-muted">Buscando…</p>
+                <p className="px-4 py-3 text-sm text-fg-muted">Buscando…</p>
               ) : (
                 visibleCandidates.map((user) => (
                   <button
@@ -118,7 +118,7 @@ export const SeedbedTutorsSection: React.FC<SeedbedTutorsSectionProps> = ({
                       <span className="block text-sm font-medium text-fg truncate">
                         {user.name}
                       </span>
-                      <span className="block text-xs text-fg-muted truncate">
+                      <span className="block text-sm text-fg-muted truncate">
                         {user.email}
                         {alreadyTutoredElsewhere(user) && ' · ya tutora otro semillero'}
                       </span>

@@ -43,7 +43,7 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 className="text-sm font-bold text-fg">Proyectos</h3>
-          <p className="text-xs text-fg-muted mt-0.5">
+          <p className="text-sm text-fg-muted mt-0.5">
             Se muestran en la ficha pública del semillero.
           </p>
         </div>
@@ -72,8 +72,8 @@ export const SeedbedProjectsSection: React.FC<SeedbedProjectsSectionProps> = ({
                       {PROJECT_STATUS_LABEL[project.status]}
                     </Badge>
                   </div>
-                  <p className="text-xs text-fg-muted mt-1">{project.description}</p>
-                  <p className="text-xs text-fg-subtle mt-1">{project.year}</p>
+                  <p className="text-sm text-fg-muted mt-1">{project.description}</p>
+                  <p className="text-sm text-fg-subtle mt-1">{project.year}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <IconButton label="Editar proyecto" type="button" onClick={() => setEditing(project)}>

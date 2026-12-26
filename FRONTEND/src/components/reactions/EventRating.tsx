@@ -62,7 +62,7 @@ export const EventRatingInput: React.FC<{ id: string; title: string }> = ({ id, 
       <h3 id={`calificar-${id}`} className="text-sm font-semibold text-fg">
         ¿Cómo te pareció?
       </h3>
-      <p className="mt-0.5 text-xs text-fg-muted">
+      <p className="mt-0.5 text-sm text-fg-muted">
         {summary.rating.mine
           ? 'Toca tu calificación otra vez para quitarla.'
           : 'Califica el evento de 1 a 5 estrellas.'}

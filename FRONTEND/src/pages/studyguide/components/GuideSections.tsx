@@ -109,7 +109,7 @@ export const SubjectResources: React.FC<{
                 <span className="flex items-center gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold leading-snug text-fg">{subject.name}</span>
-                    <span className="mt-0.5 block text-xs text-fg-muted tabular-nums">
+                    <span className="mt-0.5 block text-sm text-fg-muted tabular-nums">
                       {subject.code} · {subject.credits} créditos
                     </span>
                   </span>
