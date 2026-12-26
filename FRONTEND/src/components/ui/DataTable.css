@@ -1,0 +1,69 @@
+/* ─── Tablas del panel (DataTable) ───────────────────────────────────────────
+   En móvil cada fila se apila: arriba quien la identifica (sin recortes), luego sus datos con
+   etiqueta y las acciones a la derecha, siempre a la vista. Desde tableta, si no cabe, la tabla
+   se desplaza en su propia región y las acciones quedan fijas a la derecha. */
+@media (max-width: 767px) {
+  .ceis-table,
+  .ceis-table thead,
+  .ceis-table tbody {
+    display: block;
+  }
+  .ceis-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* Arriba solo quedan los encabezados que ordenan */
+  .ceis-table thead th:not([data-sortable]) {
+    display: none;
+  }
+  .ceis-table thead th {
+    padding: 0.5rem 1rem;
+  }
+  .ceis-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.875rem 1rem;
+  }
+  .ceis-table td {
+    min-width: 0;
+    width: auto;
+    padding: 0;
+  }
+  .ceis-table td[data-primary] {
+    flex: 1 0 100%;
+  }
+  .ceis-table td[data-primary] :is(.truncate, .line-clamp-1, .line-clamp-2) {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: unset;
+  }
+  .ceis-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+  }
+  .ceis-table td[data-actions] {
+    margin-left: auto;
+  }
+  .ceis-table td[data-actions] button {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
+}
+@media (min-width: 768px) {
+  .ceis-table :is(th, td)[data-actions] {
+    position: sticky;
+    right: 0;
+    background-color: var(--surface);
+  }
+  .ceis-table th[data-actions] {
+    background-color: var(--surface-2);
+  }
+  .ceis-table tbody tr:hover td[data-actions] {
+    background-color: var(--surface-2);
+  }
+}

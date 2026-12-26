@@ -3,7 +3,7 @@ import { Modal } from '@/components/ui/Modal';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
-import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { tableProps, usePaginatedList } from '@/hooks/usePaginatedList';
 import { listEventRegistrations, type ListEventRegistrationsParams } from '@/services/event.service';
 import { SHIFT_FILTER_OPTIONS, shiftLabel } from '@/helpers/shift';
 import { formatDate } from '@/helpers/utils';
@@ -18,7 +18,7 @@ const columns: Column<EventRegistration>[] = [
     render: (r) => (
       <div className="min-w-0">
         <p className="font-semibold text-fg truncate">{r.name}</p>
-        <p className="text-xs text-fg-muted truncate">{r.email}</p>
+        <p className="text-sm text-fg-muted truncate">{r.email}</p>
       </div>
     ),
   },
@@ -27,19 +27,19 @@ const columns: Column<EventRegistration>[] = [
     header: 'Código',
     render: (r) => <span className="text-sm tabular-nums text-fg-muted">{r.studentCode}</span>,
   },
-  { key: 'semester', header: 'Semestre', sortable: true, hideOnMobile: true, render: (r) => r.semester },
+  { key: 'semester', header: 'Semestre', numeric: true, sortable: true, hideOnMobile: true, render: (r) => r.semester },
   {
     key: 'shift',
     header: 'Jornada',
     sortable: true,
-    render: (r) => <span className={r.shift ? 'text-sm text-fg' : 'text-xs text-fg-subtle'}>{shiftLabel(r.shift)}</span>,
+    render: (r) => <span className={r.shift ? 'text-sm text-fg' : 'text-sm text-fg-subtle'}>{shiftLabel(r.shift)}</span>,
   },
   {
     key: 'createdAt',
     header: 'Fecha',
     sortable: true,
     hideOnMobile: true,
-    render: (r) => <span className="text-xs text-fg-muted">{formatDate(r.createdAt)}</span>,
+    render: (r) => <span className="text-sm text-fg-muted whitespace-nowrap">{formatDate(r.createdAt)}</span>,
   },
 ];
 
@@ -67,12 +67,11 @@ export const RegistrationsModal: React.FC<{ event: AcademicEvent; onClose: () =>
     >
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(r) => r.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
+        label="Inscritos"
+        {...tableProps(list)}
         emptyTitle="Aún no hay inscritos"
+        emptyDescription="Cuando alguien se inscriba desde el sitio, aparecerá aquí."
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}

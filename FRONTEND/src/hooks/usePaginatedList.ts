@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { toast } from 'sonner';
 import type { ListParams, Paginated } from '@/types/api.types';
 import type { SortState } from '@/components/ui/DataTable';
 import { ApiError, toApiError } from '@/helpers/apiError';
+import { clearedFilters, hasActiveFilters } from '@/helpers/tableState';
 
 const DEFAULT_LIMIT = 10;
 
@@ -23,6 +23,9 @@ export interface UsePaginatedListResult<T, P> {
   isLoading: boolean;
   error: ApiError | null;
   params: P;
+  /** Hay búsqueda o filtros puestos (paginar y ordenar no cuentan). */
+  isFiltered: boolean;
+  clearFilters: () => void;
   /** Cambia filtros o búsqueda; vuelve a la página 1. */
   setParams: (patch: Partial<P>) => void;
   setPage: (page: number) => void;
@@ -75,9 +78,8 @@ export function usePaginatedList<T, P extends ListParams>(
       })
       .catch((error) => {
         if (cancelled) return;
-        const apiError = toApiError(error);
-        setState({ key, ...EMPTY, error: apiError });
-        toast.error(apiError.message);
+        // Cada vista lo muestra donde iban los datos, con su botón de reintento
+        setState({ key, ...EMPTY, error: toApiError(error) });
       });
 
     return () => {
@@ -103,6 +105,8 @@ export function usePaginatedList<T, P extends ListParams>(
     : null;
 
   return {
+    isFiltered: hasActiveFilters(params),
+    clearFilters: () => setParams(clearedFilters(params) as Partial<P>),
     items: state.items,
     total: state.total,
     page: params.page ?? 1,
@@ -117,3 +121,15 @@ export function usePaginatedList<T, P extends ListParams>(
     refresh: useCallback(() => setReloadToken((n) => n + 1), []),
   };
 }
+
+/** Lo que `DataTable` necesita de un listado paginado, para que ninguna tabla olvide el error o los filtros. */
+export const tableProps = <T, P>(list: UsePaginatedListResult<T, P>) => ({
+  data: list.items,
+  isLoading: list.isLoading,
+  error: list.error,
+  onRetry: list.refresh,
+  isFiltered: list.isFiltered,
+  onClearFilters: list.clearFilters,
+  sort: list.sort,
+  onSortChange: list.setSort,
+});

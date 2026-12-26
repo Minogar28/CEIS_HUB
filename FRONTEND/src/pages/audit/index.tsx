@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Pagination } from '@/components/ui/Pagination';
 import { TableToolbar } from '@/components/ui/TableToolbar';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
-import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { tableProps, usePaginatedList } from '@/hooks/usePaginatedList';
 import { formatDateTime } from '@/helpers/utils';
 import { PageHeader } from '@/layouts/PageHeader';
 import { listAudit, listAuditEntities, type ListAuditParams } from '@/services/audit.service';
@@ -24,16 +24,17 @@ export const Audit: React.FC = () => {
       key: 'createdAt',
       header: 'Fecha',
       sortable: true,
-      render: (e) => <span className="text-xs text-fg-muted whitespace-nowrap tabular-nums">{formatDateTime(e.createdAt)}</span>,
+      render: (e) => <span className="text-sm text-fg-muted whitespace-nowrap tabular-nums">{formatDateTime(e.createdAt)}</span>,
     },
     {
       key: 'user',
+      primary: true,
       header: 'Persona',
       render: (e) =>
         e.user ? (
           <div className="min-w-0">
             <p className="font-medium text-fg truncate">{e.user.name}</p>
-            <p className="text-xs text-fg-muted truncate">{e.user.email}</p>
+            <p className="text-sm text-fg-muted truncate">{e.user.email}</p>
           </div>
         ) : (
           <span className="text-fg-muted">Sin cuenta</span>
@@ -53,7 +54,7 @@ export const Audit: React.FC = () => {
       ),
     },
     {
-      key: 'detail',
+      key: 'actions',
       header: '',
       className: 'text-right w-px',
       render: (e) => (
@@ -70,13 +71,10 @@ export const Audit: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(e) => e.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin registros"
-        emptyDescription="No hay acciones con esta búsqueda o filtros."
+        label="Registro de auditoría"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay acciones registradas"
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por persona, correo o acción…' }}
