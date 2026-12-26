@@ -32,7 +32,10 @@ types/ → helpers/ → services/ → hooks/ → components/pages/
 - **`routes/publicNav.ts`** — las páginas públicas (`PUBLIC_PAGES`): nombre, descripción, ícono y grupo. De ahí salen la barra superior y la paleta de comandos.
 - **Datos del servidor compartidos** (pie, contenido de las páginas, catálogos): `hooks/createSharedResource.ts`, un pedido por pestaña.
 - **Hooks sin JSX:** devuelven datos (`icon: 'arrow'`, `decor: 'logo'`) y el componente decide qué pintar.
-- **Colores:** tokens en `index.css` (`ceis-*`, `circuit`, `night`, `footer-*`, `whatsapp`). Los botones principales son de un solo color.
+- **Colores:** tokens en `index.css` (`ceis-*`, `circuit`, `night`, `footer-*`, `whatsapp`, `danger` para errores). Los botones principales son de un solo color.
+- **Enlaces con aspecto de botón:** `buttonClasses()` (`components/ui/buttonStyles.ts`). Nunca un `<button>` dentro de un `<a>`.
+- **Diálogos:** `Modal` / `ConfirmDialog` dan nombre, descripción y gestión de foco. Otro diálogo usa `useDialogFocus` (entra, no sale con Tab, vuelve a quien lo abrió) y `useEscapeKey`, que solo atiende a la capa de arriba. En confirmaciones destructivas el foco empieza en «Cancelar».
+- **Detalle con dirección propia:** `/noticias/:id?` y `/eventos/:id?` (id o slug). El listado no se desmonta; `useContentDetail` abre el detalle, distingue «no existe» de «falló el servidor» y al cerrar vuelve atrás. Se enlaza con `detailPath()`; desde el propio listado, con `state={FROM_LIST}`.
 - **`components/dusk/`** — Carousel y su variante coverflow (`CoverflowCarousel`, `CoverflowGallery`; DuskUI, adaptados) y HyperText (propia, con la API de DuskUI). Los de React Bits siguen en `components/reactbits/` en `.jsx`; se pasan a `.tsx` cuando se cambian.
 - **`layouts/`** — `DefaultLayout` (zona pública: `PublicHeader`/`PublicFooter`), `VerticalLayout` (panel: `LeftSideBar`/`Topbar`), `AuthLayout`, `PageHeader`; hooks de layout en `layouts/hooks/`.
 - **Botón «Panel»:** `canUsePanel` (`helpers/permissions.ts`) lo muestra a toda cuenta con algún permiso distinto de los
@@ -46,7 +49,9 @@ Los tokens viven en cookies `HttpOnly`; el frontend solo guarda el usuario para 
 
 ### Tablas y listados
 
-- Toda tabla usa `DataTable` con `<Pagination />` en `footer`; la paginación se ve siempre, también con una sola página.
+- Toda tabla usa `DataTable` con `<Pagination />` en `footer`; la paginación se ve siempre, también con una sola página (solo se oculta si la carga falló).
+- `DataTable` pide `label` (nombre accesible) y distingue cuatro estados: cargando, error con «Reintentar», «aún no hay registros» y «ningún registro coincide» con «Limpiar filtros» (`helpers/tableState.ts`). Con un listado paginado basta `{...tableProps(list)}`; en las paginadas en el cliente se pasan `error`, `onRetry`, `isFiltered` y `onClearFilters`.
+- Columnas: la de botones se llama `actions` (queda fija a la derecha); `numeric` alinea cifras; `primary` marca la que identifica la fila (por defecto la primera). En móvil cada fila se apila (`.ceis-table` en `components/ui/DataTable.css`).
 - Encima solo va `<TableToolbar search filters />`: un buscador y **un único icono de filtros** (`FilterMenu`) que abre los de esa tabla. No se ponen desplegables sueltos.
 - Las acciones de cada fila son `IconButton` (`label` obligatorio, `danger` para eliminar); no se arman botones de icono a mano.
 - El pie de un modal de formulario es `<ModalActions onCancel onConfirm confirmLabel busy />`.
@@ -62,7 +67,7 @@ src/
 ├── components/          # UI compartida
 │   ├── ui/              # primitivas agnósticas (Button, Input, Card, DataTable…)
 │   ├── reactbits/       # componentes de React Bits adaptados (jsx + css + d.ts)
-│   ├── effects/         # CircuitBackdrop, GlowCard, Reveal, CountUp
+│   ├── effects/         # CircuitBackdrop, GlowCard, Reveal, UserCursor
 │   ├── reactions/       # corazón y estrellas (useReactions)
 │   ├── account/         # menú de la cuenta y cambio de contraseña
 │   └── auth/  ceis/  charts/  media/
