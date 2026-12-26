@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Subject } from '@/types/curriculum.types';
-import { buildMalla, NODE_H, NODE_W, PORT_IN_Y, PORT_OUT_Y, relatedCodes, roundedPath, type MallaLink } from './malla';
+import { NODE_H, NODE_W, PORT_IN_Y, PORT_OUT_Y, buildMalla, rangeLabel, relatedCodes, roundedPath, type MallaLink, visibleSemesters } from './malla';
 
 const subject = (code: string, semester: number, prerequisites: string[] = []): Subject => ({
   code,
@@ -107,5 +107,23 @@ describe('malla curricular', () => {
         for (const sa of horizontals(a))
           for (const sb of horizontals(b)) expect(sa.y === sb.y && sa.from < sb.to && sb.from < sa.to).toBe(false);
       }
+  });
+});
+
+describe('semestres visibles en el lienzo', () => {
+  const columns = [1, 2, 3].map((semester, i) => ({ semester, x: i * 240, credits: 0, count: 0 }));
+
+  it('cuenta las columnas cuyo centro está dentro', () => {
+    expect(visibleSemesters(columns, { x: 0, zoom: 1 }, 400)).toEqual([1, 2]);
+    expect(visibleSemesters(columns, { x: -240, zoom: 1 }, 400)).toEqual([2, 3]);
+  });
+
+  it('con menos zoom caben todas', () => {
+    expect(visibleSemesters(columns, { x: 0, zoom: 0.5 }, 400)).toEqual([1, 2, 3]);
+  });
+
+  it('nombra el tramo', () => {
+    expect(rangeLabel([2, 3, 4])).toBe('2–4');
+    expect(rangeLabel([5])).toBe('5');
   });
 });

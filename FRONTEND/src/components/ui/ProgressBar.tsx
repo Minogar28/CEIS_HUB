@@ -9,7 +9,7 @@ export interface ProgressBarProps {
 }
 
 const variants = {
-  primary: 'bg-gradient-to-r from-ceis-primary to-ceis-accent',
+  primary: 'bg-ceis-primary',
   success: 'bg-emerald-500',
   danger: 'bg-rose-500',
 };

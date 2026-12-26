@@ -55,7 +55,7 @@ const ProfileView: React.FC<{ user: User }> = ({ user }) => {
             <Button className="w-full" leftIcon={<Download className="h-4 w-4" />} onClick={p.download} isLoading={p.isDownloading}>
               Descargar credencial
             </Button>
-            <p className="text-center text-xs text-fg-muted">Imagen PNG lista para imprimir o compartir.</p>
+            <p className="text-center text-sm text-fg-muted">Imagen PNG lista para imprimir o compartir.</p>
           </>
         ) : (
           <ProfileCard
@@ -113,7 +113,7 @@ const ProfileView: React.FC<{ user: User }> = ({ user }) => {
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-xs text-fg-muted">Para corregir tu correo, código o rol, escribe a un administrador del CEIS.</p>
+          <p className="mt-5 text-sm text-fg-muted">Para corregir tu correo, código o rol, escribe a un administrador del CEIS.</p>
         </Card>
       </div>
     </div>

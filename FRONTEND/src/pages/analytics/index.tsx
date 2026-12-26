@@ -24,8 +24,8 @@ const shortDay = (day: string) => parseDate(day).toLocaleDateString('es-CO', { d
 
 const COLUMNS: Column<Day>[] = [
   { key: 'date', header: 'Fecha', render: (d) => formatDate(d.date) },
-  { key: 'views', header: 'Visitas', render: (d) => <span className="tabular-nums">{d.views.toLocaleString('es-CO')}</span> },
-  { key: 'sessions', header: 'Sesiones', render: (d) => <span className="tabular-nums">{d.sessions.toLocaleString('es-CO')}</span> },
+  { key: 'views', header: 'Visitas', numeric: true, render: (d) => <span className="tabular-nums">{d.views.toLocaleString('es-CO')}</span> },
+  { key: 'sessions', header: 'Sesiones', numeric: true, render: (d) => <span className="tabular-nums">{d.sessions.toLocaleString('es-CO')}</span> },
 ];
 
 const Report: React.FC<{ data: AnalyticsSummary; metric: Metric; unit: string }> = ({ data, metric, unit }) => {
@@ -54,6 +54,7 @@ const Report: React.FC<{ data: AnalyticsSummary; metric: Metric; unit: string }>
         </Card>
       </div>
       <DataTable
+        label="Visitas por día"
         columns={COLUMNS}
         data={pagination.pageItems}
         rowKey={(d) => d.date}

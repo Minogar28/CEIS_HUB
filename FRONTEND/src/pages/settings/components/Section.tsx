@@ -14,7 +14,7 @@ export const Section: React.FC<{
       </div>
       <div className="min-w-0">
         <h3 className="text-sm font-bold text-fg">{title}</h3>
-        <p className="text-xs text-fg-muted mt-0.5">{description}</p>
+        <p className="text-sm text-fg-muted mt-0.5">{description}</p>
       </div>
     </div>
     {children}

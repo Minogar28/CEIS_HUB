@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useRestorableState } from '@/hooks/useRestorableState';
+import { useMemo } from 'react';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useStoredChoice } from '@/hooks/useStoredChoice';
 import { groupByDay, instantToDay, moveAnchor, toDay, visibleDays, type CalendarItem, type CalendarSpan } from '@/helpers/calendar';
@@ -23,7 +24,7 @@ const SPANS: readonly CalendarSpan[] = ['month', 'week'];
 /** Trae solo el periodo visible y lo reparte por día. */
 export function useContentCalendar({ kinds, eventType = 'Todos', newsCategory = 'Todas', search = '' }: CalendarFilters) {
   const today = toDay(new Date());
-  const [anchor, setAnchor] = useState(today);
+  const [anchor, setAnchor] = useRestorableState('ceis_calendar_anchor', today);
   const [span, setSpan] = useStoredChoice('ceis_calendar_span', SPANS, 'month');
   const days = useMemo(() => visibleDays(anchor, span), [anchor, span]);
   const range = { from: days[0], to: days[days.length - 1], limit: PUBLIC_PAGE_SIZE };

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, ExternalLink, Lock, Pencil, Plus, RefreshCw, Send, Trash2, Unlock } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -28,7 +29,7 @@ export const FormsPage: React.FC = () => {
       render: (f) => (
         <div className="min-w-0">
           <p className="truncate font-medium text-fg">{f.title}</p>
-          <p className="text-xs text-fg-muted">
+          <p className="text-sm text-fg-muted">
             {f.questions.length === 1 ? '1 pregunta' : `${f.questions.length} preguntas`}
             {f.showOnSite && ' · visible en el sitio'}
           </p>
@@ -48,6 +49,7 @@ export const FormsPage: React.FC = () => {
     },
     {
       key: 'responses',
+      numeric: true,
       header: 'Respuestas',
       sortable: true,
       hideOnMobile: true,
@@ -58,7 +60,7 @@ export const FormsPage: React.FC = () => {
       header: 'Actualizado',
       sortable: true,
       hideOnMobile: true,
-      render: (f) => <span className="text-xs text-fg-muted">{formatDate(f.updatedAt)}</span>,
+      render: (f) => <span className="text-sm text-fg-muted whitespace-nowrap">{formatDate(f.updatedAt)}</span>,
     },
     {
       key: 'actions',
@@ -143,12 +145,10 @@ export const FormsPage: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(f) => f.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin formularios"
+        label="Formularios"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay formularios"
         emptyDescription="Crea el primero con «Nuevo formulario»."
         toolbar={
           <TableToolbar

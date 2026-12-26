@@ -41,6 +41,14 @@ export function formatDate(iso?: string | null): string {
   return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** Para columnas estrechas: "25 dic 2026". */
+export function formatShortDate(iso?: string | null): string {
+  if (!iso) return '-';
+  const date = parseDate(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ');
+}
+
 /** Fecha y hora cortas: "17 dic 2026, 3:20 p. m.". */
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });

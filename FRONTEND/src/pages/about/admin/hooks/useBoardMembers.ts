@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useCrudResource } from '@/hooks/useCrudResource';
 import { toast } from 'sonner';
@@ -30,10 +30,6 @@ export function useBoardMembers(periodId: string) {
   });
   const { editing, closeForm } = crud;
 
-  useEffect(() => {
-    if (error) toast.error(error.message);
-  }, [error]);
-
   const submit = async (values: BoardMemberFormValues) => {
     const payload = {
       ...values, // avatar vacío = quitar la foto
@@ -53,5 +49,5 @@ export function useBoardMembers(periodId: string) {
     reload();
   };
 
-  return { ...crud, total: data?.length ?? 0, members: filterMembers(data ?? [], search, status), isLoading, search, setSearch, status, setStatus, submit };
+  return { ...crud, total: data?.length ?? 0, members: filterMembers(data ?? [], search, status), isLoading, error, reload, search, setSearch, status, setStatus, submit };
 }

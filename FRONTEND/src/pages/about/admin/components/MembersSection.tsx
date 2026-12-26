@@ -53,7 +53,7 @@ export const MembersSection: React.FC<{ periodId: string }> = ({ periodId }) => 
               )}
               {member.isActive === false && <Badge variant="secondary" className="md:hidden">Inactivo</Badge>}
             </div>
-            <p className="text-xs text-fg-muted mt-0.5">{member.role}</p>
+            <p className="text-sm text-fg-muted mt-0.5">{member.role}</p>
           </div>
         </div>
       ),
@@ -69,7 +69,7 @@ export const MembersSection: React.FC<{ periodId: string }> = ({ periodId }) => 
       header: 'Correo',
       hideOnMobile: true,
       render: (member) => (
-        <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-ceis-primary">
+        <a href={`mailto:${member.email}`} className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-ceis-primary">
           <Mail className="w-3.5 h-3.5" />
           <span className="truncate max-w-[130px] xl:max-w-[220px]">{member.email}</span>
         </a>
@@ -107,12 +107,20 @@ export const MembersSection: React.FC<{ periodId: string }> = ({ periodId }) => 
     <section aria-labelledby="junta-directiva" className="space-y-4">
       <SectionHeader id="junta-directiva" title="Junta Directiva" count={m.total} action={addButton} />
       <DataTable
+        label="Junta Directiva"
         columns={columns}
         data={pagination.pageItems}
         rowKey={(member) => member.id}
         isLoading={m.isLoading}
-        emptyTitle={isFiltered ? 'Ningún integrante coincide' : 'Este periodo aún no tiene junta directiva'}
-        emptyDescription={isFiltered ? 'Prueba con otra búsqueda o filtro.' : 'Agrega a la presidencia, la vicepresidencia y los demás cargos.'}
+        error={m.error}
+        onRetry={m.reload}
+        isFiltered={isFiltered}
+        onClearFilters={() => {
+          m.setSearch('');
+          m.setStatus('all');
+        }}
+        emptyTitle="Este periodo aún no tiene junta directiva"
+        emptyDescription="Agrega a la presidencia, la vicepresidencia y los demás cargos."
         toolbar={
           <TableToolbar
             search={{ value: m.search, onChange: m.setSearch, placeholder: 'Buscar por nombre, cargo o correo…' }}

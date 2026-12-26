@@ -143,7 +143,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
             </span>
           </div>
           {errors.permissions && (
-            <p className="text-xs text-rose-500 font-medium mb-2">{errors.permissions}</p>
+            <p role="alert" className="text-xs text-danger font-medium mb-2">{errors.permissions}</p>
           )}
 
           <div className="space-y-3">
@@ -157,7 +157,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
                   <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-surface-2 border-b border-border">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-fg">{module.label}</p>
-                      <p className="text-xs text-fg-muted truncate">{module.description}</p>
+                      <p className="text-sm text-fg-muted truncate">{module.description}</p>
                     </div>
                     <button
                       type="button"
@@ -194,7 +194,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
                           <span className="block text-sm font-medium text-fg">
                             {permission.label}
                           </span>
-                          <span className="block text-xs text-fg-muted">
+                          <span className="block text-sm text-fg-muted">
                             {permission.description}
                           </span>
                         </span>
@@ -208,7 +208,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({
         </div>
 
         {role?.isSystem && (
-          <p className="flex items-start gap-2 text-xs text-fg-muted bg-surface-3 rounded-xl p-3">
+          <p className="flex items-start gap-2 text-sm text-fg-muted bg-surface-3 rounded-xl p-3">
             <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             Este es un rol del sistema: puedes ajustar sus permisos y descripción, pero no
             renombrarlo ni eliminarlo.

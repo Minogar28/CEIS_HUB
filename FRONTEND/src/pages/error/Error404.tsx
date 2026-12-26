@@ -13,7 +13,7 @@ export const NotFound: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <main className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-udec-blue via-ceis-dark to-night p-6 text-center">
+    <main className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-ceis-dark p-6 text-center">
       <CircuitBackdrop variant="full" color="var(--color-circuit)" animated />
 
       <div className="max-w-4xl space-y-8">

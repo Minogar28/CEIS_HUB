@@ -13,7 +13,7 @@ import { NAV_GROUPS, usePublicHeader } from '@/layouts/hooks/usePublicHeader';
 const pill = (filled: boolean) =>
   cn(
     'relative isolate inline-flex h-9 cursor-pointer items-center gap-1 overflow-hidden rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200',
-    'before:absolute before:-inset-x-[10%] before:top-full before:-z-10 before:aspect-square before:rounded-full before:bg-ceis-dark before:transition-transform before:duration-300 before:ease-out hover:text-white hover:before:-translate-y-[70%] motion-reduce:before:transition-none',
+    'before:absolute before:-inset-x-[10%] before:top-full before:-z-10 before:aspect-square before:rounded-full before:bg-ceis-dark before:transition-transform before:duration-200 before:ease-out hover:text-white hover:before:-translate-y-[70%] motion-reduce:before:transition-none',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary',
     filled ? 'bg-ceis-dark text-white' : 'text-fg'
   );
@@ -43,7 +43,7 @@ export const PublicHeader: React.FC = () => {
 
       <header
         className={cn(
-          'sticky top-0 z-50 h-16 transition-transform duration-300',
+          'sticky top-0 z-50 h-16 transition-transform duration-200',
           isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
         )}
       >
@@ -103,7 +103,7 @@ export const PublicHeader: React.FC = () => {
                   </Link>
                   <Link
                     to={ROUTES.register}
-                    className="inline-flex h-9 items-center rounded-xl bg-ceis-dark px-3.5 text-sm font-semibold text-white transition-colors hover:bg-udec-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary"
+                    className="inline-flex h-9 items-center rounded-xl bg-ceis-dark px-3.5 max-[23rem]:hidden text-sm font-semibold text-white transition-colors hover:bg-udec-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary"
                   >
                     Registrarme
                   </Link>
@@ -128,8 +128,9 @@ export const PublicHeader: React.FC = () => {
             id="menu-publico"
             inert={!menuOpen}
             className={cn(
-              'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
-              menuOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+              'grid transition-[grid-template-rows] ease-out motion-reduce:transition-none',
+              // Abre en 220 ms y cierra antes
+              menuOpen ? 'grid-rows-[1fr] duration-[220ms]' : 'grid-rows-[0fr] duration-150'
             )}
           >
             <div className="overflow-hidden">
@@ -140,7 +141,7 @@ export const PublicHeader: React.FC = () => {
                       key={group.id}
                       aria-label={group.name}
                       className={cn(
-                        'min-w-0 rounded-xl p-4 text-white transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none lg:min-h-56 lg:basis-0 lg:p-5',
+                        'min-w-0 rounded-xl p-4 text-white transition-[flex-grow] duration-200 ease-out motion-reduce:transition-none lg:min-h-56 lg:basis-0 lg:p-5',
                         openGroup === group.id ? 'lg:grow-[1.6]' : 'lg:grow',
                         CARD_COLORS[index]
                       )}
@@ -157,7 +158,7 @@ export const PublicHeader: React.FC = () => {
                             >
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-semibold">{link.name}</span>
-                                <span className="block truncate text-xs text-white/80">{link.hint}</span>
+                                <span className="block truncate text-[13px] text-white/80">{link.hint}</span>
                               </span>
                               <ArrowUpRight className="h-4 w-4 shrink-0 text-white/80 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" aria-hidden />
                             </Link>
@@ -183,6 +184,12 @@ export const PublicHeader: React.FC = () => {
                   {!isAuthenticated && (
                     <Link to={ROUTES.login} onClick={closeMenu} className={menuAction}>
                       <LogIn className="h-4 w-4" /> Iniciar sesión
+                    </Link>
+                  )}
+                  {!isAuthenticated && (
+                    // En pantallas de 320 px no cabe en la barra
+                    <Link to={ROUTES.register} onClick={closeMenu} className={cn(menuAction, 'min-[23rem]:hidden')}>
+                      Registrarme
                     </Link>
                   )}
                 </div>

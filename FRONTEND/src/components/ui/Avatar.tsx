@@ -12,7 +12,7 @@ export interface AvatarProps {
 }
 
 const SIZES = {
-  xs: 'w-7 h-7 text-[10px]',
+  xs: 'w-7 h-7 text-xs',
   sm: 'w-9 h-9 text-xs',
   md: 'w-11 h-11 text-sm',
   lg: 'w-16 h-16 text-lg',

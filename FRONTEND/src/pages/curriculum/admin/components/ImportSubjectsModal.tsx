@@ -176,7 +176,7 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-fg">{file ? file.name : 'Elige o arrastra el archivo .xlsx'}</span>
-            <span className="block text-xs text-fg-muted">{file ? formatBytes(file.size) : 'Máximo 2 MB y 500 filas'}</span>
+            <span className="block text-sm text-fg-muted">{file ? formatBytes(file.size) : 'Máximo 2 MB y 500 filas'}</span>
           </span>
         </button>
         <input
@@ -202,7 +202,7 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
             >
               <input type="radio" name="import-mode" value={m.value} checked={mode === m.value} onChange={() => changeMode(m.value)} className="sr-only" />
               <span className="block text-sm font-semibold text-fg">{m.title}</span>
-              <span className="block text-xs text-fg-muted">{m.description}</span>
+              <span className="block text-sm text-fg-muted">{m.description}</span>
             </label>
           ))}
         </fieldset>
@@ -214,7 +214,7 @@ export const ImportSubjectsModal: React.FC<ImportSubjectsModalProps> = ({ curric
               Se eliminarán {plural(preview.deleted, 'asignatura que no está', 'asignaturas que no están')} en el archivo
               {preview.deletedResources > 0 && ` y ${plural(preview.deletedResources, 'recurso', 'recursos')} de su guía de estudio`}.
             </h3>
-            <p className="text-xs text-amber-800 dark:text-amber-200">
+            <p className="text-sm text-amber-800 dark:text-amber-200">
               Las asignaturas que siguen en el archivo se actualizan por código y conservan sus recursos
               {preview.created > 0 && `; se crean ${preview.created} nuevas`}. Si no quieres borrar nada, usa «Combinar».
             </p>

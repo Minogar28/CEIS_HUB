@@ -38,7 +38,7 @@ export const DocumentItems: React.FC<{ doc: DocumentsState }> = ({ doc }) =>
           <p className="text-sm font-medium text-fg line-clamp-2 break-words" title={item.name}>
             {item.name}
           </p>
-          <p className="text-xs text-fg-muted mt-1">
+          <p className="text-sm text-fg-muted mt-1">
             {item.kind === 'folder' ? 'Carpeta' : formatBytes(item.size ?? 0)}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
@@ -73,7 +73,7 @@ export const DocumentItems: React.FC<{ doc: DocumentsState }> = ({ doc }) =>
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-fg truncate">{item.name}</p>
-            <p className="text-xs text-fg-muted">
+            <p className="text-sm text-fg-muted">
               {item.kind === 'folder' ? 'Carpeta' : formatBytes(item.size ?? 0)} ·{' '}
               {formatDate(item.updatedAt)}
             </p>

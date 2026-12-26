@@ -59,7 +59,7 @@ export const Pillars: React.FC<SectionProps> = ({ section }) => (
           </div>
           <div className="space-y-1.5 min-w-0">
             <h3 className="font-bold text-base text-fg">{pillar.title}</h3>
-            <p className="text-xs text-fg-muted leading-relaxed">{pillar.description}</p>
+            <p className="text-sm text-fg-muted leading-relaxed">{pillar.description}</p>
           </div>
         </Card>
       ))}
@@ -142,11 +142,11 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
     <section className="space-y-6">
       <Heading title={section.title} subtitle={section.subtitle} centered />
       {several ? (
-        // Las tarjetas llevan texto: las laterales casi no se atenúan ni oscurecen para que se sigan leyendo
-        <CoverflowCarousel autoplay={6000} aria-label={section.title || 'Direcciones'} rotate={30} depth={120} fade={0.1} dim={0}>
+        // Las tarjetas llevan texto: las laterales no se atenúan y casi no se meten detrás de la elegida
+        <CoverflowCarousel autoplay={6000} aria-label={section.title || 'Direcciones'} rotate={24} depth={100} overlap={0.04}>
           <CarouselContent className="gap-4 sm:gap-6">
             {items.map((item, i) => (
-              <CoverflowItem key={i} className="h-64 basis-[72%] sm:h-72 sm:basis-1/2 lg:basis-[38%]">
+              <CoverflowItem key={i} className="h-80 basis-[78%] sm:h-80 sm:basis-1/2 lg:basis-[38%]">
                 <Card className="flex h-full flex-col items-center gap-3 p-4 text-center sm:p-5">
                   {item.image && (
                     <img
@@ -157,8 +157,8 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
                       className="h-20 w-20 rounded-full object-cover shadow-md sm:h-24 sm:w-24"
                     />
                   )}
-                  <h3 className="font-bold text-sm text-fg leading-snug">{item.title}</h3>
-                  <p className="text-xs text-fg-muted leading-relaxed">{item.description}</p>
+                  <h3 className="font-bold text-base text-fg leading-snug">{item.title}</h3>
+                  <p className="text-sm text-fg-muted leading-relaxed">{item.description}</p>
                 </Card>
               </CoverflowItem>
             ))}
@@ -179,8 +179,8 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
               {item.image && (
                 <img src={mediaUrl(item.image)} alt={`Emblema de la ${item.title}`} className="w-24 h-24 rounded-full object-cover shadow-md" loading="lazy" />
               )}
-              <h3 className="font-bold text-sm text-fg leading-snug">{item.title}</h3>
-              <p className="text-xs text-fg-muted leading-relaxed">{item.description}</p>
+              <h3 className="font-bold text-base text-fg leading-snug">{item.title}</h3>
+              <p className="text-sm text-fg-muted leading-relaxed">{item.description}</p>
             </Card>
           ))}
         </div>
@@ -239,12 +239,12 @@ export const CommitteesSection: React.FC<CommitteesSectionProps> = ({ section, m
           <Card key={i} className="p-6 flex flex-col gap-4">
             <div className="space-y-1">
               <h3 className="font-bold text-base text-fg">{committee.title}</h3>
-              <p className="text-xs text-fg-muted leading-relaxed">{committee.description}</p>
+              <p className="text-sm text-fg-muted leading-relaxed">{committee.description}</p>
             </div>
             {committee.points.length > 0 && (
               <div className="space-y-2 pt-3 border-t border-border">
                 <h4 className="text-xs font-semibold text-fg">Responsabilidades clave</h4>
-                <ul className="space-y-1.5 text-xs text-fg-muted">
+                <ul className="space-y-1.5 text-sm text-fg-muted">
                   {committee.points.map((point, j) => (
                     <li key={j} className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-ceis-primary shrink-0 mt-0.5" aria-hidden />
@@ -258,9 +258,9 @@ export const CommitteesSection: React.FC<CommitteesSectionProps> = ({ section, m
               <div className="mt-auto flex items-center gap-3 pt-3 border-t border-border">
                 <Avatar name={committee.badge} src={leader?.photo} size="sm" />
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">Líder</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Líder</p>
                   <p className="truncate text-sm font-semibold text-fg">{committee.badge}</p>
-                  {leader?.detail && <p className="truncate text-xs text-fg-muted">{leader.detail}</p>}
+                  {leader?.detail && <p className="truncate text-sm text-fg-muted">{leader.detail}</p>}
                 </div>
               </div>
             )}
@@ -285,7 +285,7 @@ export const DocumentsSection: React.FC<SectionProps & { documents: PublicDocume
                 <span className="text-xs text-fg-muted tabular-nums">{formatBytes(doc.size)}</span>
               </div>
               <h3 className="font-bold text-sm text-fg leading-snug break-words">{doc.name}</h3>
-              {doc.description && <p className="text-xs text-fg-muted leading-relaxed">{doc.description}</p>}
+              {doc.description && <p className="text-sm text-fg-muted leading-relaxed">{doc.description}</p>}
             </div>
             <a
               href={mediaUrl(doc.url)}

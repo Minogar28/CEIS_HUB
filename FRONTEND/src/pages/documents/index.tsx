@@ -89,7 +89,7 @@ export const DocumentManager: React.FC = () => {
       <UploadProgress doc={doc} />
 
       {doc.searchResults && (
-        <p className="text-xs text-fg-muted mb-3">
+        <p className="text-sm text-fg-muted mb-3">
           {doc.searchResults.length} resultado(s) para «{doc.searchTerm}» en todo el repositorio.
         </p>
       )}
@@ -134,9 +134,9 @@ export const DocumentManager: React.FC = () => {
         onPageChange={doc.pagination.setPage}
       />
 
-      <p className="mt-4 text-xs text-fg-muted bg-surface-3 rounded-xl p-3.5 leading-relaxed">
-        <strong className="text-fg">Cómo se conecta con Google:</strong> el backend usa una cuenta de servicio con acceso a la carpeta compartida del consejo.
-        El navegador nunca recibe credenciales de Google ni el identificador de la carpeta raíz.
+      <p className="mt-4 text-sm text-fg-muted bg-surface-3 rounded-xl p-3.5 leading-relaxed">
+        <strong className="text-fg">Dónde quedan los archivos:</strong> en el almacenamiento del consejo. Para crear documentos de Google, conecta la
+        cuenta en Configuración → Google. Tu navegador nunca recibe las credenciales de Google.
       </p>
 
       <DocumentDialogs doc={doc} />

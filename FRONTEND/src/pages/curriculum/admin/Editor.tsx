@@ -51,12 +51,12 @@ export const CurriculumEditor: React.FC = () => {
         <div className="min-w-0">
           <span className="font-semibold text-fg">{s.name}</span>
           {s.isElective && <Badge variant="info" className="ml-2">Electiva</Badge>}
-          <span className="block text-xs text-fg-muted tabular-nums">{s.code}</span>
+          <span className="block text-sm text-fg-muted tabular-nums">{s.code}</span>
         </div>
       ),
     },
-    { key: 'semester', header: 'Sem.', render: (s) => <span className="tabular-nums">{s.semester}</span> },
-    { key: 'credits', header: 'Créditos', render: (s) => <span className="tabular-nums">{s.credits}</span> },
+    { key: 'semester', header: 'Semestre', numeric: true, render: (s) => <span className="tabular-nums">{s.semester}</span> },
+    { key: 'credits', header: 'Créditos', numeric: true, render: (s) => <span className="tabular-nums">{s.credits}</span> },
     { key: 'area', header: 'Área', hideOnMobile: true, render: (s) => <span className="text-fg-muted">{s.areaLabel}</span> },
     {
       key: 'prerequisites',
@@ -117,12 +117,19 @@ export const CurriculumEditor: React.FC = () => {
       />
 
       <DataTable
+        label="Asignaturas del pensum"
         columns={columns}
         data={pagination.pageItems}
         rowKey={(s) => s.id ?? s.code}
         isLoading={e.resource.isLoading && !curriculum}
-        emptyTitle={e.subjects.length ? 'Ninguna asignatura coincide' : 'Este pensum aún no tiene asignaturas'}
-        emptyDescription={e.subjects.length ? 'Prueba con otro filtro.' : 'Añádelas una por una o súbelas todas desde un archivo de Excel.'}
+        isFiltered={Boolean(e.search) || e.semester !== 'all' || e.area !== 'all'}
+        onClearFilters={() => {
+          e.setSearch('');
+          e.setSemester('all');
+          e.setArea('all');
+        }}
+        emptyTitle="Este pensum aún no tiene asignaturas"
+        emptyDescription="Añádelas una por una o súbelas todas desde un archivo de Excel."
         toolbar={
           <TableToolbar
             search={{ value: e.search, onChange: e.setSearch, placeholder: 'Buscar por nombre o código…' }}

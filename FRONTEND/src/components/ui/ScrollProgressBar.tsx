@@ -27,7 +27,7 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({ className 
       )}
     >
       <div
-        className="h-full bg-gradient-to-r from-ceis-primary via-ceis-secondary to-ceis-accent transition-all duration-75 ease-out"
+        className="h-full bg-ceis-primary transition-all duration-75 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

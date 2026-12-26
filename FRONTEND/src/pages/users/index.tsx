@@ -1,5 +1,6 @@
 import React from 'react';
 import { Crown, Pencil, Plus, Trash2 } from 'lucide-react';
+import { tableProps } from '@/hooks/usePaginatedList';
 import { PageHeader } from '@/layouts/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -51,7 +52,7 @@ export const Users: React.FC = () => {
                 />
               )}
             </div>
-            <p className="text-xs text-fg-muted truncate">{user.email}</p>
+            <p className="text-sm text-fg-muted truncate">{user.email}</p>
           </div>
         </div>
       ),
@@ -92,7 +93,7 @@ export const Users: React.FC = () => {
       sortable: true,
       hideOnMobile: true,
       render: (user) => (
-        <span className="text-xs text-fg-muted">
+        <span className="text-sm text-fg-muted whitespace-nowrap">
           {user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Nunca'}
         </span>
       ),
@@ -148,13 +149,11 @@ export const Users: React.FC = () => {
 
       <DataTable
         columns={columns}
-        data={list.items}
         rowKey={(user) => user.id}
-        isLoading={list.isLoading}
-        sort={list.sort}
-        onSortChange={list.setSort}
-        emptyTitle="Sin usuarios que coincidan"
-        emptyDescription="Ajusta la búsqueda o los filtros para ver otros resultados."
+        label="Usuarios"
+        {...tableProps(list)}
+        emptyTitle="Aún no hay usuarios"
+        emptyDescription="Crea la primera cuenta con «Nuevo usuario»."
         toolbar={
           <TableToolbar
             search={{ value: list.params.search ?? '', onChange: (search) => list.setParams({ search }), placeholder: 'Buscar por nombre, correo o código…' }}

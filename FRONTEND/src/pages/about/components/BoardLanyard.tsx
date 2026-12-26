@@ -81,7 +81,7 @@ export const BoardLanyard: React.FC<{ member: BoardMember; period: string }> = (
         ))}
     </div>
     {images && hasFastWebGL() && (
-      <p className="mt-2 text-center text-xs text-fg-muted">Arrastra el carné para moverlo o tócalo para ver el reverso.</p>
+      <p className="mt-2 text-center text-sm text-fg-muted">Arrastra el carné para moverlo o tócalo para ver el reverso.</p>
     )}
     </>
   );

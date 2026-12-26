@@ -28,6 +28,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ showName = false, onOp
   const [open, setOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
   // En el sitio público el menú también lleva al panel, si la cuenta tiene algo que administrar
   const inPanel = useLocation().pathname.startsWith(ROUTES.adminDashboard);
@@ -55,6 +56,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ showName = false, onOp
   return (
     <div ref={ref} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls="menu-cuenta"
@@ -84,10 +86,10 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ showName = false, onOp
       </button>
 
       {open && (
-        <div id="menu-cuenta" className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-border bg-surface p-1.5 animate-fade-in">
+        <div id="menu-cuenta" className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-border bg-surface p-1.5 animate-menu-in">
           <div className="mb-1 border-b border-border px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-semibold text-fg">{user.name}</p>
-            <p className="truncate text-xs text-fg-muted">{role}</p>
+            <p className="truncate text-sm text-fg-muted">{role}</p>
           </div>
           <Link to={ROUTES.profile} onClick={close} className={itemClass}>
             <UserRound className="h-4 w-4 text-fg-muted" /> Perfil
@@ -101,6 +103,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ showName = false, onOp
             type="button"
             className={itemClass}
             onClick={() => {
+              // El diálogo devolverá el foco al botón de la cuenta, no a esta opción que desaparece
+              triggerRef.current?.focus();
               close();
               setChangingPassword(true);
             }}

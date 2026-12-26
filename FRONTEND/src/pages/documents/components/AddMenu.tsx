@@ -67,7 +67,7 @@ export const AddMenu: React.FC<{ options: AddMenuOption[] }> = ({ options }) => 
           role="menu"
           aria-label="Agregar"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-3rem)] rounded-2xl border border-border bg-surface p-1.5 shadow-xl animate-fade-in"
+          className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-3rem)] rounded-2xl border border-border bg-surface p-1.5 shadow-xl animate-menu-in"
         >
           {options.map(({ label, description, icon: Icon, onSelect }) => (
             <button
@@ -75,6 +75,8 @@ export const AddMenu: React.FC<{ options: AddMenuOption[] }> = ({ options }) => 
               type="button"
               role="menuitem"
               onClick={() => {
+                // El diálogo que se abra devolverá el foco aquí, no a una opción que ya no existe
+                buttonRef.current?.focus();
                 setOpen(false);
                 onSelect();
               }}
@@ -83,7 +85,7 @@ export const AddMenu: React.FC<{ options: AddMenuOption[] }> = ({ options }) => 
               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ceis-primary" aria-hidden />
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-fg">{label}</span>
-                <span className="block text-xs text-fg-muted">{description}</span>
+                <span className="block text-[13px] text-fg-muted">{description}</span>
               </span>
             </button>
           ))}

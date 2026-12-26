@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollProgressBar } from '@/components/ui/ScrollProgressBar';
 import { useSiteSection, useSiteSections } from '@/hooks/useSiteModules';
-import { ContactBanner } from '@/pages/home/components/HomeSections';
+import { ContactBanner } from '@/pages/home/components/ContactBanner';
 import type { SiteSection } from '@/types/site.types';
 import { useAboutCeis } from './hooks/useAboutCeis';
 import {

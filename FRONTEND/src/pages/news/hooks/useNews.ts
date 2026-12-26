@@ -1,3 +1,6 @@
+import { FROM_LIST } from '@/hooks/useContentDetail';
+import { detailPath } from '@/helpers/contentDetail';
+import { ROUTES } from '@/routes/routes';
 import { useEffect, useMemo, useState } from 'react';
 import type { HeroSlide } from '@/components/ui/HeroCarousel';
 import { newsToHeroSlide } from '@/helpers/heroSlides';
@@ -21,7 +24,6 @@ const loadHeroArticles = () => listNews({ limit: 3 }).then((r) => r.data);
 export function useNews() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>(ALL);
-  const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const featured = useSiteSection('news', 'featured');
   const featuredEyebrow = featured?.eyebrow ?? '';
   const search = useDebouncedValue(searchTerm.trim());
@@ -38,7 +40,7 @@ export function useNews() {
       (hero.data ?? []).map((article) =>
         newsToHeroSlide(
           article,
-          { label: 'Leer comunicado completo', onClick: () => setActiveArticle(article), variant: 'solid', icon: 'arrow' },
+          { label: 'Leer comunicado completo', to: detailPath(ROUTES.news, article), state: FROM_LIST, variant: 'solid', icon: 'arrow' },
           featuredEyebrow
         )
       ),
@@ -52,8 +54,6 @@ export function useNews() {
     setSearchTerm,
     selectedCategory,
     setSelectedCategory,
-    activeArticle,
-    setActiveArticle,
     news: list.items,
     page: list.page,
     totalPages: list.totalPages,

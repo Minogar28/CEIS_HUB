@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ListTree, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -43,11 +44,11 @@ export const CurriculaAdmin: React.FC = () => {
       render: (c) => (
         <Link to={buildPath(ROUTES.adminCurriculumEdit, { id: c.id })} className="group block min-w-0">
           <span className="font-semibold text-fg group-hover:text-ceis-primary">{c.name}</span>
-          <span className="block text-xs text-fg-muted">{c.code}</span>
+          <span className="block text-sm text-fg-muted">{c.code}</span>
         </Link>
       ),
     },
-    { key: 'year', header: 'Año de creación', render: (c) => <span className="tabular-nums">{c.year}</span> },
+    { key: 'year', header: 'Año de creación', numeric: true, render: (c) => <span className="tabular-nums">{c.year}</span> },
     { key: 'shift', header: 'Jornada', render: (c) => CURRICULUM_SHIFT_LABELS[c.shift] ?? '—' },
     {
       key: 'status',
@@ -70,10 +71,13 @@ export const CurriculaAdmin: React.FC = () => {
       className: 'text-right w-px',
       render: (c) => (
         <div className="flex items-center justify-end gap-1">
-          <Link to={buildPath(ROUTES.adminCurriculumEdit, { id: c.id })}>
-            <IconButton label="Ver y editar asignaturas">
-              <ListTree className="h-4 w-4" />
-            </IconButton>
+          <Link
+            to={buildPath(ROUTES.adminCurriculumEdit, { id: c.id })}
+            aria-label="Ver y editar asignaturas"
+            title="Ver y editar asignaturas"
+            className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'p-2' })}
+          >
+            <ListTree className="h-4 w-4" />
           </Link>
           <Can do={PERMISSIONS.CURRICULA_UPDATE}>
             <IconButton label="Editar datos del pensum" onClick={() => setEditing(c)}>
@@ -105,12 +109,20 @@ export const CurriculaAdmin: React.FC = () => {
       />
 
       <DataTable
+        label="Versiones del pensum"
         columns={columns}
         data={pagination.pageItems}
         rowKey={(c) => c.id}
         isLoading={list.isLoading}
-        emptyTitle={curricula.length ? 'Ningún pensum coincide' : 'Aún no hay pensums'}
-        emptyDescription={curricula.length ? 'Prueba con otro filtro.' : 'Crea el primero y añade sus asignaturas a mano o desde un archivo de Excel.'}
+        error={list.error}
+        onRetry={list.reload}
+        isFiltered={Boolean(search) || status !== 'all'}
+        onClearFilters={() => {
+          setSearch('');
+          setStatus('all');
+        }}
+        emptyTitle="Aún no hay pensums"
+        emptyDescription="Crea el primero y añade sus asignaturas a mano o desde un archivo de Excel."
         toolbar={
           <TableToolbar
             search={{ value: search, onChange: setSearch, placeholder: 'Buscar por nombre, código o año…' }}

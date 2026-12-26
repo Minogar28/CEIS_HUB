@@ -1,3 +1,5 @@
+import { ROUTES } from '@/routes/routes';
+import { detailPath } from '@/helpers/contentDetail';
 import React, { useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -25,10 +27,12 @@ const MAX_PER_CELL = 3;
 export interface ContentCalendarProps extends CalendarFilters {
   /** Controles junto a Mes/Semana (p. ej. el icono de filtros). */
   actions?: React.ReactNode;
+  /** En el sitio cada entrada enlaza a su página; en el panel se abre sin salir de él. */
+  linkToDetail?: boolean;
 }
 
 /** Calendario de eventos y noticias: mes o semana, con el detalle de cada elemento. */
-export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...filters }) => {
+export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, linkToDetail = true, ...filters }) => {
   const c = useContentCalendar(filters);
   const registration = useEventRegistration(c.reload);
   const [event, setEvent] = useState<AcademicEvent | null>(null);
@@ -39,6 +43,11 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
   const agendaDay = c.byDay.has(selectedDay) ? selectedDay : c.anchor;
   const agenda = c.byDay.get(agendaDay) ?? [];
 
+  const hrefFor = (item: CalendarItem) => {
+    if (!linkToDetail) return undefined;
+    const found = item.kind === 'event' ? c.findEvent(item.id) : c.findNews(item.id);
+    return found ? detailPath(item.kind === 'event' ? ROUTES.events : ROUTES.news, found) : undefined;
+  };
   const open = (item: CalendarItem) => (item.kind === 'event' ? setEvent(c.findEvent(item.id)) : setArticle(c.findNews(item.id)));
   const dayNumber = (day: string) => (
     <span
@@ -97,7 +106,7 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
                 {dayNumber(day)}
               </p>
               {c.byDay.get(day)!.map((item) => (
-                <CalendarEntry key={`${item.kind}-${item.id}`} item={item} onOpen={open} />
+                <CalendarEntry key={`${item.kind}-${item.id}`} item={item} to={hrefFor(item)} onOpen={open} />
               ))}
             </li>
           ))}
@@ -148,7 +157,7 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
                         <div className="hidden space-y-1 sm:block">
                           {dayNumber(day)}
                           {items.slice(0, MAX_PER_CELL).map((item) => (
-                            <CalendarEntry key={`${item.kind}-${item.id}`} item={item} onOpen={open} compact />
+                            <CalendarEntry key={`${item.kind}-${item.id}`} item={item} to={hrefFor(item)} onOpen={open} compact />
                           ))}
                           {hidden > 0 && (
                             <button
@@ -175,7 +184,7 @@ export const ContentCalendar: React.FC<ContentCalendarProps> = ({ actions, ...fi
             <h3 className="text-sm font-semibold text-fg">{formatDate(agendaDay)}</h3>
             {agenda.length === 0 && <p className="text-sm text-fg-muted">Nada programado este día.</p>}
             {agenda.map((item) => (
-              <CalendarEntry key={`${item.kind}-${item.id}`} item={item} onOpen={open} />
+              <CalendarEntry key={`${item.kind}-${item.id}`} item={item} to={hrefFor(item)} onOpen={open} />
             ))}
           </div>
         </>

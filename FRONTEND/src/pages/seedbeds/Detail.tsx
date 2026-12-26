@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -144,7 +145,7 @@ export const SeedbedDetail: React.FC = () => {
                               {tutor.email}
                             </a>
                             {tutor.department && (
-                              <span className="block text-xs text-fg-muted">{tutor.department}</span>
+                              <span className="block text-sm text-fg-muted">{tutor.department}</span>
                             )}
                           </div>
                         ))}
@@ -161,7 +162,7 @@ export const SeedbedDetail: React.FC = () => {
                     <>
                       {seedbed.leader.name}
                       {seedbed.leader.studentCode && (
-                        <span className="block text-xs text-fg-muted">Código {seedbed.leader.studentCode}</span>
+                        <span className="block text-sm text-fg-muted">Código {seedbed.leader.studentCode}</span>
                       )}
                     </>
                   }
@@ -230,10 +231,9 @@ export const SeedbedDetail: React.FC = () => {
                 )}
             </Card>
 
-            <Link to={ROUTES.seedbeds}>
-              <Button variant="outline" size="md" leftIcon={<ArrowLeft className="w-4 h-4" />} className="w-full">
-                Ver todos los semilleros
-              </Button>
+            <Link to={ROUTES.seedbeds} className={buttonClasses({ variant: 'outline', className: 'w-full' })}>
+              <ArrowLeft className="w-4 h-4" aria-hidden />
+              Ver todos los semilleros
             </Link>
           </div>
         </div>

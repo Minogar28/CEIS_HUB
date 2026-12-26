@@ -75,7 +75,7 @@ export const LineChart: React.FC<LineChartProps> = ({ points, unit, summary }) =
         {Array.from({ length: TICKS + 1 }, (_, i) => (max / TICKS) * i).map((tick) => (
           <g key={tick}>
             <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-border" strokeWidth={1} />
-            <text x={PAD.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-fg-muted text-[11px] tabular-nums">
+            <text x={PAD.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-fg-muted text-xs tabular-nums">
               {tick.toLocaleString('es-CO')}
             </text>
           </g>
@@ -86,7 +86,7 @@ export const LineChart: React.FC<LineChartProps> = ({ points, unit, summary }) =
             x={x(i)}
             y={HEIGHT - 8}
             textAnchor={points.length === 1 ? 'middle' : i === 0 ? 'start' : i === last ? 'end' : 'middle'}
-            className="fill-fg-muted text-[11px]"
+            className="fill-fg-muted text-xs"
           >
             {points[i].label}
           </text>

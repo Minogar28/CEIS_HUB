@@ -12,9 +12,9 @@ export interface TableToolbarProps {
 
 /** Barra única de las tablas: búsqueda a la izquierda y un icono de filtros a la derecha. */
 export const TableToolbar: React.FC<TableToolbarProps> = ({ search, filters, children }) => (
-  <div className="flex items-center justify-between gap-3">
+  <div className="flex flex-wrap items-center justify-between gap-3">
     {search && (
-      <div className="min-w-0 flex-1 sm:max-w-sm">
+      <div className="min-w-0 flex-1 basis-56 sm:max-w-sm">
         <Input
           aria-label={search.label ?? 'Buscar'}
           placeholder={search.placeholder}

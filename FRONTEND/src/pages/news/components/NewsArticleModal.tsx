@@ -46,7 +46,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onC
           />
         )}
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
           <Badge variant="primary">{article.category}</Badge>
           <span className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" /> {formatDate(article.publishedAt)}
@@ -60,7 +60,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onC
           <Avatar name={article.author.name} src={article.author.avatar} size="sm" />
           <div className="leading-tight">
             <p className="text-sm font-semibold text-fg">{article.author.name}</p>
-            {article.author.role && <p className="text-xs text-fg-muted">{article.author.role}</p>}
+            {article.author.role && <p className="text-sm text-fg-muted">{article.author.role}</p>}
           </div>
         </div>
 
