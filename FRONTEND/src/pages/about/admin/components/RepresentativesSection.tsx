@@ -47,7 +47,7 @@ const RepresentativeChip: React.FC<{ rep: SemesterRepresentative; onEdit?: () =>
   );
 };
 
-/** Representantes del periodo: una fila por semestre con sus cuatro cupos. */
+/** Representantes del periodo: una fila por semestre con sus ocho cupos. */
 export const RepresentativesSection: React.FC<{ periodId: string }> = ({ periodId }) => {
   const r = useRepresentatives(periodId);
   const { hasPermission } = usePermissions();
@@ -132,6 +132,7 @@ export const RepresentativesSection: React.FC<{ periodId: string }> = ({ periodI
         <RepresentativeFormModal
           draft={r.draft}
           fullSemesters={r.full}
+          takenEmails={r.takenEmails}
           onClose={() => r.setDraft(null)}
           onSubmit={r.submit}
           onDelete={(rep) => {

@@ -82,7 +82,7 @@ describe('perfil propio: /api/auth/me', () => {
   });
 });
 
-describe('máximo 4 representantes por semestre', () => {
+describe('máximo 8 representantes por semestre', () => {
   it('cuenta las dos jornadas, también con altas simultáneas y al mover de semestre', async () => {
     const manager = await createUser({ permissions: PERMISSIONS });
     const t = auth(manager.token);
@@ -90,11 +90,11 @@ describe('máximo 4 representantes por semestre', () => {
     const add = (semester, shift) =>
       api().post('/api/ceis/semester-representatives').set(t).send({ periodId: period.body.id, semester, shift, name: `Rep ${unique()}`, email: `rep.${unique()}@unicartagena.edu.co`, studentCode: '0222017777' });
 
-    const results = await Promise.all(['day', 'night', 'day', 'night', 'day', 'night'].map((shift) => add(2, shift)));
-    expect(results.filter((r) => r.status === 201)).toHaveLength(4);
+    const results = await Promise.all(Array.from({ length: 10 }, (_, i) => add(2, i % 2 ? 'night' : 'day')));
+    expect(results.filter((r) => r.status === 201)).toHaveLength(8);
     const full = results.find((r) => r.status !== 201);
     expect(full.status).toBe(409);
-    expect(full.body).toMatchObject({ code: 'SEMESTER_FULL', fields: { semester: expect.stringContaining('4 representantes') } });
+    expect(full.body).toMatchObject({ code: 'SEMESTER_FULL', fields: { semester: expect.stringContaining('8 representantes') } });
 
     const other = await add(3, 'day');
     expect(other.status).toBe(201);

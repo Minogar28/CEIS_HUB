@@ -22,7 +22,7 @@ administra. Funciona si el estudiante encuentra lo vigente y si el consejo puede
 
 ## Operating Context
 
-La Junta Directiva cambia por periodos. Dentro de cada uno hay hasta cuatro representantes por semestre, entre jornada diurna y
+La Junta Directiva cambia por periodos. Dentro de cada uno hay hasta ocho representantes por semestre, entre jornada diurna y
 nocturna. Cada módulo del panel depende de los permisos de la persona.
 
 ## Capabilities and Constraints

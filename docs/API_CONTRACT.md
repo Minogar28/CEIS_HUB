@@ -274,12 +274,12 @@ Solo uno vigente. `groupPhotos` admite hasta 12 URL en orden; al editar, las que
 **`BoardMember`**: `{ id, periodId, name, role, semester, email, bio, avatar?, githubUrl?, linkedinUrl?, isExecutive, isActive, order }`.
 **`SemesterRepresentative`**: `{ id, periodId, semester (1-10), shift: 'day'|'night', name, email, photo?, isActive }`.
 
-**Cuenta de cada integrante y representante.** Al crear uno se envía también `studentCode` (8 a 12 dígitos, obligatorio; el
-correo también lo es en los representantes). El backend crea un usuario con ese correo, el rol `miembro-ceis` y la clave
+**Cuenta de cada integrante y representante.** Al crear uno se envía también `studentCode` (8 a 12 dígitos). Es obligatorio,
+salvo en un representante cuyo correo ya tiene cuenta; el correo lo es siempre. El backend crea un usuario con ese correo, el rol `miembro-ceis` y la clave
 inicial igual al código, marcado para cambiarla (`mustChangePassword: true` en `/auth/me` y en el login). Si el correo ya
 tiene cuenta, solo le suma el rol. La respuesta de `POST` trae `accountCreated`; con `ceis_members.read`, las lecturas traen
 también `studentCode` y `hasAccount` (el público nunca los ve). Cambiar el correo o el código en un `PATCH` vuelve a enlazar la cuenta.
-Máximo **4 por semestre y periodo**, sumando las dos jornadas: el quinto responde `409 SEMESTER_FULL`.
+Máximo **8 por semestre y periodo**, sumando las dos jornadas: el noveno responde `409 SEMESTER_FULL`.
 
 ---
 

@@ -50,6 +50,9 @@ const ensureAccount = async ({ name, email, studentCode }, actor, transaction) =
     return { userId: user.id, created: false };
   }
 
+  if (!studentCode) {
+    throw AppError.validation({ studentCode: 'Escribe el código estudiantil: es la contraseña inicial de su cuenta.' });
+  }
   const user = await userRepository.create(
     {
       username: await userRepository.uniqueUsername(email.split('@')[0], actor.companyId, { transaction }),
@@ -69,12 +72,9 @@ const ensureAccount = async ({ name, email, studentCode }, actor, transaction) =
   return { userId: user.id, created: true };
 };
 
-/** Al crear o editar: con correo y código se asegura la cuenta. Sin código no se puede crear. */
+/** Al crear o editar: con correo se asegura la cuenta. El código solo hace falta si hay que crearla. */
 const linkAccount = async (record, actor, transaction) => {
   if (!record.email) return { userId: record.userId ?? null, created: false };
-  if (!record.studentCode && !record.userId) {
-    throw AppError.validation({ studentCode: 'Escribe el código estudiantil: es la contraseña inicial de su cuenta.' });
-  }
   if (record.userId) {
     const linked = await userRepository.findById(record.userId, { transaction });
     if (linked && linked.email.toLowerCase() === record.email.toLowerCase()) return { userId: linked.id, created: false };

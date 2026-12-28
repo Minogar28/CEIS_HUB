@@ -29,7 +29,7 @@ const getOrFail = async (id, companyId, options) => {
 };
 
 /** Representantes por semestre en un periodo, entre las dos jornadas. Copia en FRONTEND/src/types/ceis.types.ts */
-const MAX_PER_SEMESTER = 4;
+const MAX_PER_SEMESTER = 8;
 
 const assertSlot = async (periodId, semester, transaction, exceptId) => {
   // Sin el bloqueo, dos altas a la vez verían el mismo cupo libre

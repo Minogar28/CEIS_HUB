@@ -19,7 +19,7 @@ export interface RepresentativeDraft {
   representative?: SemesterRepresentative;
 }
 
-/** Representantes de un periodo: hasta cuatro por semestre. */
+/** Representantes de un periodo: hasta ocho por semestre. */
 export function useRepresentatives(periodId: string) {
   const { data, isLoading, error, reload } = useAsyncResource(
     () => listRepresentatives({ periodId, includeInactive: true }),
@@ -50,6 +50,7 @@ export function useRepresentatives(periodId: string) {
     semesters,
     /** Semestres sin cupo: no se ofrecen en el formulario. */
     full: semesters.filter((s) => s.free === 0).map((s) => s.semester),
+    takenEmails: representatives.flatMap((rep) => (rep.email ? [rep.email.toLowerCase()] : [])),
     isLoading,
     error,
     reload,

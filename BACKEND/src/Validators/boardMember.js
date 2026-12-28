@@ -38,9 +38,9 @@ const representativeFields = {
   semester: z.coerce.number({ error: 'Selecciona un semestre' }).int().min(1, 'Entre 1 y 10').max(10, 'Entre 1 y 10'),
   shift: z.enum(['day', 'night'], { error: 'Selecciona la jornada' }),
   name: z.string({ error: 'El nombre es obligatorio' }).trim().min(3, 'El nombre es obligatorio').max(120),
-  // Con correo y código se le crea su cuenta (el código es la contraseña inicial)
+  // Si el correo aún no tiene cuenta, el servicio exige el código: es la contraseña inicial
   email,
-  studentCode,
+  studentCode: studentCode.optional(),
   photo: optionalImage,
   isActive: z.boolean().default(true),
 };

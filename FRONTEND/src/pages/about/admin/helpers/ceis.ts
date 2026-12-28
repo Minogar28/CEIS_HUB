@@ -1,4 +1,5 @@
 import { includesText } from '@/helpers/text';
+import type { UserAccount } from '@/types/security.types';
 import {
   MAX_REPRESENTATIVES_PER_SEMESTER,
   SEMESTERS,
@@ -36,6 +37,22 @@ export function bySemester(representatives: SemesterRepresentative[], shift: str
       free: Math.max(0, MAX_REPRESENTATIVES_PER_SEMESTER - all.length),
     };
   });
+}
+
+/** Código estudiantil válido, como en BACKEND/src/Validators/common.js */
+export const STUDENT_CODE = /^\d{8,12}$/;
+
+/** Datos del formulario que salen de una cuenta. Lo que la cuenta no tiene (o ya no tiene cupo) no se incluye. */
+export function accountToRepresentative(user: UserAccount, fullSemesters: number[]) {
+  const { semester, shift, studentCode } = user;
+  return {
+    name: user.name,
+    email: user.email,
+    studentCode: studentCode && STUDENT_CODE.test(studentCode) ? studentCode : '',
+    photo: user.avatarUrl ?? '',
+    ...(semester && SEMESTERS.includes(semester) && !fullSemesters.includes(semester) ? { semester: String(semester) } : {}),
+    ...(shift ? { shift } : {}),
+  };
 }
 
 /** Aviso tras registrar a alguien a quien se le creó su cuenta. */

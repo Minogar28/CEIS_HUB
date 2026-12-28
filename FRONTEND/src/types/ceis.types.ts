@@ -42,7 +42,7 @@ export type Shift = 'day' | 'night';
 export const SHIFT_LABELS: Record<Shift, string> = { day: 'Jornada diurna', night: 'Jornada nocturna' };
 
 /** Tope por semestre y periodo, sumando jornadas. Lo aplica BACKEND/src/Services/SemesterRepresentative */
-export const MAX_REPRESENTATIVES_PER_SEMESTER = 4;
+export const MAX_REPRESENTATIVES_PER_SEMESTER = 8;
 export const SEMESTERS = Array.from({ length: 10 }, (_, i) => i + 1);
 
 /** Representante estudiantil de un semestre (1-10) en una jornada. */

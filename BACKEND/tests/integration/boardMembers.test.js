@@ -98,6 +98,25 @@ describe('cuenta de cada integrante y representante', () => {
     expect((await login(existing.user.email, '0222013333')).status).toBe(401);
   });
 
+  it('un representante sale de una cuenta existente sin código; sin cuenta, el código es obligatorio', async () => {
+    const t = auth(manager.token);
+    const existing = await createUser({ roles: ['estudiante'] });
+    const rep = { semester: 7, shift: 'night', name: 'Cuenta Existente' };
+    const created = await api().post('/api/ceis/semester-representatives').set(t).send({ ...rep, email: existing.user.email });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ accountCreated: false, hasAccount: true, email: existing.user.email });
+    const session = await login(existing.user.email, PASSWORD);
+    expect(session.body.user.roles.map((r) => r.slug).sort()).toEqual(['estudiante', 'miembro-ceis']);
+
+    const fresh = { ...rep, email: `sin.cuenta.${unique()}@unicartagena.edu.co` };
+    const rejected = await api().post('/api/ceis/semester-representatives').set(t).send(fresh);
+    expect(rejected.status).toBe(422);
+    expect(rejected.body.fields.studentCode).toEqual(expect.any(String));
+    // Tampoco al pasar el cargo a un correo que no tiene cuenta
+    const moved = await api().patch(`/api/ceis/semester-representatives/${created.body.id}`).set(t).send({ email: fresh.email });
+    expect(moved.status).toBe(422);
+  });
+
   it('al cambiar la clave deja de pedirla', async () => {
     const email = `cambio.${unique()}@unicartagena.edu.co`;
     await api().post('/api/ceis/board-members').set(auth(manager.token))
