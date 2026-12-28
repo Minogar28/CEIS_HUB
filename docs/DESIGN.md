@@ -80,6 +80,7 @@ los circuitos y nada más: sin halos ni degradados decorativos.
 
 - **La tarjeta es para objetos independientes** (eventos, noticias, formularios, semilleros). Las comparaciones van en lista o tabla con divisores.
 - **Portada:** los eventos son una agenda (fecha en columna y traza de circuito con un nodo por evento; el lleno es el próximo); las noticias, una principal y una lista compacta.
+- **Representantes:** una pestaña por semestre y sus retratos en `ChromaGrid`, que toman color bajo el cursor; la jornada va en cada tarjeta.
 - **Inicio del panel:** primero lo que espera una acción, con su verbo; después los contadores en filas agrupadas como el menú.
 - **Una acción sólida por vista**; las secundarias van en contorno o texto.
 - **Estados:** cada vacío o error dice qué pasó y ofrece una salida.

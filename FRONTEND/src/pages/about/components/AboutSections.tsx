@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
-import { RepresentativesGrid } from '@/components/ceis/RepresentativesGrid';
+import { SemesterRepresentatives } from '@/components/ceis/SemesterRepresentatives';
 import { CoverflowGallery } from '@/components/dusk/CoverflowGallery';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -130,7 +130,7 @@ export const RepresentativesSection: React.FC<SectionProps & { representatives: 
   representatives.length === 0 ? null : (
     <section className="space-y-6">
       <Heading title={section.title} subtitle={section.subtitle} />
-      <RepresentativesGrid representatives={representatives} />
+      <SemesterRepresentatives representatives={representatives} />
     </section>
   );
 
