@@ -29,6 +29,10 @@
           {
             "label": "Sobre la Junta Directiva",
             "url": "/ceis"
+          },
+          {
+            "label": "Juegos",
+            "url": "/juegos"
           }
         ]
       },

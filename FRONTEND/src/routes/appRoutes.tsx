@@ -74,6 +74,8 @@ const GradeSimulator = lazy(() => import('@/pages/gradesimulator'));
 const Seedbeds = lazy(() => import('@/pages/seedbeds'));
 const SeedbedDetail = lazy(() => import('@/pages/seedbeds/Detail'));
 const AboutCeis = lazy(() => import('@/pages/about'));
+const Games = lazy(() => import('@/pages/juegos'));
+const CatGame = lazy(() => import('@/pages/juegos/atrapa-al-gato'));
 const Profile = lazy(() => import('@/pages/profile'));
 
 export const PUBLIC_ROUTES: RouteDef[] = [
@@ -91,6 +93,8 @@ export const PUBLIC_ROUTES: RouteDef[] = [
   { path: ROUTES.seedbedDetail, page: SeedbedDetail },
   { path: ROUTES.aboutCeis, page: AboutCeis },
   { path: ROUTES.contact, page: AboutCeis },
+  { path: ROUTES.games, page: Games },
+  { path: ROUTES.catGame, page: CatGame },
   { path: ROUTES.profile, page: Profile, requiresAuth: true },
 ];
 

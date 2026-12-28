@@ -13,6 +13,8 @@ export const ROUTES = {
   seedbedDetail: '/semilleros/:slug',
   aboutCeis: '/ceis',
   contact: '/contacto',
+  games: '/juegos',
+  catGame: '/juegos/atrapa-al-gato',
   profile: '/perfil',
 
   // Autenticación

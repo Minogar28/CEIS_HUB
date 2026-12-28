@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, Calendar, CalendarRange, Compass, FlaskConical, Home, Info, LogIn, Mail, Newspaper, UserPlus, type LucideIcon } from 'lucide-react';
+import { BookOpen, Calculator, Calendar, CalendarRange, Compass, FlaskConical, Gamepad2, Home, Info, LogIn, Mail, Newspaper, UserPlus, type LucideIcon } from 'lucide-react';
 import { PERMISSIONS } from '@/helpers/permissions';
 import { ROUTES } from './routes';
 
@@ -35,6 +35,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { id: 'seedbeds', label: 'Semilleros', hint: 'Grupos de investigación', path: ROUTES.seedbeds, icon: FlaskConical, group: 'academico', keywords: 'investigación líneas' },
   { id: 'about', label: 'Sobre el CEIS', hint: 'Junta Directiva y representantes', path: ROUTES.aboutCeis, icon: Info, group: 'ceis', keywords: 'comités estatutos documentos' },
   { id: 'contact', label: 'Contacto', hint: 'Escríbele al consejo', path: ROUTES.contact, icon: Mail, group: 'ceis', keywords: 'pqrs solicitud correo' },
+  { id: 'games', label: 'Juegos', hint: 'Una pausa entre clases', path: ROUTES.games, icon: Gamepad2, group: 'ceis', keywords: 'juego minijuego atrapa gato canasta' },
   { id: 'register', label: 'Registro de estudiante', hint: 'Crea tu cuenta institucional', path: ROUTES.register, icon: UserPlus },
   { id: 'login', label: 'Iniciar sesión', hint: 'Entra con tu correo institucional', path: ROUTES.login, icon: LogIn },
 ];

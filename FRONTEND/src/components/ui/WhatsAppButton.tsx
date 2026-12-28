@@ -1,5 +1,7 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useSiteFooter } from '@/hooks/useSiteFooter';
+import { ROUTES } from '@/routes/routes';
 
 /** Logo de WhatsApp en línea (Lucide no trae marcas): globo de chat con el teléfono. */
 const WhatsAppGlyph: React.FC<{ size: number }> = ({ size }) => (
@@ -12,10 +14,12 @@ const WhatsAppGlyph: React.FC<{ size: number }> = ({ size }) => (
 /**
  * "Únete" al canal o comunidad oficial de WhatsApp: un solo botón, flotante en todo el sitio público.
  * El enlace se pone en Configuración → Pie de página; sin enlace no se muestra nada.
+ * Dentro de un juego se oculta: en el celular taparía el área y se quedaría con los toques.
  */
 export const WhatsAppButton: React.FC = () => {
   const url = useSiteFooter()?.whatsappUrl;
-  if (!url) return null;
+  const { pathname } = useLocation();
+  if (!url || pathname.startsWith(`${ROUTES.games}/`)) return null;
 
   const label = 'Únete al canal de WhatsApp del CEIS';
   return (

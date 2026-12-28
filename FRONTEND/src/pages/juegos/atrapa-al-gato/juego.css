@@ -1,0 +1,69 @@
+/* Escena de "Atrapa al gato". El movimiento lo pone useCatGame con transform; aquí van los dibujos y los efectos. */
+.juego-area {
+  background: #b7a48b url('/juego-fondo.png') center bottom / cover no-repeat;
+  image-rendering: pixelated;
+}
+.dark .juego-area {
+  background-color: #6d6a8c;
+  background-image: url('/juego-fondo-noche.png');
+}
+
+.juego-gato {
+  width: var(--gato);
+  height: var(--gato);
+  background: center bottom / contain no-repeat;
+  transition: scale 260ms ease-in, opacity 260ms ease-in, translate 260ms ease-in;
+}
+/* Los dos gatos negros necesitan un borde claro contra el cielo de noche */
+.dark .juego-gato {
+  filter: drop-shadow(1px 0 0 #b6d6f3) drop-shadow(-1px 0 0 #b6d6f3) drop-shadow(0 -1px 0 #b6d6f3);
+}
+.juego-gato[data-fase='cae'] {
+  animation: juego-pataleo 420ms steps(2, jump-none) infinite alternate;
+  transition: none;
+}
+.juego-gato[data-fase='atrapado'] {
+  scale: 0.45;
+  translate: 0 45%;
+}
+.juego-gato[data-fase='escapado'] {
+  scale: 1.15 0.5;
+  translate: 0 25%;
+  opacity: 0;
+}
+@keyframes juego-pataleo {
+  from { rotate: -7deg; }
+  to { rotate: 7deg; }
+}
+
+.juego-canasta {
+  width: var(--canasta);
+  aspect-ratio: 96 / 52;
+}
+.juego-canasta > div {
+  height: 100%;
+  background: center / 100% 100% no-repeat;
+  transform-origin: bottom;
+  transition: scale 120ms ease-out, rotate 120ms ease-out, filter 120ms ease-out;
+}
+.juego-canasta[data-golpe='atrapado'] > div { scale: 1.12 0.86; }
+.juego-canasta[data-golpe='trampa'] > div { rotate: -8deg; filter: hue-rotate(-40deg) saturate(2); }
+
+.juego-aviso {
+  animation: juego-sube 800ms ease-out forwards;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 2px 2px #000;
+}
+@keyframes juego-sube {
+  from { translate: -50% 0; opacity: 1; }
+  70% { opacity: 1; }
+  to { translate: -50% -56px; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juego-gato[data-fase='cae'] { animation: none; }
+  .juego-gato, .juego-canasta > div { transition-property: opacity; }
+  @keyframes juego-sube {
+    from, 70% { translate: -50% 0; opacity: 1; }
+    to { translate: -50% 0; opacity: 0; }
+  }
+}
