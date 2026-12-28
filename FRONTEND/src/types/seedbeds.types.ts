@@ -62,6 +62,8 @@ export interface Seedbed {
    * vive como tutoredSeedbedId en el usuario, no en una tabla intermedia).
    */
   tutors: SeedbedTutor[];
+  /** Docentes a cargo por nombre; se muestran mientras no haya tutores con cuenta. */
+  teachers?: string[];
   /** Estudiante que lidera el semillero; código y correo solo para quien lo administra. */
   leader: {
     name: string;
@@ -71,7 +73,8 @@ export interface Seedbed {
   members: SeedbedMember[];
 
   status: SeedbedStatus;
-  foundedAt: string;
+  /** Ausente si no se conoce. */
+  foundedAt?: string;
   /** Cupos totales ofertados; null = sin límite definido. */
   capacity: number | null;
 

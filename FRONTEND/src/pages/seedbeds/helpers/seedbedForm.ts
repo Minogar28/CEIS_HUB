@@ -46,7 +46,7 @@ export function toFormValues(seedbed: Seedbed): SeedbedFormValues {
     description: seedbed.description,
     fullDescription: seedbed.fullDescription,
     status: seedbed.status,
-    foundedAt: seedbed.foundedAt.slice(0, 10),
+    foundedAt: seedbed.foundedAt?.slice(0, 10) ?? '',
     leaderName: seedbed.leader.name,
     // Solo llegan a quien administra el semillero (la ficha pública no los publica)
     leaderStudentCode: seedbed.leader.studentCode ?? '',

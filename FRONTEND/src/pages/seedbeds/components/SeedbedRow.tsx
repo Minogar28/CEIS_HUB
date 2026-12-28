@@ -15,7 +15,7 @@ export const SeedbedRow: React.FC<{ seedbed: Seedbed }> = ({ seedbed }) => (
     icon={FlaskConical}
     badges={
       <>
-        <Badge variant="primary">{seedbed.researchLine}</Badge>
+        {seedbed.researchLine && <Badge variant="primary">{seedbed.researchLine}</Badge>}
         <Badge variant={STATUS_VARIANT[seedbed.status]}>{SEEDBED_STATUS_LABEL[seedbed.status]}</Badge>
       </>
     }

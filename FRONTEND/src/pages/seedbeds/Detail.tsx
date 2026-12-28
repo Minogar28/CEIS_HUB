@@ -72,7 +72,7 @@ export const SeedbedDetail: React.FC = () => {
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <Badge variant="primary">{seedbed.researchLine}</Badge>
+              {seedbed.researchLine && <Badge variant="primary">{seedbed.researchLine}</Badge>}
               <Badge variant={STATUS_VARIANT[seedbed.status]}>{SEEDBED_STATUS_LABEL[seedbed.status]}</Badge>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight">{seedbed.acronym}</h1>
@@ -106,7 +106,7 @@ export const SeedbedDetail: React.FC = () => {
           <div className="lg:col-span-2 space-y-6">
             <Card className="p-6 sm:p-8">
               <h2 className="text-lg font-bold text-fg mb-3">Sobre el semillero</h2>
-              <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-line">{seedbed.fullDescription}</p>
+              <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-line">{seedbed.fullDescription || seedbed.description}</p>
 
               {seedbed.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-5 pt-5 border-t border-border">
@@ -131,7 +131,7 @@ export const SeedbedDetail: React.FC = () => {
               <div className="space-y-4">
                 <InfoRow
                   icon={<GraduationCap className="w-4 h-4" />}
-                  label={seedbed.tutors.length > 1 ? 'Docentes tutores' : 'Docente tutor'}
+                  label={(seedbed.tutors.length || (seedbed.teachers?.length ?? 0)) > 1 ? 'Docentes tutores' : 'Docente tutor'}
                   value={
                     seedbed.tutors.length > 0 ? (
                       <div className="space-y-2.5">
@@ -150,25 +150,37 @@ export const SeedbedDetail: React.FC = () => {
                           </div>
                         ))}
                       </div>
+                    ) : seedbed.teachers?.length ? (
+                      <div className="space-y-1">
+                        {seedbed.teachers.map((teacher) => (
+                          <div key={teacher}>{teacher}</div>
+                        ))}
+                      </div>
                     ) : (
                       <span className="text-fg-muted">Por asignar</span>
                     )
                   }
                 />
-                <InfoRow
-                  icon={<UserCircle className="w-4 h-4" />}
-                  label="Estudiante líder"
-                  value={
-                    <>
-                      {seedbed.leader.name}
-                      {seedbed.leader.studentCode && (
-                        <span className="block text-sm text-fg-muted">Código {seedbed.leader.studentCode}</span>
-                      )}
-                    </>
-                  }
-                />
-                <InfoRow icon={<Clock className="w-4 h-4" />} label="Horario" value={seedbed.meetingSchedule} />
-                <InfoRow icon={<MapPin className="w-4 h-4" />} label="Lugar de reunión" value={seedbed.meetingPlace} />
+                {seedbed.leader.name && (
+                  <InfoRow
+                    icon={<UserCircle className="w-4 h-4" />}
+                    label="Estudiante líder"
+                    value={
+                      <>
+                        {seedbed.leader.name}
+                        {seedbed.leader.studentCode && (
+                          <span className="block text-sm text-fg-muted">Código {seedbed.leader.studentCode}</span>
+                        )}
+                      </>
+                    }
+                  />
+                )}
+                {seedbed.meetingSchedule && (
+                  <InfoRow icon={<Clock className="w-4 h-4" />} label="Horario" value={seedbed.meetingSchedule} />
+                )}
+                {seedbed.meetingPlace && (
+                  <InfoRow icon={<MapPin className="w-4 h-4" />} label="Lugar de reunión" value={seedbed.meetingPlace} />
+                )}
                 <InfoRow
                   icon={<Users className="w-4 h-4" />}
                   label="Cupos"
@@ -178,20 +190,24 @@ export const SeedbedDetail: React.FC = () => {
                       : `${seedbed.members.length} de ${seedbed.capacity} ocupados`
                   }
                 />
-                <InfoRow
-                  icon={<CalendarDays className="w-4 h-4" />}
-                  label="Fundado"
-                  value={formatDate(seedbed.foundedAt)}
-                />
-                <InfoRow
-                  icon={<Mail className="w-4 h-4" />}
-                  label="Contacto"
-                  value={
-                    <a href={`mailto:${seedbed.contactEmail}`} className="text-ceis-primary hover:underline break-all">
-                      {seedbed.contactEmail}
-                    </a>
-                  }
-                />
+                {seedbed.foundedAt && (
+                  <InfoRow
+                    icon={<CalendarDays className="w-4 h-4" />}
+                    label="Fundado"
+                    value={formatDate(seedbed.foundedAt)}
+                  />
+                )}
+                {seedbed.contactEmail && (
+                  <InfoRow
+                    icon={<Mail className="w-4 h-4" />}
+                    label="Contacto"
+                    value={
+                      <a href={`mailto:${seedbed.contactEmail}`} className="text-ceis-primary hover:underline break-all">
+                        {seedbed.contactEmail}
+                      </a>
+                    }
+                  />
+                )}
               </div>
 
               {seedbed.socialLinks &&

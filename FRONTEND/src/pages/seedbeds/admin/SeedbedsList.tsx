@@ -66,7 +66,7 @@ export const SeedbedsList: React.FC = () => {
         <span className="text-sm text-fg-muted">
           {seedbed.tutors.length > 0
             ? seedbed.tutors.map((t) => t.name).join(', ')
-            : 'Sin asignar'}
+            : seedbed.teachers?.join(', ') || 'Sin asignar'}
         </span>
       ),
     },

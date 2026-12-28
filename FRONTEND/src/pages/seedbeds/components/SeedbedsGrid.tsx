@@ -27,8 +27,8 @@ const SeedbedBody: React.FC<{ seedbed: Seedbed }> = ({ seedbed }) => (
       </Link>
     </h2>
     <p className="mt-1 text-sm text-fg-muted">
-      <span className="font-semibold text-ceis-dark dark:text-ceis-secondary">{seedbed.acronym}</span> ·{' '}
-      {seedbed.researchLine}
+      <span className="font-semibold text-ceis-dark dark:text-ceis-secondary">{seedbed.acronym}</span>
+      {seedbed.researchLine && ` · ${seedbed.researchLine}`}
     </p>
     <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-fg-muted">{seedbed.description}</p>
     <div className="mt-auto flex items-end justify-between gap-3 pt-5">
@@ -38,14 +38,18 @@ const SeedbedBody: React.FC<{ seedbed: Seedbed }> = ({ seedbed }) => (
           {seedbed.members.length === 1 ? '1 integrante' : `${seedbed.members.length} integrantes`}
           {seedbed.capacity !== null && ` · ${seedbed.capacity} cupos`}
         </li>
-        <li className="flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{seedbed.meetingSchedule}</span>
-        </li>
-        <li className="flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{seedbed.meetingPlace}</span>
-        </li>
+        {seedbed.meetingSchedule && (
+          <li className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{seedbed.meetingSchedule}</span>
+          </li>
+        )}
+        {seedbed.meetingPlace && (
+          <li className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{seedbed.meetingPlace}</span>
+          </li>
+        )}
       </ul>
       <ReactionHeart type="seedbeds" id={seedbed.id} title={seedbed.name} />
     </div>

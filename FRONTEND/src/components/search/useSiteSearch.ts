@@ -58,7 +58,7 @@ const seedbedResult = (s: Seedbed): SearchResultItem => ({
   category: 'seedbed',
   categoryLabel: 'Semilleros',
   title: `${s.acronym} — ${s.name}`,
-  subtitle: `${s.researchLine} · ${s.members.length} integrantes`,
+  subtitle: [s.researchLine, `${s.members.length} integrantes`].filter(Boolean).join(' · '),
   path: buildPath(ROUTES.seedbedDetail, { slug: s.slug }),
   icon: FlaskConical,
 });
