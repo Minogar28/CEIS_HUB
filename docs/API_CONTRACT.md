@@ -111,7 +111,7 @@ activo en el periodo vigente, emparejado por correo con la Junta Directiva o los
 **`UserAccount`**
 
 ```ts
-{ id, username, firstName, lastName, name /* derivado */, email, studentCode?, semester?,
+{ id, username, firstName, lastName, name /* derivado */, email, studentCode?, semester?, shift?: 'day'|'night',
   documentType?, documentNumber?, phone?, avatarUrl?, birthDate?, status: 'active'|'inactive',
   roles: Role[], isSuperadmin, tutoredSeedbedId: string|null, lastLoginAt?, createdAt, updatedAt? }
 ```
@@ -169,8 +169,9 @@ cuenta (`SELF_DEACTIVATION`, `SELF_DELETE`).
 ```ts
 { id, name, acronym, slug, researchLine, description, fullDescription,
   tutors: { userId, name, email, department? }[],
+  teachers: string[] /* docentes a cargo por nombre, sin cuenta de tutor */,
   leader: { name, studentCode, email }, members: SeedbedMember[], projects: SeedbedProject[],
-  status: 'activo'|'inactivo'|'en_formacion', foundedAt, capacity: number|null,
+  status: 'activo'|'inactivo'|'en_formacion', foundedAt?, capacity: number|null,
   meetingSchedule, meetingPlace, contactEmail, socialLinks, logoUrl?, tags, createdAt, updatedAt? }
 ```
 

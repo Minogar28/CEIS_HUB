@@ -33,6 +33,7 @@ const toUserAccountDto = (user) => ({
   email: user.email,
   studentCode: user.studentCode || undefined,
   semester: user.semester || undefined,
+  shift: user.shift || undefined,
   documentType: user.documentType || undefined,
   documentNumber: user.documentNumber || undefined,
   phone: user.phone || undefined,

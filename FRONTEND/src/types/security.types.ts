@@ -35,6 +35,7 @@ export interface UserAccount {
   avatarUrl?: string;
   studentCode?: string;
   semester?: number;
+  shift?: 'day' | 'night';
   status: UserStatus;
   roles: Role[];
   isSuperadmin: boolean;

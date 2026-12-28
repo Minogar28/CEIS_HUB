@@ -40,6 +40,7 @@ const toSeedbedDto = (s, { includePrivate = false } = {}) => ({
   description: s.description,
   fullDescription: s.fullDescription,
   tutors: (s.tutors || []).map(toTutorDto),
+  teachers: s.teachers || [],
   leader: includePrivate ? { name: s.leaderName, studentCode: s.leaderStudentCode, email: s.leaderEmail } : { name: s.leaderName },
   members: (s.members || []).map((m) => toMemberDto(m, { includePrivate })),
   status: s.status,
