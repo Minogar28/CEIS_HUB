@@ -48,7 +48,7 @@ test.describe('Catálogos, pensums y canal de WhatsApp', () => {
 
   test('con el enlace del canal guardado, el sitio muestra "Únete al canal"', async ({ page }) => {
     await loginAs(page, 'superadmin@unicartagena.edu.co');
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=pie');
     const field = page.getByLabel('Canal oficial de WhatsApp');
     await field.fill('https://example.com/no-es-whatsapp');
     await page.getByRole('button', { name: 'Guardar pie de página' }).click();
@@ -65,7 +65,7 @@ test.describe('Catálogos, pensums y canal de WhatsApp', () => {
     await expect(join).toHaveAttribute('href', 'https://whatsapp.com/channel/0029VaCEISe2e');
 
     // Se deja como estaba: sin enlace no hay botón
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=pie');
     await page.getByLabel('Canal oficial de WhatsApp').fill('');
     await page.getByRole('button', { name: 'Guardar pie de página' }).click();
     await expect(page.getByText('Pie de página actualizado')).toBeVisible();

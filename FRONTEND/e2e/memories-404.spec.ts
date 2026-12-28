@@ -8,7 +8,7 @@ test('Recuerdos: se suben varias fotos en Configuración y salen en carrusel en 
   test.setTimeout(45_000);
   const caption = `Hackathon E2E ${Date.now()}`;
   await loginAs(page, 'superadmin@unicartagena.edu.co');
-  await page.goto('/admin/configuracion');
+  await page.goto('/admin/configuracion?tab=recuerdos');
 
   await page.getByLabel('Fotos de recuerdos').setInputFiles([
     { name: 'uno.png', mimeType: 'image/png', buffer: PNG },
@@ -31,7 +31,7 @@ test('Recuerdos: se suben varias fotos en Configuración y salen en carrusel en 
   await expect(carousel.getByText(caption)).toBeVisible();
 
   // Limpieza: sin fotos la sección desaparece del inicio
-  await page.goto('/admin/configuracion');
+  await page.goto('/admin/configuracion?tab=recuerdos');
   for (const n of [2, 1]) await page.getByRole('button', { name: `Quitar la foto ${n}` }).click();
   await page.getByRole('button', { name: 'Guardar recuerdos' }).click();
   await expect(page.getByText('Se quitaron todos los recuerdos')).toBeVisible();

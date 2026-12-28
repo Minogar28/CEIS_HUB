@@ -6,7 +6,7 @@ test.describe('Contenido, analítica y auditoría', () => {
     test.setTimeout(45_000);
     const title = `Semilleros E2E ${Date.now()}`;
     await loginAs(page, 'superadmin@unicartagena.edu.co');
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=paginas');
     const pages = page.getByRole('group', { name: 'Página' });
 
     await pages.getByRole('button', { name: 'Semilleros' }).click();
@@ -22,7 +22,7 @@ test.describe('Contenido, analítica y auditoría', () => {
     await page.goto('/semilleros');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
 
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=paginas');
     await pages.getByRole('button', { name: 'Semilleros' }).click();
     await page.getByRole('button', { name: 'Volver al contenido original' }).click();
     await page.getByRole('button', { name: 'Restaurar', exact: true }).click();
@@ -32,7 +32,7 @@ test.describe('Contenido, analítica y auditoría', () => {
 
   test('una sección oculta desaparece del inicio y el orden se respeta', async ({ page }) => {
     await loginAs(page, 'superadmin@unicartagena.edu.co');
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=paginas');
     const news = page.getByRole('group', { name: 'Noticias recientes' });
     const contact = page.getByRole('group', { name: 'Invitación a contactar' });
     await news.getByRole('switch').click();

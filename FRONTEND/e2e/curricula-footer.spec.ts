@@ -55,7 +55,7 @@ test.describe('Pie de página editable', () => {
   test('el superadministrador cambia un enlace y se ve en el sitio público', async ({ page }) => {
     const label = `Enlace E2E ${Date.now()}`;
     await loginAs(page, 'superadmin@unicartagena.edu.co');
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=pie');
     const firstLink = page.getByLabel('Texto del enlace').first();
     const original = await firstLink.inputValue();
     await firstLink.fill(label);
@@ -66,7 +66,7 @@ test.describe('Pie de página editable', () => {
     await expect(page.locator('footer').getByRole('link', { name: label })).toBeVisible();
 
     // Deja el contenido como estaba para no afectar otras pruebas
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=pie');
     await page.getByLabel('Texto del enlace').first().fill(original);
     await page.getByRole('button', { name: 'Guardar pie de página' }).click();
     await expect(page.getByText('Pie de página actualizado')).toBeVisible();
@@ -74,7 +74,7 @@ test.describe('Pie de página editable', () => {
 
   test('un administrador sin settings.update no ve el editor', async ({ page }) => {
     await loginAs(page, 'admin@unicartagena.edu.co');
-    await page.goto('/admin/configuracion');
+    await page.goto('/admin/configuracion?tab=pie');
     await expect(page.getByRole('button', { name: 'Guardar pie de página' })).toHaveCount(0);
   });
 });
