@@ -46,7 +46,7 @@ const findByEmail = (email, companyId) =>
   User.findOne({ where: { companyId, [Op.and]: [literal(`lower("User"."email") = ${User.sequelize.escape(email.toLowerCase())}`)] } });
 
 /** ¿Existe otra cuenta (incluso eliminada) con ese correo o usuario? */
-const findConflict = async ({ email, username, companyId, excludeId }) => {
+const findConflict = async ({ email, username, companyId, excludeId, transaction }) => {
   const conditions = [];
   if (email) conditions.push(literal(`lower("User"."email") = ${User.sequelize.escape(email.toLowerCase())}`));
   if (username) conditions.push(literal(`lower("User"."nombre_usuario") = ${User.sequelize.escape(username.toLowerCase())}`));
@@ -59,6 +59,7 @@ const findConflict = async ({ email, username, companyId, excludeId }) => {
       [Op.or]: conditions,
     },
     attributes: ['id', 'email', 'username'],
+    transaction,
   });
 };
 

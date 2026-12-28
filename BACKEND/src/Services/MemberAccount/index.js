@@ -29,7 +29,8 @@ const ensureAccount = async ({ name, email, studentCode }, actor, transaction) =
   const role = await roleRepository.findBySlug(MEMBER_ROLE_SLUG, actor.companyId, { transaction });
   if (!role) throw new AppError(500, 'Falta el rol Miembro CEIS: ejecuta los seeders.', 'MEMBER_ROLE_MISSING');
 
-  const existing = await userRepository.findConflict({ email, companyId: actor.companyId });
+  // Todo dentro de la transacción: pedir otra conexión con una ya tomada agota el pool con varias altas a la vez
+  const existing = await userRepository.findConflict({ email, companyId: actor.companyId, transaction });
   if (existing) {
     const user = await userRepository.findById(existing.id, { paranoid: false, transaction });
     if (user.deletedAt || !user.isActive) {
@@ -51,7 +52,7 @@ const ensureAccount = async ({ name, email, studentCode }, actor, transaction) =
 
   const user = await userRepository.create(
     {
-      username: await userRepository.uniqueUsername(email.split('@')[0], actor.companyId),
+      username: await userRepository.uniqueUsername(email.split('@')[0], actor.companyId, { transaction }),
       email,
       passwordHash: await bcrypt.hash(studentCode, config.auth.bcryptRounds),
       mustChangePassword: true,
