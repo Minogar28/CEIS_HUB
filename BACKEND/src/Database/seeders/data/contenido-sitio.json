@@ -219,7 +219,7 @@
         "items": [
           {
             "title": "Comité Académico y Curricular",
-            "badge": "Sofía Elena Mendoza",
+            "badge": "",
             "description": "Atiende dudas sobre homologaciones, créditos, adiciones/cancelaciones y asesora en reclamaciones ante profesores o consejo.",
             "points": [
               "Revisión y canalización de solicitudes PQRS académicas.",
@@ -239,7 +239,7 @@
           },
           {
             "title": "Comité de Logística, Eventos y Bienestar",
-            "badge": "Valentina Restrepo Castro",
+            "badge": "",
             "description": "Planifica la Semana de Sistemas, torneos deportivos, jornadas recreativas y actividades de integración estudiantil.",
             "points": [
               "Coordinación de la Semana de Ingeniería de Sistemas.",
