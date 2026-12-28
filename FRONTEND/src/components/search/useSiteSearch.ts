@@ -16,6 +16,9 @@ import type { AcademicEvent } from '@/types/events.types';
 import type { NewsArticle } from '@/types/news.types';
 import type { Seedbed } from '@/types/seedbeds.types';
 
+/** Id del campo; el atajo Ctrl+K lo distingue de los demás formularios. */
+export const SEARCH_INPUT_ID = 'buscador';
+
 export type SearchCategory = 'navigation' | 'seedbed' | 'curriculum' | 'news' | 'event';
 
 export interface SearchResultItem {
@@ -46,7 +49,7 @@ const NAV_ITEMS = PUBLIC_PAGES.map((page) => ({
 
 const safe = <T,>(promise: Promise<T[]>) => promise.catch(() => [] as T[]);
 
-// Semilleros y asignaturas son pocos: se traen al abrir la paleta y se filtran aquí
+// Semilleros y asignaturas son pocos: se traen al abrir el buscador y se filtran aquí
 const loadLocal = () =>
   Promise.all([safe(listSeedbeds({ limit: 100 }).then((r) => r.data)), safe(loadCurrentSubjects())]);
 
@@ -91,10 +94,10 @@ const eventResult = (e: AcademicEvent): SearchResultItem => ({
 });
 
 /**
- * Resultados de la paleta para `query`. Noticias y eventos se buscan en el servidor (pueden ser
+ * Resultados del buscador para `query`. Noticias y eventos se buscan en el servidor (pueden ser
  * muchos); páginas, semilleros y asignaturas, aquí. Cada fuente falla por separado.
  */
-export function usePaletteSearch(open: boolean, query: string): SearchResultItem[] {
+export function useSiteSearch(open: boolean, query: string): { results: SearchResultItem[]; isLoading: boolean } {
   const [local, setLocal] = useState<Awaited<ReturnType<typeof loadLocal>> | null>(null);
   const { isAuthenticated, hasPermission } = useAuth();
   const navItems = useMemo(() => NAV_ITEMS.filter((n) => canSeePage(n.page, isAuthenticated, hasPermission)), [isAuthenticated, hasPermission]);
@@ -122,7 +125,7 @@ export function usePaletteSearch(open: boolean, query: string): SearchResultItem
     [remoteQuery]
   );
 
-  return useMemo(() => {
+  const results = useMemo(() => {
     if (!trimmed) return navItems.map((n) => n.item);
     const [seedbeds, subjects] = local ?? [[], []];
     const [news, events] = remote.data ?? [[], []];
@@ -140,4 +143,6 @@ export function usePaletteSearch(open: boolean, query: string): SearchResultItem
       ...events.map(eventResult),
     ];
   }, [trimmed, local, remote.data, navItems]);
+
+  return { results, isLoading: trimmed !== '' && (!local || remoteQuery !== trimmed || remote.isLoading) };
 }

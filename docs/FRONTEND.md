@@ -29,7 +29,7 @@ types/ → helpers/ → services/ → hooks/ → components/pages/
 - **`services/`** — única capa que habla con el backend. Ningún componente llama HTTP directamente. Los nombres de campos son los mismos que devuelve la API (`firstName`, `lastName`, `publishedAt`, `startDate`…): no hay capa de traducción.
 - **`states/`** — contextos globales (`AuthContext`, `ThemeContext`, `ScrollContext`). Los permisos vienen resueltos del backend (`user.permissions`); el frontend solo filtra navegación, **la seguridad real vive en el servidor**.
 - **`routes/appRoutes.tsx`** — FUENTE ÚNICA DE VERDAD de navegación del panel: alimenta el Router, los guards de permiso y el menú lateral (`useAppMenu`).
-- **`routes/publicNav.ts`** — las páginas públicas (`PUBLIC_PAGES`): nombre, descripción, ícono y grupo. De ahí salen la barra superior y la paleta de comandos.
+- **`routes/publicNav.ts`** — las páginas públicas (`PUBLIC_PAGES`): nombre, descripción, ícono y grupo. De ahí salen la barra superior y el buscador.
 - **Datos del servidor compartidos** (pie, contenido de las páginas, catálogos): `hooks/createSharedResource.ts`, un pedido por pestaña.
 - **Hooks sin JSX:** devuelven datos (`icon: 'arrow'`, `decor: 'logo'`) y el componente decide qué pintar.
 - **Colores:** tokens en `index.css` (`ceis-*`, `circuit`, `night`, `footer-*`, `whatsapp`, `danger` para errores). Los botones principales son de un solo color.

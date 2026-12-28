@@ -62,17 +62,6 @@ test.describe('Foco de los diálogos', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('la paleta de comandos devuelve el foco a quien la abrió', async ({ page }) => {
-    await page.goto('/noticias');
-    const trigger = page.locator('button[aria-label*="Buscar en CEIS HUB"]').first();
-    await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'Búsqueda global en CEIS HUB' });
-    await expect(dialog.getByRole('combobox')).toBeFocused();
-    await cyclesInside(page, dialog, 'Tab', 3);
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
-  });
-
   test('la inscripción a un evento es un diálogo modal con nombre', async ({ page }) => {
     await page.goto('/eventos');
     const trigger = page.getByRole('button', { name: 'Inscribirme', exact: true }).first();

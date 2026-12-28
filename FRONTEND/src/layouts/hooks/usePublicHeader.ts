@@ -3,13 +3,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useScrollInfo } from '@/states/ScrollContext';
+import { SEARCH_INPUT_ID } from '@/components/search/useSiteSearch';
 
-// La lista vive en routes/publicNav: la comparte con la paleta de comandos
+// La lista vive en routes/publicNav: la comparte con el buscador
 import { buildNavGroups, canSeePage } from '@/routes/publicNav';
 export type { NavGroup } from '@/routes/publicNav';
 
 /**
- * Lógica del header público: menú de tarjetas, paleta de comandos (Ctrl+K),
+ * Lógica del header público: menú de tarjetas, buscador (Ctrl+K),
  * y auto-ocultado al hacer scroll. El acceso al panel está en el menú de la cuenta.
  */
 export function usePublicHeader() {
@@ -26,17 +27,17 @@ export function usePublicHeader() {
     setLocksScroll(window.matchMedia('(max-width: 1023px)').matches);
     setOpenGroup((current) => (current === group || (group === 'all' && current) ? null : group));
   };
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useBodyScrollLock(menuOpen && locksScroll);
   useEscapeKey(closeMenu, menuOpen);
 
   const { scrollY, direction } = useScrollInfo();
-  const isHeaderHidden = !menuOpen && scrollY > 80 && direction === 'down';
+  const isHeaderHidden = !menuOpen && !searchOpen && scrollY > 80 && direction === 'down';
 
-  // Ctrl+K / Cmd+K abre la paleta de comandos, salvo que el usuario ya esté
+  // Ctrl+K / Cmd+K abre el buscador, salvo que el usuario ya esté
   // escribiendo en otro campo (input/textarea/select/contenteditable) — ahí
-  // solo se permite si la paleta ya está abierta, para poder cerrarla con el
+  // solo se permite si es el del buscador, para poder cerrarlo con el
   // mismo atajo mientras se escribe la búsqueda.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,19 +46,20 @@ export function usePublicHeader() {
       const target = e.target as HTMLElement | null;
       const isTypingContext =
         !!target &&
+        target.id !== SEARCH_INPUT_ID &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
-      if (isTypingContext && !paletteOpen) return;
+      if (isTypingContext) return;
 
       e.preventDefault();
-      setPaletteOpen((prev) => !prev);
+      setSearchOpen((prev) => !prev);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [paletteOpen]);
+  }, []);
 
 
   return {
@@ -68,8 +70,8 @@ export function usePublicHeader() {
     menuOpen,
     toggleMenu,
     closeMenu,
-    paletteOpen,
-    setPaletteOpen,
+    searchOpen,
+    setSearchOpen,
     isHeaderHidden,
   };
 }

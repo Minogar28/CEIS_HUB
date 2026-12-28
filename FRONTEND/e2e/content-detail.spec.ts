@@ -81,11 +81,10 @@ for (const c of CASES) {
   });
 }
 
-test('la paleta de comandos abre la noticia, no solo el listado', async ({ page }) => {
+test('el buscador abre la noticia, no solo el listado', async ({ page }) => {
   const item = await first(page, '/api/news?limit=1');
   await page.goto('/pensum');
-  await page.locator('button[aria-label*="Buscar en CEIS HUB"]').first().click();
-  await page.getByRole('combobox').fill(item.title.slice(0, 30));
+  await page.getByRole('combobox', { name: 'Buscar en CEIS HUB' }).fill(item.title.slice(0, 30));
   await page.getByRole('option', { name: new RegExp(item.title.slice(0, 20)) }).click();
   await expect(page).toHaveURL(new RegExp(`/noticias/${item.slug}$`));
   await expect(page.getByRole('dialog', { name: item.title })).toBeVisible();

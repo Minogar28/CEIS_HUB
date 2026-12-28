@@ -60,7 +60,7 @@ types/ → helpers/ → services/ → hooks/ → components/pages/
   el panel vive en `admin/` junto a la página pública cuando el módulo la tiene
   (`about`, `curriculum`, `events`, `news`, `seedbeds`, `studyguide`).
 - `routes/appRoutes.tsx` es la fuente única de navegación del panel (Router + guard de permiso +
-  menú lateral); `routes/publicNav.ts` la del sitio público y la paleta de comandos (Ctrl+K).
+  menú lateral); `routes/publicNav.ts` la del sitio público y el buscador (Ctrl+K).
 - `components/dusk/`: Carousel de DuskUI adaptado con su coverflow (`CoverflowCarousel`,
   `CoverflowGallery`); `components/reactbits/`: componentes de React Bits en `.jsx` + `.d.ts`.
 - Contenido de las páginas y del pie sale de la BD (`/api/site`); datos compartidos con

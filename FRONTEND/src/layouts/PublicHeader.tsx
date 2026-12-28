@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, LogIn, Menu, Search, X } from 'lucide-react';
 import { AccountMenu } from '@/components/account/AccountMenu';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { cn } from '@/helpers/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { CommandPalette } from '@/components/CommandPalette';
+import { SearchMenu } from '@/components/search/SearchMenu';
 import { ROUTES } from '@/routes/routes';
 import { usePublicHeader } from '@/layouts/hooks/usePublicHeader';
 
@@ -25,6 +25,7 @@ const menuAction =
 /** Barra del sitio público: píldoras que despliegan las secciones en tarjetas. Se oculta al bajar. */
 export const PublicHeader: React.FC = () => {
   const { pathname } = useLocation();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const {
     user,
     isAuthenticated,
@@ -33,8 +34,8 @@ export const PublicHeader: React.FC = () => {
     menuOpen,
     toggleMenu,
     closeMenu,
-    paletteOpen,
-    setPaletteOpen,
+    searchOpen,
+    setSearchOpen,
     isHeaderHidden,
   } = usePublicHeader();
 
@@ -82,15 +83,7 @@ export const PublicHeader: React.FC = () => {
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                aria-label="Buscar en CEIS HUB"
-                className="hidden h-9 w-44 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-sm text-fg-muted transition-colors hover:border-ceis-primary/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-ceis-primary md:inline-flex xl:w-56"
-              >
-                <Search className="h-4 w-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate text-left">Buscar…</span>
-              </button>
+              <SearchMenu open={searchOpen} onOpenChange={setSearchOpen} returnFocusRef={menuButtonRef} />
 
               <ThemeToggle />
 
@@ -112,6 +105,7 @@ export const PublicHeader: React.FC = () => {
               )}
 
               <button
+                ref={menuButtonRef}
                 type="button"
                 onClick={() => toggleMenu('all')}
                 aria-label="Abrir menú de navegación"
@@ -177,7 +171,7 @@ export const PublicHeader: React.FC = () => {
                     className={cn(menuAction, 'md:hidden')}
                     onClick={() => {
                       closeMenu();
-                      setPaletteOpen(true);
+                      setSearchOpen(true);
                     }}
                   >
                     <Search className="h-4 w-4" /> Buscar
@@ -199,9 +193,6 @@ export const PublicHeader: React.FC = () => {
           </div>
         </div>
       </header>
-
-      {/* Paleta de comandos global (Ctrl+K) */}
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </>
   );
 };

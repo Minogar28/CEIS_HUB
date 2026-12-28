@@ -6,23 +6,23 @@ export type PublicNavGroupId = 'actualidad' | 'academico' | 'ceis';
 
 export interface PublicPage {
   id: string;
-  /** Nombre corto: el del menú y el de la paleta. */
+  /** Nombre corto: el del menú y el del buscador. */
   label: string;
-  /** Una línea de qué hay ahí (menú desplegado y paleta). */
+  /** Una línea de qué hay ahí (menú desplegado y buscador). */
   hint: string;
   path: string;
   icon: LucideIcon;
-  /** Grupo del menú; sin grupo, la página solo sale en la paleta (Ctrl+K). */
+  /** Grupo del menú; sin grupo, la página solo sale en el buscador (Ctrl+K). */
   group?: PublicNavGroupId;
-  /** Palabras extra para que la paleta la encuentre. */
+  /** Palabras extra para que el buscador la encuentre. */
   keywords?: string;
   /** Página atada a un permiso: se oculta a las cuentas que no lo tienen (sin sesión sí se ve y lleva al login). */
   permission?: string;
 }
 
 /**
- * Páginas públicas: la única lista de nombres, descripciones e íconos. La barra superior y la
- * paleta de comandos leen de aquí, así un cambio de nombre se hace en un solo lugar.
+ * Páginas públicas: la única lista de nombres, descripciones e íconos. La barra superior y el
+ * buscador leen de aquí, así un cambio de nombre se hace en un solo lugar.
  */
 export const PUBLIC_PAGES: PublicPage[] = [
   { id: 'home', label: 'Inicio', hint: 'Página principal de CEIS HUB', path: ROUTES.home, icon: Home },
