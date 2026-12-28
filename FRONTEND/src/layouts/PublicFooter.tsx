@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
-import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 import { renderCopyright, useSiteFooter } from '@/hooks/useSiteFooter';
 import type { FooterLink } from '@/types/site.types';
 
@@ -50,7 +49,6 @@ export const PublicFooter: React.FC = () => {
                 <Mail className="h-3.5 w-3.5" aria-hidden /> {footer.contactEmail}
               </a>
             )}
-            <WhatsAppButton variant="inline" className="mt-1" />
           </div>
 
           {footer.columns.map((column, i) => (

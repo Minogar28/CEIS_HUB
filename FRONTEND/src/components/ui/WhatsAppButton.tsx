@@ -1,11 +1,6 @@
 import React from 'react';
-import { cn } from '@/helpers/utils';
 import { useSiteFooter } from '@/hooks/useSiteFooter';
 
-/**
- * "Únete" al canal o comunidad oficial de WhatsApp. El enlace se pone en Configuración → Pie de
- * página; sin enlace no se muestra nada.
- */
 /** Logo de WhatsApp en línea (Lucide no trae marcas): globo de chat con el teléfono. */
 const WhatsAppGlyph: React.FC<{ size: number }> = ({ size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" aria-hidden>
@@ -14,7 +9,11 @@ const WhatsAppGlyph: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-export const WhatsAppButton: React.FC<{ variant?: 'floating' | 'inline'; className?: string }> = ({ variant = 'floating', className }) => {
+/**
+ * "Únete" al canal o comunidad oficial de WhatsApp: un solo botón, flotante en todo el sitio público.
+ * El enlace se pone en Configuración → Pie de página; sin enlace no se muestra nada.
+ */
+export const WhatsAppButton: React.FC = () => {
   const url = useSiteFooter()?.whatsappUrl;
   if (!url) return null;
 
@@ -26,17 +25,11 @@ export const WhatsAppButton: React.FC<{ variant?: 'floating' | 'inline'; classNa
       rel="noopener noreferrer"
       aria-label={`${label} (se abre en otra pestaña)`}
       title={label}
-      className={cn(
-        // Verde de WhatsApp con texto oscuro: contraste ~10:1
-        'group inline-flex cursor-pointer items-center gap-2 rounded-full bg-whatsapp font-semibold text-whatsapp-ink transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp',
-        variant === 'floating'
-          ? 'fixed bottom-6 left-6 z-40 h-12 px-3.5 text-sm shadow-[0_12px_32px_-12px_rgb(37_211_102/0.8)] hover:shadow-[0_16px_40px_-12px_rgb(37_211_102/0.9)] sm:px-4'
-          : 'h-10 px-4 text-sm',
-        className
-      )}
+      // Verde de WhatsApp con texto oscuro: contraste ~10:1
+      className="group fixed bottom-6 left-6 z-40 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-whatsapp px-3.5 text-sm font-semibold text-whatsapp-ink shadow-[0_12px_32px_-12px_rgb(37_211_102/0.8)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-12px_rgb(37_211_102/0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp sm:px-4"
     >
-      <WhatsAppGlyph size={variant === 'floating' ? 22 : 18} />
-      <span className={variant === 'floating' ? 'hidden sm:inline' : undefined}>Únete al canal</span>
+      <WhatsAppGlyph size={22} />
+      <span className="hidden sm:inline">Únete al canal</span>
     </a>
   );
 };

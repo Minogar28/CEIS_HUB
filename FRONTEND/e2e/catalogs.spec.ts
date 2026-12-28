@@ -59,7 +59,8 @@ test.describe('Catálogos, pensums y canal de WhatsApp', () => {
     await expect(page.getByText('Pie de página actualizado')).toBeVisible();
 
     await page.goto('/noticias');
-    const join = page.getByRole('link', { name: /Únete al canal de WhatsApp/ }).first();
+    const join = page.getByRole('link', { name: /Únete al canal de WhatsApp/ });
+    await expect(join).toHaveCount(1); // solo el flotante, sin repetirlo en el pie
     await expect(join).toBeVisible();
     await expect(join).toHaveAttribute('href', 'https://whatsapp.com/channel/0029VaCEISe2e');
 
