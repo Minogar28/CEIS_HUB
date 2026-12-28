@@ -1,5 +1,6 @@
 const { z, isFileUrl } = require('./common');
 const { MODULES, ICONS } = require('../Shared/siteModules');
+const { BUILTIN_MASCOTS, NO_MASCOT, MAX_MASCOT_GIFS } = require('../Shared/mascots');
 
 const isLink = (v) => /^\/[\w\-/]*$/.test(v) || /^https?:\/\/\S+$/i.test(v) || /^mailto:\S+@\S+$/i.test(v);
 const LINK_MESSAGE = 'Usa una ruta interna (/noticias), una URL https:// o mailto:';
@@ -65,11 +66,25 @@ const memory = z.object({
   caption: text(160),
 });
 
+/** Animación del sitio: los GIF subidos y cuál se muestra (una incluida, uno de ellos o ninguna). */
+const mascot = z
+  .object({
+    selected: z.string().trim().max(500),
+    gifs: z
+      .array(z.object({ image: z.string().trim().refine(isFileUrl, 'Sube el GIF'), name: z.string().trim().min(1).max(200) }))
+      .max(MAX_MASCOT_GIFS, `Máximo ${MAX_MASCOT_GIFS} GIF`),
+  })
+  .refine(({ selected, gifs }) => [NO_MASCOT, ...BUILTIN_MASCOTS, ...gifs.map((g) => g.image)].includes(selected), {
+    path: ['selected'],
+    message: 'La animación elegida no existe',
+  });
+
 const moduleParam = z.object({ module: z.enum(MODULES, { error: 'El módulo no existe' }) });
 
 module.exports = {
   updateFooter: { body: footer },
   updateModule: { params: moduleParam, body: z.object({ sections: z.array(section).max(20) }) },
   resetModule: { params: moduleParam },
+  updateMascot: { body: mascot },
   updateMemories: { body: z.object({ photos: z.array(memory).max(60, 'Máximo 60 fotos') }) },
 };

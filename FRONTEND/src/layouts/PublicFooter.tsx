@@ -4,6 +4,7 @@ import { ExternalLink, Mail } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { renderCopyright, useSiteFooter } from '@/hooks/useSiteFooter';
 import type { FooterLink } from '@/types/site.types';
+import { SiteMascot } from './SiteMascot';
 
 const linkClass = 'inline-flex items-center gap-1 hover:text-ceis-secondary transition-colors';
 
@@ -29,10 +30,10 @@ export const PublicFooter: React.FC = () => {
   const footer = useSiteFooter() ?? { description: '', addressLines: [], contactEmail: '', whatsappUrl: '', columns: [], copyright: '' };
 
   return (
-    <footer className="border-t border-footer-line bg-footer pt-12 pb-8 text-white">
+    <footer className="border-t border-footer-line bg-footer pt-10 pb-2 text-white sm:pt-12 sm:pb-24 lg:pb-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 grid grid-cols-1 gap-8 border-b border-footer-line pb-8 md:grid-cols-4">
-          <div className="space-y-3 md:col-span-2">
+        <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-8 border-b border-footer-line pb-8 sm:mb-8 md:grid-cols-4 md:gap-8">
+          <div className="col-span-2 space-y-3">
             <BrandMark tone="inverse" />
             {footer.description && <p className="max-w-md text-sm text-footer-muted">{footer.description}</p>}
             {footer.addressLines.length > 0 && (
@@ -54,7 +55,7 @@ export const PublicFooter: React.FC = () => {
           {footer.columns.map((column, i) => (
             <nav key={i} aria-label={column.title} className="space-y-2.5">
               <h3 className="text-sm font-semibold text-footer-heading">{column.title}</h3>
-              <ul className="space-y-1.5 text-sm text-footer-muted">
+              <ul className="space-y-2.5 text-sm text-footer-muted sm:space-y-1.5">
                 {column.links.map((link, j) => (
                   <li key={j}>
                     <FooterAnchor link={link} />
@@ -66,6 +67,9 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         {footer.copyright && <p className="text-center text-xs font-medium text-footer-muted">{renderCopyright(footer.copyright)}</p>}
+
+        {/* Solo en celulares: en pantallas más anchas sale en la barra */}
+        <SiteMascot placement="footer" />
       </div>
     </footer>
   );

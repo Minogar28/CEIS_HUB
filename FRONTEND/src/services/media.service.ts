@@ -8,6 +8,13 @@ export function uploadImage(file: File, onProgress?: (percent: number) => void):
   return upload<MediaFile>('/files/images', form, onProgress);
 }
 
+/** POST /api/files/animations — GIF para la animación del sitio. */
+export function uploadAnimation(file: File, onProgress?: (percent: number) => void): Promise<MediaFile> {
+  const form = new FormData();
+  form.append('file', file);
+  return upload<MediaFile>('/files/animations', form, onProgress);
+}
+
 /** GET /api/files?entity&entityId — público. */
 export function listAttachments(entity: MediaEntity, entityId: string): Promise<MediaFile[]> {
   return request<MediaFile[]>({ url: '/files', params: { entity, entityId } });

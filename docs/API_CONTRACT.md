@@ -306,8 +306,9 @@ Puede haber varios vigentes a la vez. La importación es todo o nada y devuelve 
 
 | Método | Ruta | Acceso |
 |---|---|---|
-| GET | `/site/footer` · `/site/modules` · `/site/memories` | Público |
+| GET | `/site/footer` · `/site/modules` · `/site/memories` · `/site/mascot` | Público |
 | PUT 🔒 | `/site/memories` `{ photos: [{ image, caption }] }` → las fotos guardadas | `settings.update` |
+| PUT 🔒 | `/site/mascot` `{ selected, gifs: [{ image, name }] }` → lo guardado | `settings.update` |
 | PUT 🔒 | `/site/footer` | `settings.update` |
 | PUT 🔒 | `/site/modules/:module` `{ sections }` → secciones guardadas | `settings.update` |
 | DELETE 🔒 | `/site/modules/:module` → vuelve al contenido de fábrica | `settings.update` |
@@ -319,6 +320,9 @@ Las claves de cada módulo están en `Shared/siteModules.js` (un test del fronte
 lo carga el seeder `20261218000008-contenido-sitio` y después solo vive en la BD. Enlaces admitidos: `/ruta`, `http(s)://` y `mailto:`.
 **Recuerdos** (`/site/memories`): hasta 60 fotos de eventos pasados y del trabajo con los estudiantes, en orden. `image` es una
 URL `/api/files/…` (o externa) y `caption` un pie opcional de hasta 160 caracteres. Las fotos que se quitan se borran.
+**Animación** (`/site/mascot`): sale junto al logo en la barra pública y, en celulares, en el pie. `selected` es `gato`, `navidad`,
+`ninguna` o la URL de uno de los `gifs` (hasta 12). Los GIF se suben con `POST /files/animations` (solo GIF, 5 MB, `settings.update`)
+y se borran al quitarlos de la lista.
 En el módulo `home`, los elementos de la sección `hero` son los **botones** de la bienvenida (`title` = texto, `url`, `icon`) y
 el `eyebrow` de la sección `news` es la línea sobre cada noticia del carrusel.
 **`SiteFooter`**: `{ description, addressLines, contactEmail, whatsappUrl, columns, copyright }`. `whatsappUrl` es `''` o un

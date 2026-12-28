@@ -3,6 +3,7 @@ const sequelize = require('../../Database/postgres/sequelize');
 const AppError = require('../../Shared/errors/AppError');
 const audit = require('../../Shared/audit');
 const { MODULES, sectionKeys, mergeSections, fillFooter } = require('../../Shared/siteModules');
+const { DEFAULT_MASCOT } = require('../../Shared/mascots');
 // Contenido inicial que carga el seeder; aquí solo se usa para "Restaurar contenido original"
 const initialContent = require('../../Database/seeders/data/contenido-sitio.json');
 const media = require('../MediaFile');
@@ -11,6 +12,7 @@ const repository = require('../../Repositories/SiteSetting');
 const FOOTER_KEY = 'footer';
 const MODULE_PREFIX = 'module:';
 const MEMORIES_KEY = 'memories';
+const MASCOT_KEY = 'mascot';
 
 /** Público. Solo lo guardado en la BD; sin fila, un pie vacío. */
 const getFooter = async () => {
@@ -48,6 +50,22 @@ const updateMemories = async (photos, actor) =>
     await media.releaseImages(previous, photos.map((p) => p.image), transaction);
     await audit.log({ actor, action: 'settings.update_memories', entity: 'site_settings', entityId: saved.id, metadata: { count: photos.length }, transaction });
     return photos;
+  });
+
+/** Público: animación de la barra (y del pie en celulares). Sin fila, la del gato. */
+const getMascot = async () => {
+  const row = await repository.findByKey(MASCOT_KEY, config.companyId);
+  return row ? row.value : DEFAULT_MASCOT;
+};
+
+const updateMascot = async (value, actor) =>
+  sequelize.transaction(async (transaction) => {
+    const row = await lockSetting(MASCOT_KEY, actor, transaction);
+    const previous = (row ? row.value.gifs : []).map((g) => g.image);
+    const saved = await saveSetting(row, MASCOT_KEY, value, actor, transaction);
+    await media.releaseImages(previous, value.gifs.map((g) => g.image), transaction);
+    await audit.log({ actor, action: 'settings.update_mascot', entity: 'site_settings', entityId: saved.id, metadata: { selected: value.selected }, transaction });
+    return value;
   });
 
 /** Público: secciones de todas las páginas en una sola respuesta, tal como están en la BD. */
@@ -90,4 +108,4 @@ const resetModule = async (module, actor) =>
     return sections;
   });
 
-module.exports = { getFooter, updateFooter, getMemories, updateMemories, getModules, updateModule, resetModule };
+module.exports = { getFooter, updateFooter, getMascot, updateMascot, getMemories, updateMemories, getModules, updateModule, resetModule };

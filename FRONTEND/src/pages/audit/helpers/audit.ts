@@ -45,6 +45,7 @@ const ACTION_LABELS: Record<string, string> = {
   'projects.update': 'Editó un proyecto',
   'projects.delete': 'Eliminó un proyecto',
   update_footer: 'Editó el pie de página',
+  update_mascot: 'Cambió la animación del sitio',
   update_module: 'Editó el contenido de una página',
   reset_module: 'Restauró el contenido de una página',
   publish: 'Publicó en Google Forms',

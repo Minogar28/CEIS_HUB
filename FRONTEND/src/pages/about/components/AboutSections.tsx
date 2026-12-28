@@ -109,7 +109,7 @@ export const BoardSection: React.FC<BoardSectionProps> = ({ section, period, mem
     )}
     {!isLoading && selected && (
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:gap-10">
-        <div className="lg:sticky lg:top-20">
+        <div className="lg:sticky lg:top-24">
           <BoardLanyard member={selected} period={period?.name ?? ''} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

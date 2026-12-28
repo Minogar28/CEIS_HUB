@@ -57,6 +57,13 @@ export interface SiteSection {
 
 export type SiteModules = Record<SiteModule, SiteSection[]>;
 
+/** Animación junto al logo (barra pública; en celulares, el pie). */
+export interface SiteMascot {
+  /** Clave de una incluida (config/mascots.ts), `ninguna` o la URL de uno de `gifs`. */
+  selected: string;
+  gifs: { image: string; name: string }[];
+}
+
 /** Foto de «Recuerdos»: eventos pasados y trabajo con los estudiantes. */
 export interface MemoryPhoto {
   /** `/api/files/:id` */

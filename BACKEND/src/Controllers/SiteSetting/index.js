@@ -46,4 +46,17 @@ const updateMemories = async (req, res) => {
   res.json(await service.updateMemories(req.valid.body.photos, req.user));
 };
 
-module.exports = { getFooter, updateFooter, getMemories, updateMemories, getModules, updateModule, resetModule };
+const getMascot = async (req, res) => {
+  // #swagger.tags = ['Sitio']
+  // #swagger.summary = 'Animación del sitio: cuál se muestra y los GIF subidos'
+  res.json(await service.getMascot());
+};
+
+const updateMascot = async (req, res) => {
+  // #swagger.tags = ['Sitio']
+  // #swagger.summary = 'Elegir la animación del sitio y sus GIF (settings.update)'
+  // #swagger.security = [{ bearerAuth: [] }]
+  res.json(await service.updateMascot(req.valid.body, req.user));
+};
+
+module.exports = { getFooter, updateFooter, getMascot, updateMascot, getMemories, updateMemories, getModules, updateModule, resetModule };

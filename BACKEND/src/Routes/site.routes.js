@@ -19,6 +19,9 @@ router.put('/footer', canEdit, validate(v.updateFooter), controller.updateFooter
 router.get('/memories', controller.getMemories);
 router.put('/memories', canEdit, validate(v.updateMemories), controller.updateMemories);
 
+router.get('/mascot', controller.getMascot);
+router.put('/mascot', canEdit, validate(v.updateMascot), controller.updateMascot);
+
 router.get('/modules', controller.getModules);
 router.put('/modules/:module', canEditModule, validate(v.updateModule), controller.updateModule);
 router.delete('/modules/:module', canEditModule, validate(v.resetModule), controller.resetModule);

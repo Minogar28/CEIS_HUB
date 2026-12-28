@@ -107,3 +107,42 @@ describe('fotos de grupo y recuerdos', () => {
     expect((await api().get(b)).status).toBe(404);
   });
 });
+
+describe('animación del sitio', () => {
+  const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  const upload = (token = admin.token, buffer = GIF, path = '/api/files/animations') =>
+    api().post(path).set(auth(token)).attach('file', buffer, { filename: 'gato.gif', contentType: 'image/gif' });
+  const save = (body, token = admin.token) => api().put('/api/site/mascot').set(auth(token)).send(body);
+  const current = async () => (await api().get('/api/site/mascot')).body;
+
+  it('sin configurar muestra la del gato', async () => {
+    expect(await current()).toEqual({ selected: 'gato', gifs: [] });
+  });
+
+  it('solo admite GIF, solo con settings.update y solo como animación', async () => {
+    expect((await upload(editor.token)).status).toBe(403);
+    expect((await upload(admin.token, PNG)).body.code).toBe('MIME_NOT_ALLOWED');
+    expect((await upload(admin.token, GIF, '/api/files/images')).body.code).toBe('MIME_NOT_ALLOWED');
+    expect((await upload(admin.token, GIF, '/api/documents/upload')).body.code).toBe('MIME_NOT_ALLOWED');
+  });
+
+  it('elige un GIF subido, lo sirve al público y lo borra al quitarlo', async () => {
+    const { body, status } = await upload();
+    expect(status).toBe(201);
+    const value = { selected: body.url, gifs: [{ image: body.url, name: body.name }] };
+    expect((await save(value, editor.token)).status).toBe(403);
+    expect((await save(value)).status).toBe(200);
+    expect(await current()).toEqual(value);
+    const file = await api().get(body.url);
+    expect(file.headers['content-type']).toBe('image/gif');
+    expect(file.headers['content-disposition']).toMatch(/^inline/);
+
+    // No se puede dejar elegido un GIF que ya no está en la lista
+    expect((await save({ selected: body.url, gifs: [] })).body.fields.selected).toBeDefined();
+    expect((await save({ selected: 'navidad', gifs: [] })).status).toBe(200);
+    expect((await api().get(body.url)).status).toBe(404);
+    expect((await save({ selected: 'inventada', gifs: [] })).status).toBe(422);
+    expect((await save({ selected: 'ninguna', gifs: [] })).status).toBe(200);
+    expect((await save({ selected: 'gato', gifs: [{ image: 'https://x.co/a.gif', name: 'a' }] })).status).toBe(422);
+  });
+});

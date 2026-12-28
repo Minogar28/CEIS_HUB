@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Cloud, Images, LayoutTemplate, PanelBottom } from 'lucide-react';
+import { Cat, Cloud, Images, LayoutTemplate, PanelBottom } from 'lucide-react';
 import { Can } from '@/components/auth/Can';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { PERMISSIONS } from '@/helpers/permissions';
@@ -9,6 +9,7 @@ import { Section } from './components/Section';
 import { ModuleEditor } from './components/ModuleEditor';
 import { FooterEditor } from './components/FooterEditor';
 import { GoogleIntegration } from './components/GoogleIntegration';
+import { MascotEditor } from './components/MascotEditor';
 import { MemoriesEditor } from './components/MemoriesEditor';
 
 /** `id` va en la dirección (?tab=…). La primera es la inicial: ahí vuelve Google tras conectar la cuenta. */
@@ -36,6 +37,14 @@ const TABS = [
     title: 'Recuerdos',
     description: 'Fotos de eventos pasados y del trabajo con los estudiantes, con un pie opcional. Se ven en el inicio.',
     Editor: MemoriesEditor,
+  },
+  {
+    id: 'animacion',
+    label: 'Animación',
+    icon: Cat,
+    title: 'Animación',
+    description: 'Sale de detrás del logo en la barra del sitio; en celulares, en el pie de página. Elige una o sube tu GIF.',
+    Editor: MascotEditor,
   },
   {
     id: 'pie',
@@ -109,7 +118,7 @@ const SettingsTabs: React.FC = () => {
 
 export const Settings: React.FC = () => (
   <>
-    <PageHeader title="Configuración" description="Cuenta de Google, contenido de las páginas públicas, recuerdos y pie de página." />
+    <PageHeader title="Configuración" description="Cuenta de Google, contenido de las páginas públicas, recuerdos, animación y pie de página." />
 
     <Can
       do={PERMISSIONS.SETTINGS_UPDATE}

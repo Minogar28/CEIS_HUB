@@ -1,12 +1,19 @@
 const config = require('../../Config');
 const service = require('../../Services/MediaFile');
-const { contentDisposition, PREVIEWABLE } = require('../../Shared/files');
+const { contentDisposition, PREVIEWABLE, GIF_MIME_TYPE } = require('../../Shared/files');
 
 const uploadImage = async (req, res) => {
   // #swagger.tags = ['Archivos']
   // #swagger.summary = 'Subir una foto (PNG/JPG/WebP, máx. 5 MB) → { url } para avatar, logoUrl o imageUrl'
   // #swagger.security = [{ bearerAuth: [] }]
   res.status(201).json(await service.uploadImage(req.file, req.user));
+};
+
+const uploadAnimation = async (req, res) => {
+  // #swagger.tags = ['Archivos']
+  // #swagger.summary = 'Subir un GIF para la animación del sitio (máx. 5 MB, settings.update) → { url }'
+  // #swagger.security = [{ bearerAuth: [] }]
+  res.status(201).json(await service.uploadAnimation(req.file, req.user));
 };
 
 const listAttachments = async (req, res) => {
@@ -34,7 +41,7 @@ const open = async (req, res) => {
   // #swagger.tags = ['Archivos']
   // #swagger.summary = 'Binario público de una foto o adjunto (?download=1 fuerza descarga)'
   const { file, stream } = await service.open(req.valid.params.id);
-  const inline = !req.valid.query.download && PREVIEWABLE.includes(file.mimeType);
+  const inline = !req.valid.query.download && [...PREVIEWABLE, GIF_MIME_TYPE].includes(file.mimeType);
   res.setHeader('Content-Type', file.mimeType);
   res.setHeader('Content-Disposition', contentDisposition(inline ? 'inline' : 'attachment', file.name));
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -46,4 +53,4 @@ const open = async (req, res) => {
   stream.pipe(res);
 };
 
-module.exports = { uploadImage, listAttachments, uploadAttachment, removeAttachment, open };
+module.exports = { uploadImage, uploadAnimation, listAttachments, uploadAttachment, removeAttachment, open };

@@ -7,9 +7,11 @@ const { hasPermission } = require('../../Shared/authorization');
 const { PERMISSIONS: P } = require('../../Shared/permissions');
 const {
   detectMimeType,
+  detectGif,
   sanitizeFileName,
   IMAGE_MIME_TYPES,
   MAX_IMAGE_BYTES,
+  GIF_MIME_TYPE,
   ATTACHMENT_MIME_TYPES,
 } = require('../../Shared/files');
 const { FILE_URL } = require('../../Shared/fileUrl');
@@ -34,15 +36,14 @@ const canEditEntity = (actor, entity, entityId) => {
 const fileName = (file) => sanitizeFileName(Buffer.from(file.originalname, 'latin1').toString('utf8'));
 
 /** Valida el tipo real (magic numbers), guarda el binario y registra la fila. Compensa si falla la BD. */
-const store = async (file, { usage, allowed, maxBytes, entity = null, entityId = null }, actor) => {
+const store = async (file, { usage, allowed, maxBytes, detect = detectMimeType, hint, entity = null, entityId = null }, actor) => {
   if (!file) throw AppError.badRequest('Debes adjuntar un archivo.', 'FILE_REQUIRED', { file: 'Selecciona un archivo.' });
   if (file.size > maxBytes) {
     const mb = Math.round(maxBytes / 1024 / 1024);
     throw AppError.badRequest(`El archivo supera el máximo de ${mb} MB.`, 'FILE_TOO_LARGE', { file: `Máximo ${mb} MB.` });
   }
-  const mimeType = detectMimeType(file.buffer, file.mimetype);
+  const mimeType = detect(file.buffer, file.mimetype);
   if (!mimeType || !allowed.includes(mimeType)) {
-    const hint = usage === 'imagen' ? 'Usa una imagen PNG, JPG o WebP.' : 'Usa un PDF, Word, Excel o PowerPoint.';
     throw AppError.badRequest(`El tipo de archivo no está permitido. ${hint}`, 'MIME_NOT_ALLOWED', { file: hint });
   }
 
@@ -72,12 +73,16 @@ const store = async (file, { usage, allowed, maxBytes, entity = null, entityId =
 };
 
 const uploadImage = (file, actor) =>
-  store(file, { usage: 'imagen', allowed: IMAGE_MIME_TYPES, maxBytes: MAX_IMAGE_BYTES }, actor);
+  store(file, { usage: 'imagen', allowed: IMAGE_MIME_TYPES, maxBytes: MAX_IMAGE_BYTES, hint: 'Usa una imagen PNG, JPG o WebP.' }, actor);
+
+/** GIF para la animación del sitio. Se guarda como foto: se libera igual al dejar de usarse. */
+const uploadAnimation = (file, actor) =>
+  store(file, { usage: 'imagen', allowed: [GIF_MIME_TYPE], maxBytes: MAX_IMAGE_BYTES, detect: detectGif, hint: 'Usa un archivo GIF.' }, actor);
 
 const uploadAttachment = async (file, { entity, entityId }, actor) => {
   if (!canEditEntity(actor, entity, entityId)) throw AppError.forbidden();
   if (!(await repository.entityExists(entity, entityId, actor.companyId))) throw AppError.notFound('El registro no existe.');
-  return store(file, { usage: 'adjunto', allowed: ATTACHMENT_MIME_TYPES, maxBytes: Infinity, entity, entityId }, actor);
+  return store(file, { usage: 'adjunto', allowed: ATTACHMENT_MIME_TYPES, maxBytes: Infinity, hint: 'Usa un PDF, Word, Excel o PowerPoint.', entity, entityId }, actor);
 };
 
 /** Público: adjuntos de una noticia, evento o semillero. */
@@ -142,6 +147,7 @@ const removeAttachmentsOf = async (entity, entityId, transaction) => {
 
 module.exports = {
   uploadImage,
+  uploadAnimation,
   uploadAttachment,
   listAttachments,
   removeAttachment,

@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
+import { BUILTIN_MASCOTS, MAX_MASCOT_GIFS, NO_MASCOT } from '@/config/mascots';
 import { CATALOG_TYPES } from '@/types/catalogs.types';
 import { MODULE_LABELS, SECTION_SPECS } from '@/pages/settings/helpers/siteModules';
 import { SECTION_ICONS, type SiteModule } from '@/types/site.types';
@@ -33,6 +34,12 @@ describe('contrato con el backend', () => {
       modules: Record<SiteModule, { key: string }[]>;
     };
     for (const module of MODULES) expect(seed.modules[module].map((s) => s.key)).toEqual(SECTION_KEYS[module]);
+  });
+
+  it('mismas animaciones incluidas', () => {
+    const mascots = shared('mascots') as { BUILTIN_MASCOTS: string[]; NO_MASCOT: string; MAX_MASCOT_GIFS: number };
+    expect(Object.keys(BUILTIN_MASCOTS)).toEqual(mascots.BUILTIN_MASCOTS);
+    expect([NO_MASCOT, MAX_MASCOT_GIFS]).toEqual([mascots.NO_MASCOT, mascots.MAX_MASCOT_GIFS]);
   });
 
   it('mismos tipos de catálogo (áreas, líneas, categorías y tipos son datos de la BD)', () => {

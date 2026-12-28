@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { SearchMenu } from '@/components/search/SearchMenu';
 import { ROUTES } from '@/routes/routes';
 import { usePublicHeader } from '@/layouts/hooks/usePublicHeader';
+import { SiteMascot } from './SiteMascot';
 
 /** Píldora: al pasar el cursor el color sube desde abajo en círculo (PillNav). */
 const pill = (filled: boolean) =>
@@ -45,19 +46,22 @@ export const PublicHeader: React.FC = () => {
 
       <header
         className={cn(
-          'sticky top-0 z-50 h-16 transition-transform duration-200',
+          'sticky top-0 z-50 h-20 transition-transform duration-200',
           isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
         )}
       >
         <div className="border-b border-border bg-surface">
-          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <Link
-              to={ROUTES.home}
-              onClick={closeMenu}
-              className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary"
-            >
-              <BrandMark />
-            </Link>
+          <div className="flex h-20 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="relative flex h-full shrink-0 items-center">
+              <Link
+                to={ROUTES.home}
+                onClick={closeMenu}
+                className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ceis-primary"
+              >
+                <BrandMark />
+              </Link>
+              <SiteMascot placement="header" />
+            </div>
 
             <nav aria-label="Principal" className="hidden items-center gap-1 rounded-full bg-surface-3 p-1 lg:flex">
               <Link to={ROUTES.home} onClick={closeMenu} aria-current={pathname === ROUTES.home ? 'page' : undefined} className={pill(pathname === ROUTES.home)}>
@@ -129,7 +133,7 @@ export const PublicHeader: React.FC = () => {
             )}
           >
             <div className="overflow-hidden">
-              <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto px-4 pb-4 sm:px-6 lg:px-8">
+              <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto px-4 pb-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col gap-2 lg:flex-row">
                   {navGroups.map((group, index) => (
                     <section

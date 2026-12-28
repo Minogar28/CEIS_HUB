@@ -1,5 +1,5 @@
 import { request } from './http';
-import type { MemoryPhoto, SiteFooter, SiteModule, SiteModules, SiteSection } from '@/types/site.types';
+import type { MemoryPhoto, SiteFooter, SiteMascot, SiteModule, SiteModules, SiteSection } from '@/types/site.types';
 
 /** GET /api/site/footer — público. */
 export function getFooter(): Promise<SiteFooter> {
@@ -34,4 +34,14 @@ export function getMemories(): Promise<MemoryPhoto[]> {
 /** PUT /api/site/memories — requiere settings.update; reemplaza la galería completa. */
 export function updateMemories(photos: MemoryPhoto[]): Promise<MemoryPhoto[]> {
   return request<MemoryPhoto[]>({ method: 'PUT', url: '/site/memories', data: { photos } });
+}
+
+/** GET /api/site/mascot — público. */
+export function getMascot(): Promise<SiteMascot> {
+  return request<SiteMascot>({ url: '/site/mascot' });
+}
+
+/** PUT /api/site/mascot — requiere settings.update; los GIF que se quitan de la lista se borran. */
+export function updateMascot(mascot: SiteMascot): Promise<SiteMascot> {
+  return request<SiteMascot>({ method: 'PUT', url: '/site/mascot', data: mascot });
 }

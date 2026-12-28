@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const controller = require('../Controllers/MediaFile');
 const v = require('../Validators/mediaFile');
-const { verifyJWT, requireAnyPermission, validate, singleFile, uploadLimiter } = require('../Middlewares');
+const { verifyJWT, requireAnyPermission, requirePermission, validate, singleFile, uploadLimiter } = require('../Middlewares');
 const { PERMISSIONS: P } = require('../Shared/permissions');
 
 const router = Router();
@@ -22,6 +22,7 @@ const canUploadImages = requireAnyPermission(
 
 router.get('/', validate(v.listAttachments), controller.listAttachments);
 router.post('/images', verifyJWT, canUploadImages, uploadLimiter, singleFile, controller.uploadImage);
+router.post('/animations', verifyJWT, requirePermission(P.SETTINGS_UPDATE), uploadLimiter, singleFile, controller.uploadAnimation);
 // El permiso fino (por tipo de registro y semillero) lo decide el service
 router.post('/attachments', verifyJWT, uploadLimiter, singleFile, validate(v.uploadAttachment), controller.uploadAttachment);
 router.get('/:id', validate(v.open), controller.open);

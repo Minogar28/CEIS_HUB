@@ -26,6 +26,7 @@ const TEXT = ['text/plain', 'text/csv'];
 /** Fotos de perfil, logos y portadas. */
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const GIF_MIME_TYPE = 'image/gif';
 /** Adjuntos de noticias, eventos y semilleros: PDF y documentos de Office. */
 const ATTACHMENT_MIME_TYPES = ACCEPTED_MIME_TYPES.filter((m) => m === 'application/pdf' || LEGACY_OFFICE.includes(m) || OOXML.includes(m));
 
@@ -71,6 +72,12 @@ const detectMimeType = (buffer, declaredMime) => {
   return null;
 };
 
+/**
+ * GIF por su firma. Va aparte de detectMimeType porque solo se admite como animación del
+ * sitio: Documentos acepta todo lo que detectMimeType reconoce.
+ */
+const detectGif = (buffer) => (['GIF87a', 'GIF89a'].includes(buffer.toString('latin1', 0, 6)) ? GIF_MIME_TYPE : null);
+
 /** Neutraliza path traversal, caracteres de control y nombres reservados. */
 const sanitizeFileName = (name) => {
   const base = path.basename(String(name || '').replace(/\\/g, '/'));
@@ -112,8 +119,10 @@ module.exports = {
   PREVIEWABLE,
   IMAGE_MIME_TYPES,
   MAX_IMAGE_BYTES,
+  GIF_MIME_TYPE,
   ATTACHMENT_MIME_TYPES,
   detectMimeType,
+  detectGif,
   sanitizeFileName,
   contentDisposition,
   signedPreviewPath,
