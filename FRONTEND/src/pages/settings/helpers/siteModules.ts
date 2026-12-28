@@ -1,6 +1,6 @@
 import type { SectionIcon, SiteModule } from '@/types/site.types';
 
-export type TextField = 'eyebrow' | 'title' | 'highlight' | 'subtitle';
+export type TextField = 'eyebrow' | 'title' | 'highlight' | 'subtitle' | 'body';
 export type ItemField = 'description' | 'url' | 'icon' | 'image' | 'badge' | 'points';
 
 export interface SectionSpec {
@@ -71,9 +71,9 @@ export const SECTION_SPECS: Record<SiteModule, Record<string, SectionSpec>> = {
     hero: { label: 'Presentación', fields: ['title', 'subtitle'] },
     pillars: { label: 'Pilares', fields: ['title', 'subtitle'], items: { noun: 'pilar', fields: ['description', 'icon'] } },
     history: {
-      label: 'Nuestra historia',
-      fields: ['title', 'subtitle'],
-      hint: 'Línea de tiempo con los momentos relevantes del CEIS, en el orden en que los pongas. Sin momentos, la sección no aparece.',
+      label: 'Historia',
+      fields: ['title', 'subtitle', 'body'],
+      hint: 'Cuenta la historia del CEIS en el texto y, si quieres, añade momentos con fecha y foto: salen debajo en una línea de tiempo, en el orden en que los pongas. Sin texto ni momentos, la sección no aparece.',
       items: { noun: 'momento', fields: ['badge', 'description', 'image'], badgeLabel: 'Fecha o año (p. ej. 2019 o Marzo de 2021)', imageVariant: 'cover' },
     },
     board: { label: 'Junta Directiva', fields: ['title', 'subtitle'], hint: 'Los integrantes salen de Institucional → Junta Directiva.' },
@@ -100,6 +100,7 @@ export const TEXT_LABELS: Record<TextField, string> = {
   title: 'Título',
   highlight: 'Parte resaltada del título',
   subtitle: 'Descripción',
+  body: 'Texto (deja una línea en blanco entre párrafos)',
 };
 
 export const ICON_LABELS: Record<SectionIcon, string> = {

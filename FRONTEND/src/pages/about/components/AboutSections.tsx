@@ -189,29 +189,32 @@ export const DirectoratesSection: React.FC<SectionProps> = ({ section }) => {
   );
 };
 
-/** Momentos de la historia del CEIS en una línea de tiempo. Sin momentos, la sección no aparece. */
+/** Historia del CEIS: el texto y, debajo, sus momentos en una línea de tiempo. Sin nada de eso, no aparece. */
 export const HistorySection: React.FC<SectionProps> = ({ section }) =>
-  section.items.length === 0 ? null : (
+  !section.body && section.items.length === 0 ? null : (
     <section className="space-y-8">
       <Heading title={section.title} subtitle={section.subtitle} centered />
-      <ol className="relative mx-auto max-w-3xl space-y-10 border-l border-border-strong pl-6 sm:pl-8">
-        {section.items.map((moment, i) => (
-          <li key={i} className="relative">
-            <span aria-hidden className="absolute top-1.5 -left-[30px] h-3 w-3 rounded-full border-2 border-ceis-primary bg-surface sm:-left-[38px]" />
-            {moment.badge && <p className="text-xs font-semibold uppercase tracking-wide text-ceis-primary tabular-nums">{moment.badge}</p>}
-            <h3 className="mt-1 text-lg font-bold text-fg">{moment.title}</h3>
-            {moment.description && <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg-muted whitespace-pre-line">{moment.description}</p>}
-            {moment.image && (
-              <img
-                src={mediaUrl(moment.image)}
-                alt={moment.title}
-                loading="lazy"
-                className="mt-4 aspect-video w-full max-w-xl rounded-xl border border-border object-cover"
-              />
-            )}
-          </li>
-        ))}
-      </ol>
+      {section.body && <p className="mx-auto max-w-3xl text-base leading-relaxed text-fg-muted whitespace-pre-line break-words">{section.body}</p>}
+      {section.items.length > 0 && (
+        <ol className="relative mx-auto max-w-3xl space-y-10 border-l border-border-strong pl-6 sm:pl-8">
+          {section.items.map((moment, i) => (
+            <li key={i} className="relative">
+              <span aria-hidden className="absolute top-1.5 -left-[30px] h-3 w-3 rounded-full border-2 border-ceis-primary bg-surface sm:-left-[38px]" />
+              {moment.badge && <p className="text-xs font-semibold uppercase tracking-wide text-ceis-primary tabular-nums">{moment.badge}</p>}
+              <h3 className="mt-1 text-lg font-bold text-fg">{moment.title}</h3>
+              {moment.description && <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg-muted whitespace-pre-line">{moment.description}</p>}
+              {moment.image && (
+                <img
+                  src={mediaUrl(moment.image)}
+                  alt={moment.title}
+                  loading="lazy"
+                  className="mt-4 aspect-video w-full max-w-xl rounded-xl border border-border object-cover"
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 

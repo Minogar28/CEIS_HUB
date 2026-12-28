@@ -313,7 +313,7 @@ Puede haber varios vigentes a la vez. La importación es todo o nada y devuelve 
 | DELETE 🔒 | `/site/modules/:module` → vuelve al contenido de fábrica | `settings.update` |
 
 Módulos: `home` `news` `events` `calendar` `seedbeds` `curriculum` `about`. El orden del arreglo es el orden en la página.
-**`SiteSection`**: `{ key, visible, eyebrow, title, highlight, subtitle, items }`;
+**`SiteSection`**: `{ key, visible, eyebrow, title, highlight, subtitle, body, items }` (`body`: texto largo de hasta 6000 caracteres, lo usa `history` en `about`);
 **`SectionItem`**: `{ title, description, url, image, icon, badge, points }`.
 Las claves de cada módulo están en `Shared/siteModules.js` (un test del frontend comprueba que coincidan); el contenido inicial
 lo carga el seeder `20261218000008-contenido-sitio` y después solo vive en la BD. Enlaces admitidos: `/ruta`, `http(s)://` y `mailto:`.

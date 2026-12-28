@@ -30,6 +30,34 @@ test.describe('Contenido, analítica y auditoría', () => {
     await expect(page.locator('#seedbeds-header-title')).not.toHaveValue(title);
   });
 
+  test('la historia se escribe en Configuración y sale en Sobre el CEIS antes de la Junta Directiva', async ({ page }) => {
+    test.setTimeout(45_000);
+    await loginAs(page, 'superadmin@unicartagena.edu.co');
+    await page.goto('/ceis');
+    await expect(page.getByRole('heading', { name: /^Junta Directiva/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Nuestra historia' })).toHaveCount(0);
+
+    await page.goto('/admin/configuracion?tab=paginas');
+    await page.getByRole('group', { name: 'Página' }).getByRole('button', { name: 'Sobre el CEIS' }).click();
+    const history = page.getByRole('group', { name: 'Historia', exact: true });
+    await history.locator('#about-history-body').fill('Primer párrafo.\n\nSegundo párrafo.');
+    await history.getByRole('button', { name: 'Añadir momento' }).click();
+    await history.getByLabel('Título del momento 1').fill('Fundación');
+    await history.getByLabel(/^Fecha o año/).fill('1990');
+    await page.getByRole('button', { name: 'Guardar página' }).click();
+    await expect(page.getByText('Página "Sobre el CEIS" actualizada')).toBeVisible();
+
+    await page.goto('/ceis');
+    await expect(page.getByText('Segundo párrafo.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fundación' })).toBeVisible();
+    const titles = await page.locator('#main-content h2').allTextContents();
+    expect(titles.indexOf('Nuestra historia')).toBeLessThan(titles.findIndex((t) => t.startsWith('Junta Directiva')));
+    expect(titles).toContain('Nuestra historia');
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
+
+    await page.request.delete('/api/site/modules/about', { headers: { Origin: 'http://localhost:5183' } });
+  });
+
   test('una sección oculta desaparece del inicio y el orden se respeta', async ({ page }) => {
     await loginAs(page, 'superadmin@unicartagena.edu.co');
     await page.goto('/admin/configuracion?tab=paginas');

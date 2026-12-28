@@ -54,6 +54,8 @@ const section = z.object({
   title: text(160),
   highlight: text(120),
   subtitle: text(600),
+  // Texto largo con párrafos (la historia del CEIS)
+  body: text(6000),
   items: z.array(sectionItem).max(12, 'Máximo 12 elementos').default([]),
 });
 

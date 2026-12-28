@@ -18,7 +18,7 @@ const MODULES = Object.keys(SECTION_KEYS);
 const ICONS = ['shield', 'code', 'users', 'book', 'calendar', 'heart', 'star', 'megaphone', 'graduation', 'lightbulb', 'mail', 'pin', 'phone', 'link'];
 
 const EMPTY_ITEM = { title: '', description: '', url: '', image: '', icon: '', badge: '', points: [] };
-const EMPTY_SECTION = { visible: true, eyebrow: '', title: '', highlight: '', subtitle: '', items: [] };
+const EMPTY_SECTION = { visible: true, eyebrow: '', title: '', highlight: '', subtitle: '', body: '', items: [] };
 const EMPTY_FOOTER = Object.freeze({ description: '', addressLines: [], contactEmail: '', whatsappUrl: '', columns: [], copyright: '' });
 
 const fillSection = (section) => ({

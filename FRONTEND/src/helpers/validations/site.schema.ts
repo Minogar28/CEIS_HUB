@@ -50,6 +50,7 @@ export const moduleFormSchema = z.object({
       title: text(160),
       highlight: text(120),
       subtitle: text(600),
+      body: text(6000),
       items: z
         .array(
           z.object({

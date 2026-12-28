@@ -19,7 +19,7 @@ import { MODULE_LABELS, REORDERABLE, SECTION_SPECS, TEXT_LABELS } from '../helpe
 import { SectionItems } from './SectionItems';
 
 const toForm = (sections: SiteSection[]): ModuleFormValues => ({
-  sections: sections.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, points: i.points.join('\n') })) })),
+  sections: sections.map((s) => ({ ...s, body: s.body ?? '', items: s.items.map((i) => ({ ...i, points: i.points.join('\n') })) })),
 });
 const fromForm = (values: ModuleFormValues): SiteSection[] =>
   values.sections.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, points: toPoints(i.points) })) }));
@@ -119,9 +119,9 @@ const ModuleFormFields: React.FC<ModuleFormProps & { sections: SiteSection[] }> 
               {spec.fields.map((name) => {
                 const id = `${module}-${field.key}-${name}`;
                 const error = sectionErrors?.[name]?.message;
-                return name === 'subtitle' ? (
+                return name === 'subtitle' || name === 'body' ? (
                   <div key={name} className="sm:col-span-2">
-                    <Textarea id={id} label={TEXT_LABELS[name]} rows={2} error={error} {...register(`sections.${i}.${name}`)} />
+                    <Textarea id={id} label={TEXT_LABELS[name]} rows={name === 'body' ? 10 : 2} error={error} {...register(`sections.${i}.${name}`)} />
                   </div>
                 ) : (
                   <Input key={name} id={id} label={TEXT_LABELS[name]} error={error} {...register(`sections.${i}.${name}`)} />

@@ -50,6 +50,8 @@ export interface SiteSection {
   /** Parte del título resaltada en color. */
   highlight: string;
   subtitle: string;
+  /** Texto largo; los saltos de línea separan los párrafos. */
+  body: string;
   items: SectionItem[];
 }
 

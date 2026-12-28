@@ -40,6 +40,14 @@ describe('personalización de módulos', () => {
     expect((await modules()).home).toEqual(home);
   });
 
+  it('la historia del CEIS guarda un texto largo con sus párrafos', async () => {
+    const body = 'Todo empezó en 1990.\n\nHoy seguimos.';
+    expect((await put('about', [{ key: 'history', title: 'Historia', body }])).status).toBe(200);
+    expect((await modules()).about[0]).toMatchObject({ key: 'history', body, items: [] });
+    expect((await put('about', [{ key: 'history', body: 'a'.repeat(6001) }])).body.fields['sections.0.body']).toBeDefined();
+    await api().delete('/api/site/modules/about').set(auth(admin.token));
+  });
+
   it('exige settings.update y valida secciones, enlaces e imágenes', async () => {
     expect((await put('home', [], editor.token)).status).toBe(403);
     expect((await api().put('/api/site/modules/home').send({ sections: [] })).status).toBe(401);
