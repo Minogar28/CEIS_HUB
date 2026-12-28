@@ -20,7 +20,8 @@ beforeAll(async () => {
   const subject = await api().post(`/api/curricula/${curriculum.id}/subjects`).set(auth(curriculumEditor.token))
     .send({ code: `MAT${unique().slice(0, 4)}`, name: 'Cálculo diferencial', semester: 1, credits: 4, area: 'math' });
   expect(subject.status).toBe(201);
-  subjectId = subject.body.id;
+  // Responde con el pensum completo: el id de la asignatura va dentro de `subjects`
+  subjectId = subject.body.subjects[0].id;
 });
 
 describe('guía de estudio como módulo propio', () => {
