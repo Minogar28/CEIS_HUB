@@ -1,0 +1,13 @@
+[
+  {"acronym":"AS","name":"Arquitecturas de Software","teachers":["Martin Emilio Monroy Rios"]},
+  {"acronym":"SAC","name":"Sistemas Avanzados de Control","teachers":["Manuel Alejandro Ospina Alarcon","Gabriel Elias Chanchi Golondrino"]},
+  {"acronym":"APPS MOVILES","name":"Semillero de Aplicaciones Móviles","teachers":["Julio Cesar Rodriguez Ribon"]},
+  {"acronym":"SEMARD","name":"Internet de las Cosas","teachers":["Amaury Cabarcas Alvarez"]},
+  {"acronym":"RESAPLEN","name":"Investigación e Ingeniería Aplicada","teachers":["Yasmin Moya Villa"]},
+  {"acronym":"PLAYGROUND","name":"Playground","teachers":["Juan Carlos Garcia Ojeda"]},
+  {"acronym":"GITICSIN","name":"Innovación en TIC y simuladores","teachers":["Mónica Ospino Pinedo"]},
+  {"acronym":"DEA-A","name":"Videojuegos","teachers":["Gabriel Elias Chanchi Golondrino"]},
+  {"acronym":"SISPROJECT","name":"SisProject","teachers":["Javier Antonio Pinedo Cabarcas"]},
+  {"acronym":"INNOVATICS","name":"Innovatics","teachers":["Plinio Puello Marrugo"]},
+  {"acronym":"SGESTIC","name":"SGESTIC","teachers":["Raúl Martelo Gómez"]}
+]

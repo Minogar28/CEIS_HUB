@@ -1,0 +1,8 @@
+[
+  {"studentCode":"000000001","firstName":"Ana","lastName":"Ejemplo Uno","cohort":"2025-1","email":"miembro1@example.com","shift":"day","position":"Presidente"},
+  {"studentCode":"000000002","firstName":"Bruno","lastName":"Ejemplo Dos","cohort":"2022-2","email":"miembro2@example.com","shift":"day","position":"Vicepresidente"},
+  {"studentCode":"000000003","firstName":"Carla","lastName":"Ejemplo Tres","cohort":"2024-1","email":"miembro3@example.com","shift":"night","position":"Secretaria"},
+  {"studentCode":"000000004","firstName":"Diana","lastName":"Ejemplo Cuatro","cohort":"2023-1","email":"miembro4@example.com","shift":"day","position":"Directora de Bienestar"},
+  {"studentCode":"000000005","firstName":"Elias","lastName":"Ejemplo Cinco","cohort":"2023-2","email":"miembro5@example.com","shift":"night","position":"Director de Logística"},
+  {"studentCode":"000000006","firstName":"Fabio","lastName":"Ejemplo Seis","cohort":"2026-2","email":"miembro6@example.com","shift":"day"}
+]

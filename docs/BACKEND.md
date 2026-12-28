@@ -17,6 +17,14 @@ DEMO_USERS_PASSWORD=Demo1234 npm run db:seed:demo   # opcional: datos de demostr
 npm run dev                   # http://localhost:8090/api
 ```
 
+`db:setup` (y `db:seed` en una instalación existente) deja además los datos reales del CEIS: las cuentas de sus
+miembros, los cargos de la junta y los semilleros, tomados de `src/Database/seeders/data/miembros-ceis.json` y
+`semilleros.json`. La clave inicial de cada miembro es su código estudiantil y debe cambiarla al entrar. No crea
+noticias ni eventos: esos solo salen de `db:seed:demo`, que es para desarrollo.
+
+`miembros-ceis.json` contiene datos personales y **no se versiona**: ponlo a mano antes de sembrar, con el formato de
+`miembros-ceis.example.json`. Sin él, el seeder crea los semilleros, avisa y omite miembros y junta.
+
 Con `db:seed:demo` quedan cuentas `superadmin@`, `admin@`, `editor@`, `estudiante@`,
 `tutor.sidca@`, `tutor.gia@`… (todas `@unicartagena.edu.co`) con la contraseña indicada,
 más semilleros, junta directiva, noticias, eventos y postulaciones. Es idempotente y se niega

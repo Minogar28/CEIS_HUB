@@ -37,3 +37,6 @@ build/
 # Almacenamiento local de documentos
 /storage/
 /storage-test/
+
+# Datos personales de los miembros (formato en miembros-ceis.example.json)
+/src/Database/seeders/data/miembros-ceis.json
