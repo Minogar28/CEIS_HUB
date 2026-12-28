@@ -20,7 +20,9 @@ test.describe('Simulador de notas', () => {
     await expect(page.getByText('Elige las materias que quieres simular')).toBeVisible();
     await page.getByRole('button', { name: 'Elegir materias' }).click();
     const picker = page.getByRole('dialog');
-    await picker.getByRole('checkbox').first().check();
+    // La casilla real está oculta bajo la dibujada: se marca como lo haría una persona, en su fila
+    await picker.locator('label').filter({ has: page.getByRole('checkbox') }).first().click();
+    await expect(picker.getByRole('checkbox').first()).toBeChecked();
     await picker.getByRole('button', { name: 'Simular' }).click();
 
     const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) });
@@ -35,7 +37,7 @@ test.describe('Simulador de notas', () => {
 
     await row.getByLabel(`Corte 3 de ${name}`).fill('4');
     await expect(row.getByText('3,55', { exact: true })).toBeVisible();
-    await expect(row.getByText('Meta cumplida').first()).toBeVisible();
+    await expect(row.getByText('Meta cumplida').filter({ visible: true })).toBeVisible();
     await expect(page.getByText('1 con definitiva')).toBeVisible();
 
     // Borrar pide confirmación y limpia el semestre

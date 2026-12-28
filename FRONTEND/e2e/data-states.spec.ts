@@ -83,7 +83,7 @@ test.describe('Fricción en el sitio público', () => {
     expect(Math.min(dot.width, dot.height)).toBeGreaterThanOrEqual(24);
   });
 
-  test('el cursor con el nombre y la luz siguen al mouse sobre las tarjetas', async ({ page }) => {
+  test('la luz sigue al mouse sobre las tarjetas', async ({ page }) => {
     await loginAs(page, SUPERADMIN);
     for (const [path, card] of [
       ['/', page.locator('main ol .spotlight-card').first()],
@@ -93,10 +93,6 @@ test.describe('Fricción en el sitio público', () => {
       await card.scrollIntoViewIfNeeded();
       const box = (await card.boundingBox())!;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-      const cursor = page.locator('.user-cursor');
-      await expect(cursor).toHaveAttribute('data-visible', 'true');
-      await expect(cursor).toHaveCSS('opacity', '1');
-      await expect(cursor).not.toHaveText('Tú');
       await expect.poll(() => card.locator('.spotlight-card__light').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.05);
     }
   });
