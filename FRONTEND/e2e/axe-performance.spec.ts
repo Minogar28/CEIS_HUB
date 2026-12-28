@@ -19,6 +19,8 @@ test.describe('Accesibilidad con axe', () => {
     ['/pensum', '#main-content'],
     ['/guia-estudio', '#main-content'],
     ['/ceis', '#main-content'],
+    ['/juegos', '#main-content'],
+    ['/juegos/atrapa-al-gato', '#main-content'],
     ['/login', 'form'],
     ['/no-existe-esta-pagina', 'h1'],
   ] as const) {
